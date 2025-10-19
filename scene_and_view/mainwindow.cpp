@@ -22,8 +22,15 @@ main_window::main_window(QWidget *parent)
     game_scene->addItem(player_1);
     game_scene->addItem(player_2);
 
+    // 设置焦点策略
     setFocusPolicy(Qt::StrongFocus);
-    setFocus(); //设置焦点
+    graphics_view->setFocusPolicy(Qt::NoFocus); // 重要：让视图不获取焦点
+    setFocus(); // 设置焦点到主窗口
+
+    // 安装事件过滤器
+    qApp->installEventFilter(this);
+    graphics_view->installEventFilter(this); // 也为视图安装事件过滤器
+
     // 创建游戏定时器
     game_timer = new QTimer(this);
     connect(game_timer, &QTimer::timeout, this, &main_window::game_loop);
@@ -31,6 +38,24 @@ main_window::main_window(QWidget *parent)
 }
 
 main_window::~main_window() {
+    if (game_timer) {
+        game_timer->stop();
+    }
+}
+
+
+// 添加焦点事件处理
+void main_window::focusInEvent(QFocusEvent *event) {
+    QMainWindow::focusInEvent(event);
+    setFocus(); // 重新获取焦点
+    //qDebug() << "窗口获得焦点";
+}
+
+void main_window::focusOutEvent(QFocusEvent *event) {
+    QMainWindow::focusOutEvent(event);
+    // qDebug() << "窗口失去焦点";
+    // 可选：清空按键状态，避免按键"卡住"
+    pressed_keys.clear();
 }
 
 void main_window::init_scene() {
@@ -50,17 +75,26 @@ void main_window::init_view() {
 }
 
 void main_window::keyPressEvent(QKeyEvent *event) {
-    // 将按下的键添加到集合中
-    pressed_keys.insert(event->key());
-
-    QMainWindow::keyPressEvent(event);
+    // 只处理我们关心的键
+    int key = event->key();
+    if (key == Qt::Key_W || key == Qt::Key_A || key == Qt::Key_S || key == Qt::Key_D ||
+        key == Qt::Key_Up || key == Qt::Key_Down || key == Qt::Key_Left || key == Qt::Key_Right) {
+        pressed_keys.insert(key);
+        event->accept(); // 标记为已处理
+    } else {
+        QMainWindow::keyPressEvent(event);
+    }
 }
 
 void main_window::keyReleaseEvent(QKeyEvent *event) {
-    // 从集合中移除释放的键
-    pressed_keys.remove(event->key());
-
-    QMainWindow::keyReleaseEvent(event);
+    int key = event->key();
+    if (key == Qt::Key_W || key == Qt::Key_A || key == Qt::Key_S || key == Qt::Key_D ||
+        key == Qt::Key_Up || key == Qt::Key_Down || key == Qt::Key_Left || key == Qt::Key_Right) {
+        pressed_keys.remove(key);
+        event->accept(); // 标记为已处理
+    } else {
+        QMainWindow::keyReleaseEvent(event);
+    }
 }
 
 void main_window::game_loop() {

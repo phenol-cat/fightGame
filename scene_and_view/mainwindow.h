@@ -30,6 +30,7 @@ public:
 
     QGraphicsView *graphics_view;
     QGraphicsScene *game_scene; //进行游戏的场景
+    QGraphicsScene *start_scene; //开始游戏之前的场景
 
     wasd_player *player_1;
     arrow_player *player_2;
@@ -46,6 +47,10 @@ public:
     void add_test_items();
 
     void process_player_movement(); // 处理玩家移动
+
+    void focusInEvent(QFocusEvent *event) override;
+
+    void focusOutEvent(QFocusEvent *event) override;
 };
 
 #endif // MAINWINDOW_H
