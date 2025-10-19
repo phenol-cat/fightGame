@@ -13,7 +13,15 @@ find_package(Qt6 COMPONENTS
         Widgets
         REQUIRED)
 
-add_executable(fight_game main.cpp)
+add_executable(fight_game main.cpp
+        scene_and_view/mainwindow.cpp
+        scene_and_view/mainwindow.h
+        player/player.cpp
+        player/player.h
+        player/wasd_player.cpp
+        player/wasd_player.h
+        player/arrow_player.cpp
+        player/arrow_player.h)
 target_link_libraries(fight_game
         Qt::Core
         Qt::Gui
