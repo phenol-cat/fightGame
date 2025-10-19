@@ -1,0 +1,8 @@
+# ninja log v6
+7	155	7825633927908499	fight_game_autogen/timestamp	3058caf5beefada6
+7	155	7825633927908499	fight_game_autogen/mocs_compilation.cpp	3058caf5beefada6
+7	155	7825633927908499	D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/timestamp	3058caf5beefada6
+7	155	7825633927908499	D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/mocs_compilation.cpp	3058caf5beefada6
+157	210	7825633928443214	CMakeFiles/fight_game.dir/fight_game_autogen/mocs_compilation.cpp.obj	73542c509ea86457
+162	1620	7825633928493210	CMakeFiles/fight_game.dir/main.cpp.obj	33bc11466956d431
+1622	1907	7825633943085809	fight_game.exe	d24c2b29d69e6d18
