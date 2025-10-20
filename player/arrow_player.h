@@ -7,11 +7,11 @@
 
 #include "player.h"
 
-class arrow_player : public player
-{
+class arrow_player : public player {
 public:
-    arrow_player(qreal x, qreal y, player_color color, QGraphicsItem* parent = nullptr);
+    arrow_player(qreal x, qreal y, player_color color, QGraphicsItem *parent = nullptr);
 
+    void set_attack_key(bool pressed);
 
 private:
     bool up_pressed = false;

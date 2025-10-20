@@ -8,3 +8,9 @@
 arrow_player::arrow_player(qreal x, qreal y, player_color color, QGraphicsItem *parent)
     : player(x, y, color, parent) {
 }
+
+void arrow_player::set_attack_key(bool pressed) {
+    if (pressed) {
+        attack();
+    }
+}

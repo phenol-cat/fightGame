@@ -9,6 +9,7 @@
 #include <QPen>
 #include<QTimer>
 #include <QScreen>
+
 main_window::main_window(QWidget *parent)
     : QMainWindow(parent) {
     setWindowTitle("游戏名");
@@ -47,26 +48,26 @@ main_window::main_window(QWidget *parent)
     const qreal GROUND_HEIGHT = 100.0; // 700 - 600 = 100
 
     Platform *main_ground = new Platform(
-        0,                        // X: 从场景左侧开始
-        GROUND_Y_TOP,             // Y: 平台的顶部 Y 坐标
-        1200,              // Width: 覆盖整个场景宽度
-        GROUND_HEIGHT,            // Height: 平台厚度
+        0, // X: 从场景左侧开始
+        GROUND_Y_TOP, // Y: 平台的顶部 Y 坐标
+        1200, // Width: 覆盖整个场景宽度
+        GROUND_HEIGHT, // Height: 平台厚度
         Platform::TerrainType::Ground // 类型设置为实体地面
     );
     game_scene->addItem(main_ground);
     // =====================================
-    // [新增] 添加左墙和右墙
+    // 添加左墙和右墙
     // =====================================
     const qreal SCENE_WIDTH = 1200.0;
     const qreal SCENE_HEIGHT = 700.0; // 从 init_scene() 中可知
     const qreal WALL_THICKNESS = 20.0; // 墙壁的厚度
     Platform *left_wall = new Platform(
-    0,
-    0,
-    WALL_THICKNESS,
-    SCENE_HEIGHT,
-    Platform::TerrainType::Wall
-);
+        0,
+        0,
+        WALL_THICKNESS,
+        SCENE_HEIGHT,
+        Platform::TerrainType::Wall
+    );
 
     // 右墙 (X=1180, 覆盖全高)
     Platform *right_wall = new Platform(
@@ -83,6 +84,9 @@ main_window::main_window(QWidget *parent)
 
     game_scene->addItem(player_1);
     game_scene->addItem(player_2);
+
+    // === 初始化生命值条 ===
+    init_health_bars();
 
     // 设置焦点策略
     setFocusPolicy(Qt::StrongFocus);
@@ -179,6 +183,16 @@ void main_window::keyPressEvent(QKeyEvent *event) {
         key == Qt::Key_Up || key == Qt::Key_Down || key == Qt::Key_Left || key == Qt::Key_Right) {
         pressed_keys.insert(key);
         event->accept(); // 标记为已处理
+    }
+    // === 攻击按键 ===
+    else if (key == Qt::Key_J) {
+        // 玩家1攻击键（J）
+        player1_attack_pressed = true;
+        event->accept();
+    } else if (key == Qt::Key_0) {
+        // 玩家2攻击键（小键盘0）
+        player2_attack_pressed = true;
+        event->accept();
     } else {
         QMainWindow::keyPressEvent(event);
     }
@@ -190,31 +204,19 @@ void main_window::keyReleaseEvent(QKeyEvent *event) {
         key == Qt::Key_Up || key == Qt::Key_Down || key == Qt::Key_Left || key == Qt::Key_Right) {
         pressed_keys.remove(key);
         event->accept(); // 标记为已处理
+    }
+    // ===攻击按键释放 ===
+    else if (key == Qt::Key_J) {
+        player1_attack_pressed = false;
+        event->accept();
+    } else if (key == Qt::Key_0) {
+        player2_attack_pressed = false;
+        event->accept();
     } else {
         QMainWindow::keyReleaseEvent(event);
     }
 }
 
-void main_window::game_loop(){
-    // 1. 处理输入（Input -> Acceleration）
-    //    现在这个函数不再直接移动玩家，而是根据按键设置玩家的加速度（acceleration_x / acceleration_y）。
-    process_player_movement();
-
-    // 2. 物理更新 (Acceleration -> Velocity -> Position) (新增核心步骤)
-    //    这里的 1.0 是一个简化的时间步长（Delta Time）。
-    //    理想情况下，你应该使用一个更精确的值，例如 QTimer::interval() / 1000.0。
-    const qreal DELTA_TIME = 0.016;
-
-    if (player_1) {
-        player_1->update_physics(DELTA_TIME);
-    }
-    if (player_2) {
-        player_2->update_physics(DELTA_TIME);
-    }
-    update_camera();
-    // 3. 渲染
-    game_scene->update();
-}
 
 void main_window::process_player_movement() {
     // 处理玩家1的移动（WASD）
@@ -232,6 +234,10 @@ void main_window::process_player_movement() {
         }
         // S 键（下蹲或特殊动作）
         // if (pressed_keys.contains(Qt::Key_S)) { player_1->move_down(); }
+        // === 玩家1攻击（J键）===
+        if (player1_attack_pressed) {
+            player_1->set_attack_key(true);
+        }
     }
 
     // 处理玩家2的移动（方向键）
@@ -249,5 +255,210 @@ void main_window::process_player_movement() {
         }
         // DOWN 键（下蹲或特殊动作）
         // if (pressed_keys.contains(Qt::Key_Down)) { player_2->move_down(); }
+        // === 玩家2攻击（小键盘0）===
+        if (player2_attack_pressed) {
+            player_2->set_attack_key(true);
+        }
     }
+}
+
+// === 绘制调试攻击框 ===
+void main_window::draw_debug_attack_hitboxes() {
+    // 移除上一帧的调试图形（避免重复绘制）
+    QList<QGraphicsItem *> items = game_scene->items();
+    for (QGraphicsItem *item: items) {
+        if (item->data(0).toString() == "debug_attack_hitbox") {
+            game_scene->removeItem(item);
+            delete item;
+        }
+    }
+
+    // 绘制玩家1的攻击框（红色半透明）
+    if (player_1 && player_1->is_attacking()) {
+        QRectF hitbox = player_1->get_attack_hitbox();
+        QGraphicsRectItem *debug_rect = new QGraphicsRectItem(hitbox);
+        debug_rect->setPen(QPen(Qt::red, 2)); // 红色边框
+        debug_rect->setBrush(QBrush(QColor(255, 0, 0, 50))); // 半透明红色填充
+        debug_rect->setData(0, "debug_attack_hitbox"); // 标记为调试图形
+        game_scene->addItem(debug_rect);
+    }
+
+    // 绘制玩家2的攻击框（黄色半透明）
+    if (player_2 && player_2->is_attacking()) {
+        QRectF hitbox = player_2->get_attack_hitbox();
+        QGraphicsRectItem *debug_rect = new QGraphicsRectItem(hitbox);
+        debug_rect->setPen(QPen(Qt::yellow, 2)); // 黄色边框
+        debug_rect->setBrush(QBrush(QColor(255, 255, 0, 50))); // 半透明黄色填充
+        debug_rect->setData(0, "debug_attack_hitbox");
+        game_scene->addItem(debug_rect);
+    }
+}
+
+// === 攻击碰撞检测函数 ===
+void main_window::check_attack_collisions() {
+    if (!player_1 || !player_2) return;
+
+    // 检查玩家1是否攻击到玩家2（玩家2必须存活）
+    if (player_1->is_attacking() && !player_2->is_dead()) {
+        QRectF attack_hitbox = player_1->get_attack_hitbox();
+        QRectF player2_rect = player_2->boundingRect();
+        QRectF player2_scene_rect = player_2->mapToScene(player2_rect).boundingRect();
+
+        if (attack_hitbox.intersects(player2_scene_rect)) {
+            player_2->take_damage(player_1->get_attack_damage());
+            //qDebug() << "玩家1击中玩家2！造成" << player_1->get_attack_damage() << "点伤害";
+        }
+    }
+
+    // 检查玩家2是否攻击到玩家1（玩家1必须存活）
+    if (player_2->is_attacking() && !player_1->is_dead()) {
+        QRectF attack_hitbox = player_2->get_attack_hitbox();
+        QRectF player1_rect = player_1->boundingRect();
+        QRectF player1_scene_rect = player_1->mapToScene(player1_rect).boundingRect();
+
+        if (attack_hitbox.intersects(player1_scene_rect)) {
+            player_1->take_damage(player_2->get_attack_damage());
+            //qDebug() << "玩家2击中玩家1！造成" << player_2->get_attack_damage() << "点伤害";
+        }
+    }
+}
+
+// === 初始化生命值条 ===
+void main_window::init_health_bars() {
+    const qreal health_bar_width = 200.0;
+    const qreal health_bar_height = 20.0;
+    const qreal margin = 20.0;
+
+    // 玩家1生命值条（左上角）
+    health_bg_1 = new QGraphicsRectItem(0, 0, health_bar_width, health_bar_height);
+    health_bg_1->setPos(margin, margin);
+    health_bg_1->setBrush(QBrush(Qt::gray));
+    health_bg_1->setPen(QPen(Qt::darkGray, 1));
+    health_bg_1->setZValue(100); // 确保显示在最前面
+
+    health_bar_1 = new QGraphicsRectItem(0, 0, health_bar_width, health_bar_height);
+    health_bar_1->setPos(margin, margin);
+    health_bar_1->setBrush(QBrush(Qt::green));
+    health_bar_1->setPen(QPen(Qt::darkRed, 1));
+    health_bar_1->setZValue(101);
+
+    // 玩家2生命值条（右上角）
+    qreal scene_width = game_scene->sceneRect().width();
+    health_bg_2 = new QGraphicsRectItem(0, 0, health_bar_width, health_bar_height);
+    health_bg_2->setPos(scene_width - health_bar_width - margin, margin);
+    health_bg_2->setBrush(QBrush(Qt::gray));
+    health_bg_2->setPen(QPen(Qt::darkGray, 1));
+    health_bg_2->setZValue(100);
+
+    health_bar_2 = new QGraphicsRectItem(0, 0, health_bar_width, health_bar_height);
+    health_bar_2->setPos(scene_width - health_bar_width - margin, margin);
+    health_bar_2->setBrush(QBrush(Qt::green));
+    health_bar_2->setPen(QPen(Qt::darkRed, 1));
+    health_bar_2->setZValue(101);
+
+    // 添加到场景
+    game_scene->addItem(health_bg_1);
+    game_scene->addItem(health_bar_1);
+    game_scene->addItem(health_bg_2);
+    game_scene->addItem(health_bar_2);
+}
+
+// === 更新生命值条 ===
+void main_window::update_health_bars() {
+    if (!player_1 || !player_2) return;
+
+    const qreal health_bar_width = 200.0;
+
+    // 更新玩家1生命值条
+    float health_percent_1 = static_cast<float>(player_1->get_health()) / player_1->get_max_health();
+    health_percent_1 = qMax(0.0f, health_percent_1); // 确保不小于0
+
+    qreal new_width_1 = health_bar_width * health_percent_1;
+    health_bar_1->setRect(0, 0, new_width_1, 20);
+
+    // 更新玩家2生命值条
+    float health_percent_2 = static_cast<float>(player_2->get_health()) / player_2->get_max_health();
+    health_percent_2 = qMax(0.0f, health_percent_2);
+
+    qreal new_width_2 = health_bar_width * health_percent_2;
+    health_bar_2->setRect(0, 0, new_width_2, 20);
+
+    // 可选：根据血量改变颜色（血量低时变黄）
+    if (health_percent_1 < 0.3) {
+        health_bar_1->setBrush(QBrush(QColor(255, 165, 0))); // 橙色
+    } else {
+        health_bar_1->setBrush(QBrush(Qt::green));
+    }
+
+    if (health_percent_2 < 0.3) {
+        health_bar_2->setBrush(QBrush(QColor(255, 165, 0))); // 橙色
+    } else {
+        health_bar_2->setBrush(QBrush(Qt::green));
+    }
+}
+
+// === 检查玩家复活 ===
+void main_window::check_player_respawn() {
+    if (!auto_respawn_) return;
+
+    const qreal DELTA_TIME = 0.016;
+
+    // 检查玩家1复活
+    if (player_1 && player_1->is_dead()) {
+        respawn_timer_1_ += DELTA_TIME;
+        if (respawn_timer_1_ >= respawn_delay_) {
+            player_1->respawn();
+            respawn_timer_1_ = 0.0;
+            qDebug() << "玩家1复活！";
+        }
+    } else {
+        respawn_timer_1_ = 0.0;
+    }
+
+    // 检查玩家2复活
+    if (player_2 && player_2->is_dead()) {
+        respawn_timer_2_ += DELTA_TIME;
+        if (respawn_timer_2_ >= respawn_delay_) {
+            player_2->respawn();
+            respawn_timer_2_ = 0.0;
+            qDebug() << "玩家2复活！";
+        }
+    } else {
+        respawn_timer_2_ = 0.0;
+    }
+}
+
+void main_window::game_loop() {
+    // 1. 处理输入（Input -> Acceleration）
+    //    现在这个函数不再直接移动玩家，而是根据按键设置玩家的加速度（acceleration_x / acceleration_y）。
+    process_player_movement();
+
+    // 2. 物理更新 (Acceleration -> Velocity -> Position) (新增核心步骤)
+    //    这里的 1.0 是一个简化的时间步长（Delta Time）。
+    //    理想情况下，你应该使用一个更精确的值，例如 QTimer::interval() / 1000.0。
+    const qreal DELTA_TIME = 0.016;
+
+    if (player_1) {
+        player_1->update_physics(DELTA_TIME);
+    }
+    if (player_2) {
+        player_2->update_physics(DELTA_TIME);
+    }
+
+    // === 攻击碰撞检测 ===
+    check_attack_collisions();
+
+
+    // === 更新生命值条 ===
+    update_health_bars();
+
+    // === 检查玩家复活 ===
+    check_player_respawn();
+
+    // === 绘制调试攻击框 ===
+    draw_debug_attack_hitboxes();
+
+    update_camera();
+    // 3. 渲染
+    game_scene->update();
 }

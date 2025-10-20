@@ -53,7 +53,7 @@ build CMakeFiles/fight_game.dir/fight_game_autogen/mocs_compilation.cpp.obj: CXX
   DEFINES = -DMINGW_HAS_SECURE_API=1 -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -DUNICODE -DWIN32 -DWIN64 -D_ENABLE_EXTENDED_ALIGNED_STORAGE -D_UNICODE -D_WIN64
   DEP_FILE = CMakeFiles\fight_game.dir\fight_game_autogen\mocs_compilation.cpp.obj.d
   FLAGS = -g -std=gnu++20 -fdiagnostics-color=always
-  INCLUDES = -isystem "D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/include" -isystem D:/QT/6.8.2/mingw_64/include/QtCore -isystem D:/QT/6.8.2/mingw_64/include -isystem D:/QT/6.8.2/mingw_64/mkspecs/win32-g++ -isystem D:/QT/6.8.2/mingw_64/include/QtGui -isystem D:/QT/6.8.2/mingw_64/include/QtWidgets
+  INCLUDES = -I"D:/Toolbox/CLion code/fight_game/platform" -I"D:/Toolbox/CLion code/fight_game/player" -I"D:/Toolbox/CLion code/fight_game/scene_and_view" -isystem "D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/include" -isystem D:/QT/6.8.2/mingw_64/include/QtCore -isystem D:/QT/6.8.2/mingw_64/include -isystem D:/QT/6.8.2/mingw_64/mkspecs/win32-g++ -isystem D:/QT/6.8.2/mingw_64/include/QtGui -isystem D:/QT/6.8.2/mingw_64/include/QtWidgets
   OBJECT_DIR = CMakeFiles\fight_game.dir
   OBJECT_FILE_DIR = CMakeFiles\fight_game.dir\fight_game_autogen
 
@@ -61,7 +61,7 @@ build CMakeFiles/fight_game.dir/main.cpp.obj: CXX_COMPILER__fight_game_unscanned
   DEFINES = -DMINGW_HAS_SECURE_API=1 -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -DUNICODE -DWIN32 -DWIN64 -D_ENABLE_EXTENDED_ALIGNED_STORAGE -D_UNICODE -D_WIN64
   DEP_FILE = CMakeFiles\fight_game.dir\main.cpp.obj.d
   FLAGS = -g -std=gnu++20 -fdiagnostics-color=always
-  INCLUDES = -isystem "D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/include" -isystem D:/QT/6.8.2/mingw_64/include/QtCore -isystem D:/QT/6.8.2/mingw_64/include -isystem D:/QT/6.8.2/mingw_64/mkspecs/win32-g++ -isystem D:/QT/6.8.2/mingw_64/include/QtGui -isystem D:/QT/6.8.2/mingw_64/include/QtWidgets
+  INCLUDES = -I"D:/Toolbox/CLion code/fight_game/platform" -I"D:/Toolbox/CLion code/fight_game/player" -I"D:/Toolbox/CLion code/fight_game/scene_and_view" -isystem "D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/include" -isystem D:/QT/6.8.2/mingw_64/include/QtCore -isystem D:/QT/6.8.2/mingw_64/include -isystem D:/QT/6.8.2/mingw_64/mkspecs/win32-g++ -isystem D:/QT/6.8.2/mingw_64/include/QtGui -isystem D:/QT/6.8.2/mingw_64/include/QtWidgets
   OBJECT_DIR = CMakeFiles\fight_game.dir
   OBJECT_FILE_DIR = CMakeFiles\fight_game.dir
 
@@ -69,7 +69,7 @@ build CMakeFiles/fight_game.dir/scene_and_view/mainwindow.cpp.obj: CXX_COMPILER_
   DEFINES = -DMINGW_HAS_SECURE_API=1 -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -DUNICODE -DWIN32 -DWIN64 -D_ENABLE_EXTENDED_ALIGNED_STORAGE -D_UNICODE -D_WIN64
   DEP_FILE = CMakeFiles\fight_game.dir\scene_and_view\mainwindow.cpp.obj.d
   FLAGS = -g -std=gnu++20 -fdiagnostics-color=always
-  INCLUDES = -isystem "D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/include" -isystem D:/QT/6.8.2/mingw_64/include/QtCore -isystem D:/QT/6.8.2/mingw_64/include -isystem D:/QT/6.8.2/mingw_64/mkspecs/win32-g++ -isystem D:/QT/6.8.2/mingw_64/include/QtGui -isystem D:/QT/6.8.2/mingw_64/include/QtWidgets
+  INCLUDES = -I"D:/Toolbox/CLion code/fight_game/platform" -I"D:/Toolbox/CLion code/fight_game/player" -I"D:/Toolbox/CLion code/fight_game/scene_and_view" -isystem "D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/include" -isystem D:/QT/6.8.2/mingw_64/include/QtCore -isystem D:/QT/6.8.2/mingw_64/include -isystem D:/QT/6.8.2/mingw_64/mkspecs/win32-g++ -isystem D:/QT/6.8.2/mingw_64/include/QtGui -isystem D:/QT/6.8.2/mingw_64/include/QtWidgets
   OBJECT_DIR = CMakeFiles\fight_game.dir
   OBJECT_FILE_DIR = CMakeFiles\fight_game.dir\scene_and_view
 
@@ -77,7 +77,7 @@ build CMakeFiles/fight_game.dir/player/player.cpp.obj: CXX_COMPILER__fight_game_
   DEFINES = -DMINGW_HAS_SECURE_API=1 -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -DUNICODE -DWIN32 -DWIN64 -D_ENABLE_EXTENDED_ALIGNED_STORAGE -D_UNICODE -D_WIN64
   DEP_FILE = CMakeFiles\fight_game.dir\player\player.cpp.obj.d
   FLAGS = -g -std=gnu++20 -fdiagnostics-color=always
-  INCLUDES = -isystem "D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/include" -isystem D:/QT/6.8.2/mingw_64/include/QtCore -isystem D:/QT/6.8.2/mingw_64/include -isystem D:/QT/6.8.2/mingw_64/mkspecs/win32-g++ -isystem D:/QT/6.8.2/mingw_64/include/QtGui -isystem D:/QT/6.8.2/mingw_64/include/QtWidgets
+  INCLUDES = -I"D:/Toolbox/CLion code/fight_game/platform" -I"D:/Toolbox/CLion code/fight_game/player" -I"D:/Toolbox/CLion code/fight_game/scene_and_view" -isystem "D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/include" -isystem D:/QT/6.8.2/mingw_64/include/QtCore -isystem D:/QT/6.8.2/mingw_64/include -isystem D:/QT/6.8.2/mingw_64/mkspecs/win32-g++ -isystem D:/QT/6.8.2/mingw_64/include/QtGui -isystem D:/QT/6.8.2/mingw_64/include/QtWidgets
   OBJECT_DIR = CMakeFiles\fight_game.dir
   OBJECT_FILE_DIR = CMakeFiles\fight_game.dir\player
 
@@ -85,7 +85,7 @@ build CMakeFiles/fight_game.dir/player/wasd_player.cpp.obj: CXX_COMPILER__fight_
   DEFINES = -DMINGW_HAS_SECURE_API=1 -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -DUNICODE -DWIN32 -DWIN64 -D_ENABLE_EXTENDED_ALIGNED_STORAGE -D_UNICODE -D_WIN64
   DEP_FILE = CMakeFiles\fight_game.dir\player\wasd_player.cpp.obj.d
   FLAGS = -g -std=gnu++20 -fdiagnostics-color=always
-  INCLUDES = -isystem "D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/include" -isystem D:/QT/6.8.2/mingw_64/include/QtCore -isystem D:/QT/6.8.2/mingw_64/include -isystem D:/QT/6.8.2/mingw_64/mkspecs/win32-g++ -isystem D:/QT/6.8.2/mingw_64/include/QtGui -isystem D:/QT/6.8.2/mingw_64/include/QtWidgets
+  INCLUDES = -I"D:/Toolbox/CLion code/fight_game/platform" -I"D:/Toolbox/CLion code/fight_game/player" -I"D:/Toolbox/CLion code/fight_game/scene_and_view" -isystem "D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/include" -isystem D:/QT/6.8.2/mingw_64/include/QtCore -isystem D:/QT/6.8.2/mingw_64/include -isystem D:/QT/6.8.2/mingw_64/mkspecs/win32-g++ -isystem D:/QT/6.8.2/mingw_64/include/QtGui -isystem D:/QT/6.8.2/mingw_64/include/QtWidgets
   OBJECT_DIR = CMakeFiles\fight_game.dir
   OBJECT_FILE_DIR = CMakeFiles\fight_game.dir\player
 
@@ -93,9 +93,17 @@ build CMakeFiles/fight_game.dir/player/arrow_player.cpp.obj: CXX_COMPILER__fight
   DEFINES = -DMINGW_HAS_SECURE_API=1 -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -DUNICODE -DWIN32 -DWIN64 -D_ENABLE_EXTENDED_ALIGNED_STORAGE -D_UNICODE -D_WIN64
   DEP_FILE = CMakeFiles\fight_game.dir\player\arrow_player.cpp.obj.d
   FLAGS = -g -std=gnu++20 -fdiagnostics-color=always
-  INCLUDES = -isystem "D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/include" -isystem D:/QT/6.8.2/mingw_64/include/QtCore -isystem D:/QT/6.8.2/mingw_64/include -isystem D:/QT/6.8.2/mingw_64/mkspecs/win32-g++ -isystem D:/QT/6.8.2/mingw_64/include/QtGui -isystem D:/QT/6.8.2/mingw_64/include/QtWidgets
+  INCLUDES = -I"D:/Toolbox/CLion code/fight_game/platform" -I"D:/Toolbox/CLion code/fight_game/player" -I"D:/Toolbox/CLion code/fight_game/scene_and_view" -isystem "D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/include" -isystem D:/QT/6.8.2/mingw_64/include/QtCore -isystem D:/QT/6.8.2/mingw_64/include -isystem D:/QT/6.8.2/mingw_64/mkspecs/win32-g++ -isystem D:/QT/6.8.2/mingw_64/include/QtGui -isystem D:/QT/6.8.2/mingw_64/include/QtWidgets
   OBJECT_DIR = CMakeFiles\fight_game.dir
   OBJECT_FILE_DIR = CMakeFiles\fight_game.dir\player
+
+build CMakeFiles/fight_game.dir/platform/platform.cpp.obj: CXX_COMPILER__fight_game_unscanned_Debug D$:/Toolbox/CLion$ code/fight_game/platform/platform.cpp || cmake_object_order_depends_target_fight_game
+  DEFINES = -DMINGW_HAS_SECURE_API=1 -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -DUNICODE -DWIN32 -DWIN64 -D_ENABLE_EXTENDED_ALIGNED_STORAGE -D_UNICODE -D_WIN64
+  DEP_FILE = CMakeFiles\fight_game.dir\platform\platform.cpp.obj.d
+  FLAGS = -g -std=gnu++20 -fdiagnostics-color=always
+  INCLUDES = -I"D:/Toolbox/CLion code/fight_game/platform" -I"D:/Toolbox/CLion code/fight_game/player" -I"D:/Toolbox/CLion code/fight_game/scene_and_view" -isystem "D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/include" -isystem D:/QT/6.8.2/mingw_64/include/QtCore -isystem D:/QT/6.8.2/mingw_64/include -isystem D:/QT/6.8.2/mingw_64/mkspecs/win32-g++ -isystem D:/QT/6.8.2/mingw_64/include/QtGui -isystem D:/QT/6.8.2/mingw_64/include/QtWidgets
+  OBJECT_DIR = CMakeFiles\fight_game.dir
+  OBJECT_FILE_DIR = CMakeFiles\fight_game.dir\platform
 
 
 # =============================================================================
@@ -105,11 +113,11 @@ build CMakeFiles/fight_game.dir/player/arrow_player.cpp.obj: CXX_COMPILER__fight
 #############################################
 # Link the executable fight_game.exe
 
-build fight_game.exe: CXX_EXECUTABLE_LINKER__fight_game_Debug CMakeFiles/fight_game.dir/fight_game_autogen/mocs_compilation.cpp.obj CMakeFiles/fight_game.dir/main.cpp.obj CMakeFiles/fight_game.dir/scene_and_view/mainwindow.cpp.obj CMakeFiles/fight_game.dir/player/player.cpp.obj CMakeFiles/fight_game.dir/player/wasd_player.cpp.obj CMakeFiles/fight_game.dir/player/arrow_player.cpp.obj | D$:/QT/6.8.2/mingw_64/lib/libQt6Widgets.a D$:/QT/6.8.2/mingw_64/lib/libQt6Gui.a D$:/QT/6.8.2/mingw_64/lib/libQt6Core.a || fight_game_autogen fight_game_autogen_timestamp_deps
+build fight_game.exe: CXX_EXECUTABLE_LINKER__fight_game_Debug CMakeFiles/fight_game.dir/fight_game_autogen/mocs_compilation.cpp.obj CMakeFiles/fight_game.dir/main.cpp.obj CMakeFiles/fight_game.dir/scene_and_view/mainwindow.cpp.obj CMakeFiles/fight_game.dir/player/player.cpp.obj CMakeFiles/fight_game.dir/player/wasd_player.cpp.obj CMakeFiles/fight_game.dir/player/arrow_player.cpp.obj CMakeFiles/fight_game.dir/platform/platform.cpp.obj | D$:/QT/6.8.2/mingw_64/lib/libQt6Widgets.a D$:/QT/6.8.2/mingw_64/lib/libQt6Gui.a D$:/QT/6.8.2/mingw_64/lib/libQt6Core.a || fight_game_autogen fight_game_autogen_timestamp_deps
   FLAGS = -g
   LINK_LIBRARIES = D:/QT/6.8.2/mingw_64/lib/libQt6Widgets.a  D:/QT/6.8.2/mingw_64/lib/libQt6Gui.a  D:/QT/6.8.2/mingw_64/lib/libQt6Core.a  -lmpr  -luserenv  -ld3d11  -ldxgi  -ldxguid  -ld3d12  -lkernel32 -luser32 -lgdi32 -lwinspool -lshell32 -lole32 -loleaut32 -luuid -lcomdlg32 -ladvapi32
   OBJECT_DIR = CMakeFiles\fight_game.dir
-  POST_BUILD = C:\WINDOWS\system32\cmd.exe /C "cd /D "D:\Toolbox\CLion code\fight_game\cmake-build-debug" && "C:\Program Files\JetBrains\CLion 2024.1.4\bin\cmake\win\x64\bin\cmake.exe" -E make_directory "D:/Toolbox/CLion code/fight_game/cmake-build-debug/plugins/platforms/" && cd /D "D:\Toolbox\CLion code\fight_game\cmake-build-debug" && "C:\Program Files\JetBrains\CLion 2024.1.4\bin\cmake\win\x64\bin\cmake.exe" -E copy D:\QT\6.8.2\mingw_64/plugins/platforms/qwindows.dll "D:/Toolbox/CLion code/fight_game/cmake-build-debug/plugins/platforms/" && cd /D "D:\Toolbox\CLion code\fight_game\cmake-build-debug" && "C:\Program Files\JetBrains\CLion 2024.1.4\bin\cmake\win\x64\bin\cmake.exe" -E copy D:\QT\6.8.2\mingw_64/bin/Qt6Core.dll "D:/Toolbox/CLion code/fight_game/cmake-build-debug" && cd /D "D:\Toolbox\CLion code\fight_game\cmake-build-debug" && "C:\Program Files\JetBrains\CLion 2024.1.4\bin\cmake\win\x64\bin\cmake.exe" -E copy D:\QT\6.8.2\mingw_64/bin/Qt6Gui.dll "D:/Toolbox/CLion code/fight_game/cmake-build-debug" && cd /D "D:\Toolbox\CLion code\fight_game\cmake-build-debug" && "C:\Program Files\JetBrains\CLion 2024.1.4\bin\cmake\win\x64\bin\cmake.exe" -E copy D:\QT\6.8.2\mingw_64/bin/Qt6Widgets.dll "D:/Toolbox/CLion code/fight_game/cmake-build-debug""
+  POST_BUILD = C:\WINDOWS\system32\cmd.exe /C "cd /D "D:\Toolbox\CLion code\fight_game\cmake-build-debug" && "C:\Program Files\JetBrains\CLion 2024.1.4\bin\cmake\win\x64\bin\cmake.exe" -E make_directory "D:/Toolbox/CLion code/fight_game/cmake-build-debug/plugins/platforms/" && cd /D "D:\Toolbox\CLion code\fight_game\cmake-build-debug" && "C:\Program Files\JetBrains\CLion 2024.1.4\bin\cmake\win\x64\bin\cmake.exe" -E copy D:/QT/6.8.2/mingw_64/lib/cmake/../../plugins/platforms/qwindows.dll "D:/Toolbox/CLion code/fight_game/cmake-build-debug/plugins/platforms/" && cd /D "D:\Toolbox\CLion code\fight_game\cmake-build-debug" && "C:\Program Files\JetBrains\CLion 2024.1.4\bin\cmake\win\x64\bin\cmake.exe" -E copy D:/QT/6.8.2/mingw_64/lib/cmake/../../bin/Qt6Core.dll "D:/Toolbox/CLion code/fight_game/cmake-build-debug" && cd /D "D:\Toolbox\CLion code\fight_game\cmake-build-debug" && "C:\Program Files\JetBrains\CLion 2024.1.4\bin\cmake\win\x64\bin\cmake.exe" -E copy D:/QT/6.8.2/mingw_64/lib/cmake/../../bin/Qt6Gui.dll "D:/Toolbox/CLion code/fight_game/cmake-build-debug" && cd /D "D:\Toolbox\CLion code\fight_game\cmake-build-debug" && "C:\Program Files\JetBrains\CLion 2024.1.4\bin\cmake\win\x64\bin\cmake.exe" -E copy D:/QT/6.8.2/mingw_64/lib/cmake/../../bin/Qt6Widgets.dll "D:/Toolbox/CLion code/fight_game/cmake-build-debug""
   PRE_LINK = cd .
   TARGET_FILE = fight_game.exe
   TARGET_IMPLIB = libfight_game.dll.a

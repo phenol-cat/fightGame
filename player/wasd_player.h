@@ -6,11 +6,11 @@
 
 #include "player.h"
 
-class wasd_player : public player
-{
+class wasd_player : public player {
 public:
-    wasd_player(qreal x, qreal y, player_color color, QGraphicsItem* parent = nullptr);
+    wasd_player(qreal x, qreal y, player_color color, QGraphicsItem *parent = nullptr);
 
+    void set_attack_key(bool pressed);
 
 private:
     bool w_pressed = false;

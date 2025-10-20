@@ -8,8 +8,7 @@
 #include <QKeyEvent>
 #include <QColor>
 
-class player : public QGraphicsRectItem
-{
+class player : public QGraphicsRectItem {
 public:
     // 预定义颜色选项
     enum class player_color {
@@ -21,25 +20,59 @@ public:
         orange = 5
     };
 
-    player(qreal x, qreal y, player_color color, QGraphicsItem* parent = nullptr);
+    player(qreal x, qreal y, player_color color, QGraphicsItem *parent = nullptr);
+
     QRectF get_next_entity_rect(qreal new_x, qreal new_y) const;
-    // 新增：应用水平加速度
+
+    // 应用水平加速度
     void accelerate_x(qreal acc);
 
-    // 新增：应用垂直加速度（用于跳跃和重力）
+    // 应用垂直加速度（用于跳跃和重力）
     void accelerate_y(qreal acc);
 
-    // 新增：物理更新函数，在游戏循环中调用
+    // 物理更新函数，在游戏循环中调用
     void update_physics(qreal delta_time); // delta_time 是每帧经过的时间
 
     // 通用移动函数
     void move_left();
+
     void move_right();
+
     void move_up();
+
     void move_down();
 
     // 获取颜色
     static QColor get_color_by_type(player_color color_type);
+
+    // === 攻击系统 ===
+    void attack();
+
+    void take_damage(int damage);
+
+    bool is_attacking() const { return is_attacking_; }
+
+    QRectF get_attack_hitbox() const;
+
+    void update_attack(); // 更新攻击状态
+
+    // === 攻击伤害值获取 ===
+    int get_attack_damage() const { return attack_damage_; }
+
+    // ===攻击冷却时间获取 ===
+    qreal get_attack_cooldown() const { return attack_cooldown_timer_; }
+
+    // === 生命值系统 ===
+    int get_health() const { return health_; }
+    int get_max_health() const { return max_health_; }
+    bool is_dead() const { return health_ <= 0; }
+
+    void respawn();
+
+    void set_initial_position(qreal x, qreal y) {
+        initial_x_ = x;
+        initial_y_ = y;
+    }
 
 protected:
     bool is_on_ground = false;
@@ -52,18 +85,36 @@ protected:
     // 标记跳跃键在上一帧是否被按下 (由 update_physics() 更新)
     bool jump_key_was_held_last_frame = false;
 
-    // --- 新增的物理属性 ---
-    qreal velocity_x = 0.0;     // X轴速度
-    qreal velocity_y = 0.0;     // Y轴速度
+    // --- 物理属性 ---
+    qreal velocity_x = 0.0; // X轴速度
+    qreal velocity_y = 0.0; // Y轴速度
     qreal acceleration_x = 0.0; // X轴加速度
     qreal acceleration_y = 0.0; // Y轴加速度
 
     // 定义物理常量 (可以在构造函数或常量文件中初始化)
-    const qreal max_speed = 80.0;   // 最大水平速度
+    const qreal max_speed = 80.0; // 最大水平速度
     const qreal friction_force = 20.5;
     const qreal jump_velocity = -400.0; // 初始跳跃速度 (Y轴向上为负)
-    const qreal gravity = 400.0;       // 重力加速度 (Y轴向下为正)
+    const qreal gravity = 400.0; // 重力加速度 (Y轴向下为正)
     const qreal ground_y = 550.0;
+
+
+    // === 新增：攻击属性 ===
+    bool is_attacking_ = false;
+    qreal attack_timer_ = 0.0;
+    const qreal attack_duration_ = 0.3; // 攻击持续时间（秒）
+    const qreal attack_cooldown_ = 0.5; // 攻击冷却时间（秒）
+    qreal attack_cooldown_timer_ = 0.0;
+    const int attack_damage_ = 10;
+    bool facing_right_ = true; // 朝向
+
+    // === 生命值属性 ===
+    int health_ = 1000;
+    const int max_health_ = 1000;
+
+    // === 初始位置 ===
+    qreal initial_x_ = 0.0;
+    qreal initial_y_ = 0.0;
 
 private:
     void init_player(player_color color_type);
