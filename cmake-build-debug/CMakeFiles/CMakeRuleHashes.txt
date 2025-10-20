@@ -1,0 +1,3 @@
+# Hashes of file build rules.
+6eb095ba50e08c347cebbcf8a2b4ce23 CMakeFiles/fight_game_autogen
+9c47cbb63ab1a183ceeeaec30693948d fight_game_autogen/timestamp

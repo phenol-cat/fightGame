@@ -1,5 +1,11 @@
-"C:\Program Files\JetBrains\CLion 2024.1.4\bin\cmake\win\x64\bin\cmake.exe" -DCMAKE_BUILD_TYPE=Debug "-DCMAKE_MAKE_PROGRAM=C:/Program Files/JetBrains/CLion 2024.1.4/bin/ninja/win/x64/ninja.exe" -DCMAKE_PREFIX_PATH=D:\QT\6.8.2\mingw_64 -G Ninja -S "D:\Toolbox\CLion code\fight_game" -B "D:\Toolbox\CLion code\fight_game\cmake-build-debug"
+"C:\Program Files\JetBrains\CLion 2025.2.3\bin\cmake\win\x64\bin\cmake.exe" -DCMAKE_BUILD_TYPE=Debug -G "MinGW Makefiles" -S C:\Users\Richard\fight_game -B C:\Users\Richard\fight_game\cmake-build-debug
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Performing Test HAVE_STDATOMIC
+-- Performing Test HAVE_STDATOMIC - Success
+-- Found WrapAtomic: TRUE
 -- Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR) 
--- Configuring done (0.3s)
--- Generating done (0.0s)
--- Build files have been written to: D:/Toolbox/CLion code/fight_game/cmake-build-debug
+-- Configuring done (3.6s)
+-- Generating done (0.3s)
+-- Build files have been written to: C:/Users/Richard/fight_game/cmake-build-debug

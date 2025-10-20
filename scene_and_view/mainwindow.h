@@ -42,6 +42,8 @@ public:
 
     void init_scene();
 
+    void update_camera();
+
     void init_view();
 
     void add_test_items();

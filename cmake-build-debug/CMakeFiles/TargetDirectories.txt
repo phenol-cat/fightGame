@@ -1,5 +1,5 @@
-D:/Toolbox/CLion code/fight_game/cmake-build-debug/CMakeFiles/fight_game.dir
-D:/Toolbox/CLion code/fight_game/cmake-build-debug/CMakeFiles/edit_cache.dir
-D:/Toolbox/CLion code/fight_game/cmake-build-debug/CMakeFiles/rebuild_cache.dir
-D:/Toolbox/CLion code/fight_game/cmake-build-debug/CMakeFiles/fight_game_autogen_timestamp_deps.dir
-D:/Toolbox/CLion code/fight_game/cmake-build-debug/CMakeFiles/fight_game_autogen.dir
+C:/Users/Richard/fight_game/cmake-build-debug/CMakeFiles/fight_game.dir
+C:/Users/Richard/fight_game/cmake-build-debug/CMakeFiles/edit_cache.dir
+C:/Users/Richard/fight_game/cmake-build-debug/CMakeFiles/rebuild_cache.dir
+C:/Users/Richard/fight_game/cmake-build-debug/CMakeFiles/fight_game_autogen_timestamp_deps.dir
+C:/Users/Richard/fight_game/cmake-build-debug/CMakeFiles/fight_game_autogen.dir

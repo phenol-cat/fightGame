@@ -22,7 +22,14 @@ public:
     };
 
     player(qreal x, qreal y, player_color color, QGraphicsItem* parent = nullptr);
+    // 新增：应用水平加速度
+    void accelerate_x(qreal acc);
 
+    // 新增：应用垂直加速度（用于跳跃和重力）
+    void accelerate_y(qreal acc);
+
+    // 新增：物理更新函数，在游戏循环中调用
+    void update_physics(qreal delta_time); // delta_time 是每帧经过的时间
 
     // 通用移动函数
     void move_left();
@@ -34,8 +41,28 @@ public:
     static QColor get_color_by_type(player_color color_type);
 
 protected:
-    qreal move_speed = 10.0;
+    qreal move_speed = 10.0; // 这个属性可能不再用于直接移动，但可用于设定最大速度
     player_color current_color;
+    int jumps_available = 2;
+    const int max_jumps = 2;
+    // --- 追踪输入状态 ---
+    // 标记跳跃键在本帧是否被按下 (由 move_up() 设置)
+    bool is_jump_key_held = false;
+    // 标记跳跃键在上一帧是否被按下 (由 update_physics() 更新)
+    bool jump_key_was_held_last_frame = false;
+
+    // --- 新增的物理属性 ---
+    qreal velocity_x = 0.0;     // X轴速度
+    qreal velocity_y = 0.0;     // Y轴速度
+    qreal acceleration_x = 0.0; // X轴加速度
+    qreal acceleration_y = 0.0; // Y轴加速度
+
+    // 定义物理常量 (可以在构造函数或常量文件中初始化)
+    const qreal max_speed = 80.0;   // 最大水平速度
+    const qreal friction_force = 20.5;
+    const qreal jump_velocity = -250.0; // 初始跳跃速度 (Y轴向上为负)
+    const qreal gravity = 180.0;       // 重力加速度 (Y轴向下为正)
+    const qreal ground_y = 550.0;
 
 private:
     void init_player(player_color color_type);
