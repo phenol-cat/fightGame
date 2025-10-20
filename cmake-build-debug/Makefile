@@ -202,6 +202,30 @@ main.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/main.cpp.s
 .PHONY : main.cpp.s
 
+platform/platform.obj: platform/platform.cpp.obj
+.PHONY : platform/platform.obj
+
+# target to build an object file
+platform/platform.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/platform/platform.cpp.obj
+.PHONY : platform/platform.cpp.obj
+
+platform/platform.i: platform/platform.cpp.i
+.PHONY : platform/platform.i
+
+# target to preprocess a source file
+platform/platform.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/platform/platform.cpp.i
+.PHONY : platform/platform.cpp.i
+
+platform/platform.s: platform/platform.cpp.s
+.PHONY : platform/platform.s
+
+# target to generate assembly for a file
+platform/platform.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/platform/platform.cpp.s
+.PHONY : platform/platform.cpp.s
+
 player/arrow_player.obj: player/arrow_player.cpp.obj
 .PHONY : player/arrow_player.obj
 
@@ -315,6 +339,9 @@ help:
 	@echo ... main.obj
 	@echo ... main.i
 	@echo ... main.s
+	@echo ... platform/platform.obj
+	@echo ... platform/platform.i
+	@echo ... platform/platform.s
 	@echo ... player/arrow_player.obj
 	@echo ... player/arrow_player.i
 	@echo ... player/arrow_player.s

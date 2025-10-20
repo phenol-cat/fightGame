@@ -643,6 +643,8 @@ fight_game_autogen/timestamp: \
 	C:/Users/Richard/fight_game/cmake-build-debug/CMakeFiles/4.0.2/CMakeSystem.cmake \
 	C:/Users/Richard/fight_game/cmake-build-debug/fight_game_autogen/moc_predefs.h \
 	C:/Users/Richard/fight_game/main.cpp \
+	C:/Users/Richard/fight_game/platform/platform.cpp \
+	C:/Users/Richard/fight_game/platform/platform.h \
 	C:/Users/Richard/fight_game/player/arrow_player.cpp \
 	C:/Users/Richard/fight_game/player/arrow_player.h \
 	C:/Users/Richard/fight_game/player/player.cpp \

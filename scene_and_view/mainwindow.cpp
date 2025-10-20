@@ -3,6 +3,7 @@
 //
 
 #include "mainwindow.h"
+#include "platform.h"
 #include <QGraphicsRectItem>
 #include <QGraphicsLineItem>
 #include <QPen>
@@ -27,6 +28,58 @@ main_window::main_window(QWidget *parent)
 
     player_1 = new wasd_player(200, 100, player::player_color::blue);
     player_2 = new arrow_player(950, 100, player::player_color::red);
+
+    qreal scene_width = 1200.0;
+    qreal platform_width = 300.0;
+    qreal platform_x = (scene_width / 2.0) - (platform_width / 2.0); // 居中
+    qreal platform_y = 400.0;
+
+    // 创建单向平台
+    Platform *floating_platform = new Platform(
+        platform_x,
+        platform_y,
+        platform_width,
+        20, // 平台高度
+        Platform::TerrainType::OneWayPlatform
+    );
+
+    const qreal GROUND_Y_TOP = 600.0;
+    const qreal GROUND_HEIGHT = 100.0; // 700 - 600 = 100
+
+    Platform *main_ground = new Platform(
+        0,                        // X: 从场景左侧开始
+        GROUND_Y_TOP,             // Y: 平台的顶部 Y 坐标
+        1200,              // Width: 覆盖整个场景宽度
+        GROUND_HEIGHT,            // Height: 平台厚度
+        Platform::TerrainType::Ground // 类型设置为实体地面
+    );
+    game_scene->addItem(main_ground);
+    // =====================================
+    // [新增] 添加左墙和右墙
+    // =====================================
+    const qreal SCENE_WIDTH = 1200.0;
+    const qreal SCENE_HEIGHT = 700.0; // 从 init_scene() 中可知
+    const qreal WALL_THICKNESS = 20.0; // 墙壁的厚度
+    Platform *left_wall = new Platform(
+    0,
+    0,
+    WALL_THICKNESS,
+    SCENE_HEIGHT,
+    Platform::TerrainType::Wall
+);
+
+    // 右墙 (X=1180, 覆盖全高)
+    Platform *right_wall = new Platform(
+        SCENE_WIDTH - WALL_THICKNESS,
+        0,
+        WALL_THICKNESS,
+        SCENE_HEIGHT,
+        Platform::TerrainType::Wall
+    );
+
+    game_scene->addItem(left_wall);
+    game_scene->addItem(right_wall);
+    game_scene->addItem(floating_platform);
 
     game_scene->addItem(player_1);
     game_scene->addItem(player_2);

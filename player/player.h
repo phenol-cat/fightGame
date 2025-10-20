@@ -22,6 +22,7 @@ public:
     };
 
     player(qreal x, qreal y, player_color color, QGraphicsItem* parent = nullptr);
+    QRectF get_next_entity_rect(qreal new_x, qreal new_y) const;
     // 新增：应用水平加速度
     void accelerate_x(qreal acc);
 
@@ -41,7 +42,7 @@ public:
     static QColor get_color_by_type(player_color color_type);
 
 protected:
-    qreal move_speed = 10.0; // 这个属性可能不再用于直接移动，但可用于设定最大速度
+    bool is_on_ground = false;
     player_color current_color;
     int jumps_available = 2;
     const int max_jumps = 2;
@@ -60,8 +61,8 @@ protected:
     // 定义物理常量 (可以在构造函数或常量文件中初始化)
     const qreal max_speed = 80.0;   // 最大水平速度
     const qreal friction_force = 20.5;
-    const qreal jump_velocity = -250.0; // 初始跳跃速度 (Y轴向上为负)
-    const qreal gravity = 180.0;       // 重力加速度 (Y轴向下为正)
+    const qreal jump_velocity = -400.0; // 初始跳跃速度 (Y轴向上为负)
+    const qreal gravity = 400.0;       // 重力加速度 (Y轴向下为正)
     const qreal ground_y = 550.0;
 
 private:

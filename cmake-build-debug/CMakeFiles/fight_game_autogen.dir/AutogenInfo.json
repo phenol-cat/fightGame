@@ -284,6 +284,12 @@
 	"HEADERS" : 
 	[
 		[
+			"C:/Users/Richard/fight_game/platform/platform.h",
+			"MU",
+			"YR7UWPOU5E/moc_platform.cpp",
+			null
+		],
+		[
 			"C:/Users/Richard/fight_game/player/arrow_player.h",
 			"MU",
 			"NNZHHPJXVP/moc_arrow_player.cpp",
@@ -333,6 +339,9 @@
 	],
 	"MOC_INCLUDES" : 
 	[
+		"C:/Users/Richard/fight_game/platform",
+		"C:/Users/Richard/fight_game/player",
+		"C:/Users/Richard/fight_game/scene_and_view",
 		"C:/Qt/6.8.3/mingw_64/include/QtCore",
 		"C:/Qt/6.8.3/mingw_64/include",
 		"C:/Qt/6.8.3/mingw_64/mkspecs/win32-g++",
@@ -380,6 +389,7 @@
 	"SOURCES" : 
 	[
 		[ "C:/Users/Richard/fight_game/main.cpp", "MU", null ],
+		[ "C:/Users/Richard/fight_game/platform/platform.cpp", "MU", null ],
 		[ "C:/Users/Richard/fight_game/player/arrow_player.cpp", "MU", null ],
 		[ "C:/Users/Richard/fight_game/player/player.cpp", "MU", null ],
 		[ "C:/Users/Richard/fight_game/player/wasd_player.cpp", "MU", null ],

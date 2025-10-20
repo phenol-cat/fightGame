@@ -447,4 +447,5 @@ CMakeFiles/fight_game.dir/player/player.cpp.obj: \
  C:/Qt/6.8.3/mingw_64/include/QtWidgets/qgraphicsscene.h \
  C:/Qt/6.8.3/mingw_64/include/QtGui/qfont.h \
  C:/Qt/6.8.3/mingw_64/include/QtCore/qendian.h \
- C:/Qt/6.8.3/mingw_64/include/QtGui/qpen.h
+ C:/Qt/6.8.3/mingw_64/include/QtGui/qpen.h \
+ C:/Users/Richard/fight_game/platform/platform.h

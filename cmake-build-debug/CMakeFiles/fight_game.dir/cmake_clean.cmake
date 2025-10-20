@@ -6,6 +6,8 @@ file(REMOVE_RECURSE
   "CMakeFiles/fight_game.dir/fight_game_autogen/mocs_compilation.cpp.obj.d"
   "CMakeFiles/fight_game.dir/main.cpp.obj"
   "CMakeFiles/fight_game.dir/main.cpp.obj.d"
+  "CMakeFiles/fight_game.dir/platform/platform.cpp.obj"
+  "CMakeFiles/fight_game.dir/platform/platform.cpp.obj.d"
   "CMakeFiles/fight_game.dir/player/arrow_player.cpp.obj"
   "CMakeFiles/fight_game.dir/player/arrow_player.cpp.obj.d"
   "CMakeFiles/fight_game.dir/player/player.cpp.obj"

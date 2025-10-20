@@ -7,6 +7,7 @@
 #include <QPen>
 #include <QDebug>
 #include <QGraphicsScene>
+#include "platform.h"
 player::player(qreal x, qreal y, player_color color, QGraphicsItem* parent)
     : QGraphicsRectItem(0, 0, 50, 50, parent), current_color(color)
 {
@@ -58,16 +59,29 @@ void player::move_right()
 void player::move_up() // 现在用于跳跃指令
 {
     is_jump_key_held = true;
+
     // 只有在地面上时才能跳跃
 }
+
+QRectF player::get_next_entity_rect(qreal new_x, qreal new_y) const
+{
+    // 返回角色在场景坐标系中下一帧的位置和大小
+    return QRectF(new_x, new_y, rect().width(), rect().height());
+}
+
+
+
+
 
 void player::update_physics(qreal delta_time)
 {
     // 1. 应用重力
-    if (y() < ground_y) {
-        acceleration_y = gravity; // 持续施加重力
+    if (!is_on_ground) {
+        acceleration_y = gravity;
     } else {
         acceleration_y = 0.0;
+        // 关键：在地面上时，垂直速度必须为0，防止累积。
+        velocity_y = 0.0;
     }
 
     // 2. 更新速度： V = V_old + A * dt
@@ -100,15 +114,12 @@ void player::update_physics(qreal delta_time)
     if (velocity_x > max_speed) velocity_x = max_speed;
     if (velocity_x < -max_speed) velocity_x = -max_speed;
 
-    // ----------------------------------------------------
-    // *** 关键新增：跳跃边沿检测和执行 ***
-    // ----------------------------------------------------
     // 只有当：1) 键在本帧被按下  AND 2) 键在上一帧未被按下 (即按键的DOWN边沿)
     if (is_jump_key_held && !jump_key_was_held_last_frame) {
 
         if (jumps_available > 0) {
             // 执行跳跃逻辑
-            qDebug() << "JUMP EXECUTED (Edge). Jumps remaining:" << jumps_available;
+            // qDebug() << "JUMP EXECUTED (Edge). Jumps remaining:" << jumps_available;
 
             velocity_y = 0.0; // 重置垂直速度，确保二段跳不会在下落速度上叠加
             velocity_y = jump_velocity;
@@ -117,7 +128,7 @@ void player::update_physics(qreal delta_time)
             jumps_available--;
 
             // 调试输出 (如果需要)
-             qDebug() << "JUMP EXECUTED (Edge). Jumps remaining:" << jumps_available;
+             // qDebug() << "JUMP EXECUTED (Edge). Jumps remaining:" << jumps_available;
         }
     }
     // ----------------------------------------------------
@@ -125,38 +136,77 @@ void player::update_physics(qreal delta_time)
     // 4. 更新位置： P = P_old + V * dt
     qreal new_x = x() + velocity_x * delta_time;
     qreal new_y = y() + velocity_y * delta_time;
+    // -----------------------------------------------------------------
+    // *** 5. 碰撞检测和修正 ***
+    // -----------------------------------------------------------------
+    is_on_ground = false; // 再次重置，等待本帧的碰撞确定
+    bool landed_this_frame = false; // 跟踪本帧是否落地
+    // *** A. 垂直碰撞检测 (落地) ***
+    // (此处应先尝试移动到 new_y，然后检测碰撞并修正)
 
-    // 5. 边界和地面检测 (Platformer Logic)
+    // 优化：创建一个只检查垂直移动的矩形 (忽略复杂代码，沿用您的逻辑，但修正状态设置)
+    QRectF vertical_test_rect = get_next_entity_rect(x(), new_y);
 
-    // 边界检测 (例如，限制在场景宽度内)
-    if (new_x < 0) new_x = 0;
-    if (new_x > scene()->width() - rect().width()) new_x = scene()->width() - rect().width();
+    // 查询场景对象 (使用 vertical_test_rect)
+    QList<QGraphicsItem*> items_at_new_y = scene() ? scene()->items(vertical_test_rect) : QList<QGraphicsItem*>();
 
-    // 地面检测 (如果将要低于地面，则修正到地面，并重置垂直状态和跳跃次数)
-    if (new_y >= ground_y) {
-        new_y = ground_y;
+    for (QGraphicsItem *item : items_at_new_y) {
+        Platform *platform = dynamic_cast<Platform*>(item);
 
-        // 停止垂直运动和清除重力积累
-        velocity_y = 0.0;
-        acceleration_y = 0.0;
+        if (!platform) continue;
+        // 1. 落地检测 (适用于 Ground 和 OneWayPlatform)
+        if (velocity_y > 0) { // 玩家正在下落
 
-        // 恢复二段跳次数
+            if (platform->getType() == Platform::TerrainType::Ground ||
+                platform->getType() == Platform::TerrainType::OneWayPlatform) {
+
+                // 确保角色当前位置的底部在平台顶部或上方
+                if (y() + rect().height() <= platform->y()) {
+
+                    new_y = platform->y() - rect().height(); // 修正位置
+
+                    velocity_y = 0.0;
+                    acceleration_y = 0.0;
+                    is_on_ground = true;
+                    landed_this_frame = true;
+                    // 如果碰到地面或平台，停止垂直检测
+                    break;
+                }
+                }
+        }
+
+    }
+    // *** B. 水平碰撞检测 (撞墙) ***
+
+    // 使用 new_y 修正后的位置来测试水平移动
+    QRectF horizontal_test_rect = get_next_entity_rect(new_x, new_y);
+    QList<QGraphicsItem*> items_at_new_x = scene() ? scene()->items(horizontal_test_rect) : QList<QGraphicsItem*>();
+
+    for (QGraphicsItem *item : items_at_new_x) {
+        Platform *platform = dynamic_cast<Platform*>(item);
+
+        if (!platform) continue;
+
+        if (platform->getType() == Platform::TerrainType::Wall ) { // 实体地形都阻挡水平移动
+
+            new_x = x(); // 修正X位置
+            velocity_x = 0.0;
+            break;
+            }
+    }
+    // ----------------------------------------------------
+    // *** 最后的地面状态和跳跃重置 (使用 landed_this_frame) ***
+    // ----------------------------------------------------
+    if (landed_this_frame) {
         jumps_available = max_jumps;
     }
 
-    // 6. 应用新位置
+
+    // 6. 应用新位置 (注意：setPos 只调用一次)
     setPos(new_x, new_y);
 
-    // ----------------------------------------------------
-    // 7. 重置当前帧的加速度和按键状态 (重要维护步骤)
-    // ----------------------------------------------------
-
-    // 记录当前帧的按键状态，供下一帧的边沿检测使用
+    // 7. 重置当前帧的加速度和按键状态 (保持不变)
     jump_key_was_held_last_frame = is_jump_key_held;
-
-    // 清除本帧的按键信号，等待下一帧的 process_player_movement 重新设置
     is_jump_key_held = false;
-
-    // 重置操作加速度
     acceleration_x = 0.0;
 }

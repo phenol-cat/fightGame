@@ -465,6 +465,7 @@ CMakeFiles/fight_game.dir/scene_and_view/mainwindow.cpp.obj: \
  C:/Qt/6.8.3/mingw_64/include/QtGui/QColor \
  C:/Qt/6.8.3/mingw_64/include/QtGui/qcolor.h \
  C:/Users/Richard/fight_game/player/arrow_player.h \
+ C:/Users/Richard/fight_game/platform/platform.h \
  C:/Qt/6.8.3/mingw_64/include/QtWidgets/QGraphicsLineItem \
  C:/Qt/6.8.3/mingw_64/include/QtGui/QPen \
  C:/Qt/6.8.3/mingw_64/include/QtGui/qpen.h \

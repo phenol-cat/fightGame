@@ -646,6 +646,8 @@ fight_game_autogen/timestamp: C:/Program\ Files/JetBrains/CLion\ 2025.2.3/bin/cm
   CMakeFiles/4.0.2/CMakeSystem.cmake \
   fight_game_autogen/moc_predefs.h \
   C:/Users/Richard/fight_game/main.cpp \
+  C:/Users/Richard/fight_game/platform/platform.cpp \
+  C:/Users/Richard/fight_game/platform/platform.h \
   C:/Users/Richard/fight_game/player/arrow_player.cpp \
   C:/Users/Richard/fight_game/player/arrow_player.h \
   C:/Users/Richard/fight_game/player/player.cpp \
@@ -1730,6 +1732,8 @@ C:/Qt/6.8.3/mingw_64/include/QtGui/qpixelformat.h:
 
 C:/Qt/6.8.3/mingw_64/include/QtGui/qregion.h:
 
+C:/Users/Richard/fight_game/platform/platform.cpp:
+
 C:/Qt/6.8.3/mingw_64/lib/cmake/Qt6Gui/Qt6QOffscreenIntegrationPluginTargets-relwithdebinfo.cmake:
 
 C:/Qt/6.8.3/mingw_64/include/QtGui/qscreen.h:
@@ -1951,6 +1955,8 @@ CMakeFiles/4.0.2/CMakeRCCompiler.cmake:
 CMakeFiles/4.0.2/CMakeSystem.cmake:
 
 C:/Users/Richard/fight_game/main.cpp:
+
+C:/Users/Richard/fight_game/platform/platform.h:
 
 C:/Users/Richard/fight_game/player/arrow_player.cpp:
 

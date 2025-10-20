@@ -21,7 +21,14 @@ add_executable(fight_game main.cpp
         player/wasd_player.cpp
         player/wasd_player.h
         player/arrow_player.cpp
-        player/arrow_player.h)
+        player/arrow_player.h
+        platform/platform.cpp
+        platform/platform.h)
+target_include_directories(fight_game PRIVATE
+        ${CMAKE_SOURCE_DIR}/platform
+        ${CMAKE_SOURCE_DIR}/player
+        ${CMAKE_SOURCE_DIR}/scene_and_view
+)
 target_link_libraries(fight_game
         Qt::Core
         Qt::Gui

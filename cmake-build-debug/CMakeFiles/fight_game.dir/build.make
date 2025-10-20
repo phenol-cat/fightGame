@@ -161,6 +161,21 @@ CMakeFiles/fight_game.dir/player/arrow_player.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/fight_game.dir/player/arrow_player.cpp.s"
 	C:\PROGRA~1\JETBRA~1\CLION2~1.3\bin\mingw\bin\G__~1.EXE $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S C:\Users\Richard\fight_game\player\arrow_player.cpp -o CMakeFiles\fight_game.dir\player\arrow_player.cpp.s
 
+CMakeFiles/fight_game.dir/platform/platform.cpp.obj: CMakeFiles/fight_game.dir/flags.make
+CMakeFiles/fight_game.dir/platform/platform.cpp.obj: CMakeFiles/fight_game.dir/includes_CXX.rsp
+CMakeFiles/fight_game.dir/platform/platform.cpp.obj: C:/Users/Richard/fight_game/platform/platform.cpp
+CMakeFiles/fight_game.dir/platform/platform.cpp.obj: CMakeFiles/fight_game.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=C:\Users\Richard\fight_game\cmake-build-debug\CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object CMakeFiles/fight_game.dir/platform/platform.cpp.obj"
+	C:\PROGRA~1\JETBRA~1\CLION2~1.3\bin\mingw\bin\G__~1.EXE $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/fight_game.dir/platform/platform.cpp.obj -MF CMakeFiles\fight_game.dir\platform\platform.cpp.obj.d -o CMakeFiles\fight_game.dir\platform\platform.cpp.obj -c C:\Users\Richard\fight_game\platform\platform.cpp
+
+CMakeFiles/fight_game.dir/platform/platform.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/fight_game.dir/platform/platform.cpp.i"
+	C:\PROGRA~1\JETBRA~1\CLION2~1.3\bin\mingw\bin\G__~1.EXE $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E C:\Users\Richard\fight_game\platform\platform.cpp > CMakeFiles\fight_game.dir\platform\platform.cpp.i
+
+CMakeFiles/fight_game.dir/platform/platform.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/fight_game.dir/platform/platform.cpp.s"
+	C:\PROGRA~1\JETBRA~1\CLION2~1.3\bin\mingw\bin\G__~1.EXE $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S C:\Users\Richard\fight_game\platform\platform.cpp -o CMakeFiles\fight_game.dir\platform\platform.cpp.s
+
 # Object files for target fight_game
 fight_game_OBJECTS = \
 "CMakeFiles/fight_game.dir/fight_game_autogen/mocs_compilation.cpp.obj" \
@@ -168,7 +183,8 @@ fight_game_OBJECTS = \
 "CMakeFiles/fight_game.dir/scene_and_view/mainwindow.cpp.obj" \
 "CMakeFiles/fight_game.dir/player/player.cpp.obj" \
 "CMakeFiles/fight_game.dir/player/wasd_player.cpp.obj" \
-"CMakeFiles/fight_game.dir/player/arrow_player.cpp.obj"
+"CMakeFiles/fight_game.dir/player/arrow_player.cpp.obj" \
+"CMakeFiles/fight_game.dir/platform/platform.cpp.obj"
 
 # External object files for target fight_game
 fight_game_EXTERNAL_OBJECTS =
@@ -179,6 +195,7 @@ fight_game.exe: CMakeFiles/fight_game.dir/scene_and_view/mainwindow.cpp.obj
 fight_game.exe: CMakeFiles/fight_game.dir/player/player.cpp.obj
 fight_game.exe: CMakeFiles/fight_game.dir/player/wasd_player.cpp.obj
 fight_game.exe: CMakeFiles/fight_game.dir/player/arrow_player.cpp.obj
+fight_game.exe: CMakeFiles/fight_game.dir/platform/platform.cpp.obj
 fight_game.exe: CMakeFiles/fight_game.dir/build.make
 fight_game.exe: C:/Qt/6.8.3/mingw_64/lib/libQt6Widgets.a
 fight_game.exe: C:/Qt/6.8.3/mingw_64/lib/libQt6Gui.a
@@ -186,7 +203,7 @@ fight_game.exe: C:/Qt/6.8.3/mingw_64/lib/libQt6Core.a
 fight_game.exe: CMakeFiles/fight_game.dir/linkLibs.rsp
 fight_game.exe: CMakeFiles/fight_game.dir/objects1.rsp
 fight_game.exe: CMakeFiles/fight_game.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=C:\Users\Richard\fight_game\cmake-build-debug\CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Linking CXX executable fight_game.exe"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=C:\Users\Richard\fight_game\cmake-build-debug\CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Linking CXX executable fight_game.exe"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles\fight_game.dir\link.txt --verbose=$(VERBOSE)
 	"C:\Program Files\JetBrains\CLion 2025.2.3\bin\cmake\win\x64\bin\cmake.exe" -E make_directory C:/Users/Richard/fight_game/cmake-build-debug/plugins/platforms/
 	"C:\Program Files\JetBrains\CLion 2025.2.3\bin\cmake\win\x64\bin\cmake.exe" -E copy C:/Qt/6.8.3/mingw_64/lib/cmake/../../plugins/platforms/qwindows.dll C:/Users/Richard/fight_game/cmake-build-debug/plugins/platforms/

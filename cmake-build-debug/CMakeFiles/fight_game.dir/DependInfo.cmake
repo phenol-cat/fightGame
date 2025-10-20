@@ -10,6 +10,7 @@ set(CMAKE_DEPENDS_LANGUAGES
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
   "C:/Users/Richard/fight_game/cmake-build-debug/fight_game_autogen/mocs_compilation.cpp" "CMakeFiles/fight_game.dir/fight_game_autogen/mocs_compilation.cpp.obj" "gcc" "CMakeFiles/fight_game.dir/fight_game_autogen/mocs_compilation.cpp.obj.d"
   "C:/Users/Richard/fight_game/main.cpp" "CMakeFiles/fight_game.dir/main.cpp.obj" "gcc" "CMakeFiles/fight_game.dir/main.cpp.obj.d"
+  "C:/Users/Richard/fight_game/platform/platform.cpp" "CMakeFiles/fight_game.dir/platform/platform.cpp.obj" "gcc" "CMakeFiles/fight_game.dir/platform/platform.cpp.obj.d"
   "C:/Users/Richard/fight_game/player/arrow_player.cpp" "CMakeFiles/fight_game.dir/player/arrow_player.cpp.obj" "gcc" "CMakeFiles/fight_game.dir/player/arrow_player.cpp.obj.d"
   "C:/Users/Richard/fight_game/player/player.cpp" "CMakeFiles/fight_game.dir/player/player.cpp.obj" "gcc" "CMakeFiles/fight_game.dir/player/player.cpp.obj.d"
   "C:/Users/Richard/fight_game/player/wasd_player.cpp" "CMakeFiles/fight_game.dir/player/wasd_player.cpp.obj" "gcc" "CMakeFiles/fight_game.dir/player/wasd_player.cpp.obj.d"
