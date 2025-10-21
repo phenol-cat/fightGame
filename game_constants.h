@@ -3,6 +3,10 @@
 
 // 游戏常量定义命名空间
 namespace GameConstants {
+    // 窗口尺寸相关常量
+    constexpr qreal WINDOW_WIDTH = 960;
+    constexpr qreal WINDOW_HEIGHT = 600;
+
     // 场景尺寸相关常量
     constexpr qreal SCENE_WIDTH = 1200.0;        // 场景宽度
     constexpr qreal SCENE_HEIGHT = 700.0;        // 场景高度

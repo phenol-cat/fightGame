@@ -2688,7 +2688,6 @@ CMakeFiles/fight_game.dir/scene_and_view/mainwindow.cpp.obj: C:/Users/22232/Desk
   D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/iomanip \
   D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/ios \
   D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/iosfwd \
-  D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/iostream \
   D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/istream \
   D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/iterator \
   D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/limits \
@@ -3322,6 +3321,8 @@ D:/Qt/6.9.3/mingw_64/include/QtCore/qstringfwd.h:
 D:/Qt/6.9.3/mingw_64/include/QtCore/QList:
 
 D:/Qt/6.9.3/mingw_64/include/QtCore/QObject:
+
+C:/Users/22232/Desktop/fight_game/scene_and_view/start_scene.cpp:
 
 D:/Qt/6.9.3/mingw_64/include/QtCore/QSet:
 
@@ -4280,9 +4281,5 @@ D:/Qt/6.9.3/mingw_64/include/QtGui/QResizeEvent:
 D:/Qt/6.9.3/mingw_64/include/QtGui/QScreen:
 
 D:/Qt/6.9.3/mingw_64/include/QtWidgets/QGraphicsLineItem:
-
-D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/iostream:
-
-C:/Users/22232/Desktop/fight_game/scene_and_view/start_scene.cpp:
 
 D:/Qt/6.9.3/mingw_64/include/QtCore/QDebug:

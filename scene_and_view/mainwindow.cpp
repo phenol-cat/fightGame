@@ -15,10 +15,8 @@ main_window::main_window(QWidget *parent)
     : QMainWindow(parent) {
     setWindowTitle("平台对战游戏");
 
-    // 设置窗口大小
-    int windowWidth = 960;
-    int windowHeight = 600;
-    setFixedSize(windowWidth, windowHeight);
+    // 设置窗口尺寸
+    setFixedSize(GameConstants::WINDOW_WIDTH, GameConstants::WINDOW_HEIGHT);
 
     // 初始化游戏场景和视图
     initialize_scene();
