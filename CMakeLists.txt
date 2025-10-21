@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
-set(CMAKE_PREFIX_PATH "D:/QT/6.8.2/mingw_64/lib/cmake")
+set(CMAKE_PREFIX_PATH "D:/Qt/6.9.3/mingw_64/lib/cmake")
 
 find_package(Qt6 COMPONENTS
         Core
@@ -18,19 +18,21 @@ add_executable(fight_game main.cpp
         scene_and_view/mainwindow.h
         player/player.cpp
         player/player.h
-        player/wasd_player.cpp
-        player/wasd_player.h
-        player/arrow_player.cpp
-        player/arrow_player.h
         platform/platform.cpp
         platform/platform.h
         scene_and_view/start_scene.cpp
-        scene_and_view/start_scene.h)
+        scene_and_view/start_scene.h
+        player/player_manager.cpp
+        player/player_manager.h
+        game_constants.h)
+
 target_include_directories(fight_game PRIVATE
         ${CMAKE_SOURCE_DIR}/platform
         ${CMAKE_SOURCE_DIR}/player
         ${CMAKE_SOURCE_DIR}/scene_and_view
+        ${CMAKE_SOURCE_DIR}  # 用于 game_constants.h
 )
+
 target_link_libraries(fight_game
         Qt::Core
         Qt::Gui

@@ -47,19 +47,19 @@ cmake_force:
 SHELL = cmd.exe
 
 # The CMake executable.
-CMAKE_COMMAND = "C:\Program Files\JetBrains\CLion 2025.2.3\bin\cmake\win\x64\bin\cmake.exe"
+CMAKE_COMMAND = "D:\cpl\CLion 2024.2.2\bin\cmake\win\x64\bin\cmake.exe"
 
 # The command to remove a file.
-RM = "C:\Program Files\JetBrains\CLion 2025.2.3\bin\cmake\win\x64\bin\cmake.exe" -E rm -f
+RM = "D:\cpl\CLion 2024.2.2\bin\cmake\win\x64\bin\cmake.exe" -E rm -f
 
 # Escaping for special characters.
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = C:\Users\Richard\fight_game
+CMAKE_SOURCE_DIR = C:\Users\22232\Desktop\fight_game
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = C:\Users\Richard\fight_game\cmake-build-debug
+CMAKE_BINARY_DIR = C:\Users\22232\Desktop\fight_game\cmake-build-debug
 
 #=============================================================================
 # Targets provided globally by CMake.
@@ -67,7 +67,7 @@ CMAKE_BINARY_DIR = C:\Users\Richard\fight_game\cmake-build-debug
 # Special rule for the target edit_cache
 edit_cache:
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "No interactive CMake dialog available..."
-	"C:\Program Files\JetBrains\CLion 2025.2.3\bin\cmake\win\x64\bin\cmake.exe" -E echo "No interactive CMake dialog available."
+	"D:\cpl\CLion 2024.2.2\bin\cmake\win\x64\bin\cmake.exe" -E echo "No interactive CMake dialog available."
 .PHONY : edit_cache
 
 # Special rule for the target edit_cache
@@ -77,7 +77,7 @@ edit_cache/fast: edit_cache
 # Special rule for the target rebuild_cache
 rebuild_cache:
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "Running CMake to regenerate build system..."
-	"C:\Program Files\JetBrains\CLion 2025.2.3\bin\cmake\win\x64\bin\cmake.exe" --regenerate-during-build -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR)
+	"D:\cpl\CLion 2024.2.2\bin\cmake\win\x64\bin\cmake.exe" --regenerate-during-build -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR)
 .PHONY : rebuild_cache
 
 # Special rule for the target rebuild_cache
@@ -86,9 +86,9 @@ rebuild_cache/fast: rebuild_cache
 
 # The main all target
 all: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start C:\Users\Richard\fight_game\cmake-build-debug\CMakeFiles C:\Users\Richard\fight_game\cmake-build-debug\\CMakeFiles\progress.marks
+	$(CMAKE_COMMAND) -E cmake_progress_start C:\Users\22232\Desktop\fight_game\cmake-build-debug\CMakeFiles C:\Users\22232\Desktop\fight_game\cmake-build-debug\\CMakeFiles\progress.marks
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 all
-	$(CMAKE_COMMAND) -E cmake_progress_start C:\Users\Richard\fight_game\cmake-build-debug\CMakeFiles 0
+	$(CMAKE_COMMAND) -E cmake_progress_start C:\Users\22232\Desktop\fight_game\cmake-build-debug\CMakeFiles 0
 .PHONY : all
 
 # The main clean target
@@ -226,30 +226,6 @@ platform/platform.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/platform/platform.cpp.s
 .PHONY : platform/platform.cpp.s
 
-player/arrow_player.obj: player/arrow_player.cpp.obj
-.PHONY : player/arrow_player.obj
-
-# target to build an object file
-player/arrow_player.cpp.obj:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/player/arrow_player.cpp.obj
-.PHONY : player/arrow_player.cpp.obj
-
-player/arrow_player.i: player/arrow_player.cpp.i
-.PHONY : player/arrow_player.i
-
-# target to preprocess a source file
-player/arrow_player.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/player/arrow_player.cpp.i
-.PHONY : player/arrow_player.cpp.i
-
-player/arrow_player.s: player/arrow_player.cpp.s
-.PHONY : player/arrow_player.s
-
-# target to generate assembly for a file
-player/arrow_player.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/player/arrow_player.cpp.s
-.PHONY : player/arrow_player.cpp.s
-
 player/player.obj: player/player.cpp.obj
 .PHONY : player/player.obj
 
@@ -274,29 +250,29 @@ player/player.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/player/player.cpp.s
 .PHONY : player/player.cpp.s
 
-player/wasd_player.obj: player/wasd_player.cpp.obj
-.PHONY : player/wasd_player.obj
+player/player_manager.obj: player/player_manager.cpp.obj
+.PHONY : player/player_manager.obj
 
 # target to build an object file
-player/wasd_player.cpp.obj:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/player/wasd_player.cpp.obj
-.PHONY : player/wasd_player.cpp.obj
+player/player_manager.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/player/player_manager.cpp.obj
+.PHONY : player/player_manager.cpp.obj
 
-player/wasd_player.i: player/wasd_player.cpp.i
-.PHONY : player/wasd_player.i
+player/player_manager.i: player/player_manager.cpp.i
+.PHONY : player/player_manager.i
 
 # target to preprocess a source file
-player/wasd_player.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/player/wasd_player.cpp.i
-.PHONY : player/wasd_player.cpp.i
+player/player_manager.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/player/player_manager.cpp.i
+.PHONY : player/player_manager.cpp.i
 
-player/wasd_player.s: player/wasd_player.cpp.s
-.PHONY : player/wasd_player.s
+player/player_manager.s: player/player_manager.cpp.s
+.PHONY : player/player_manager.s
 
 # target to generate assembly for a file
-player/wasd_player.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/player/wasd_player.cpp.s
-.PHONY : player/wasd_player.cpp.s
+player/player_manager.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/player/player_manager.cpp.s
+.PHONY : player/player_manager.cpp.s
 
 scene_and_view/mainwindow.obj: scene_and_view/mainwindow.cpp.obj
 .PHONY : scene_and_view/mainwindow.obj
@@ -322,6 +298,30 @@ scene_and_view/mainwindow.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/scene_and_view/mainwindow.cpp.s
 .PHONY : scene_and_view/mainwindow.cpp.s
 
+scene_and_view/start_scene.obj: scene_and_view/start_scene.cpp.obj
+.PHONY : scene_and_view/start_scene.obj
+
+# target to build an object file
+scene_and_view/start_scene.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/scene_and_view/start_scene.cpp.obj
+.PHONY : scene_and_view/start_scene.cpp.obj
+
+scene_and_view/start_scene.i: scene_and_view/start_scene.cpp.i
+.PHONY : scene_and_view/start_scene.i
+
+# target to preprocess a source file
+scene_and_view/start_scene.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/scene_and_view/start_scene.cpp.i
+.PHONY : scene_and_view/start_scene.cpp.i
+
+scene_and_view/start_scene.s: scene_and_view/start_scene.cpp.s
+.PHONY : scene_and_view/start_scene.s
+
+# target to generate assembly for a file
+scene_and_view/start_scene.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/scene_and_view/start_scene.cpp.s
+.PHONY : scene_and_view/start_scene.cpp.s
+
 # Help Target
 help:
 	@echo The following are some of the valid targets for this Makefile:
@@ -342,18 +342,18 @@ help:
 	@echo ... platform/platform.obj
 	@echo ... platform/platform.i
 	@echo ... platform/platform.s
-	@echo ... player/arrow_player.obj
-	@echo ... player/arrow_player.i
-	@echo ... player/arrow_player.s
 	@echo ... player/player.obj
 	@echo ... player/player.i
 	@echo ... player/player.s
-	@echo ... player/wasd_player.obj
-	@echo ... player/wasd_player.i
-	@echo ... player/wasd_player.s
+	@echo ... player/player_manager.obj
+	@echo ... player/player_manager.i
+	@echo ... player/player_manager.s
 	@echo ... scene_and_view/mainwindow.obj
 	@echo ... scene_and_view/mainwindow.i
 	@echo ... scene_and_view/mainwindow.s
+	@echo ... scene_and_view/start_scene.obj
+	@echo ... scene_and_view/start_scene.i
+	@echo ... scene_and_view/start_scene.s
 .PHONY : help
 
 

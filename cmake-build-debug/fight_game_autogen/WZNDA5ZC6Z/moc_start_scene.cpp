@@ -1,7 +1,7 @@
 /****************************************************************************
 ** Meta object code from reading C++ file 'start_scene.h'
 **
-** Created by: The Qt Meta Object Compiler version 68 (Qt 6.8.2)
+** Created by: The Qt Meta Object Compiler version 69 (Qt 6.9.3)
 **
 ** WARNING! All changes made in this file will be lost!
 *****************************************************************************/
@@ -17,8 +17,8 @@
 #include <QtCore/qxptype_traits.h>
 #if !defined(Q_MOC_OUTPUT_REVISION)
 #error "The header file 'start_scene.h' doesn't include <QObject>."
-#elif Q_MOC_OUTPUT_REVISION != 68
-#error "This file was generated using the moc from 6.8.2. It"
+#elif Q_MOC_OUTPUT_REVISION != 69
+#error "This file was generated using the moc from 6.9.3. It"
 #error "cannot be used with the include files from this version of Qt."
 #error "(The moc has changed too much.)"
 #endif
@@ -34,56 +34,36 @@ namespace {
 struct qt_meta_tag_ZN11start_sceneE_t {};
 } // unnamed namespace
 
+template <> constexpr inline auto start_scene::qt_create_metaobjectdata<qt_meta_tag_ZN11start_sceneE_t>()
+{
+    namespace QMC = QtMocConstants;
+    QtMocHelpers::StringRefStorage qt_stringData {
+        "start_scene",
+        "start_game",
+        "",
+        "exit_game"
+    };
 
-#ifdef QT_MOC_HAS_STRINGDATA
-static constexpr auto qt_meta_stringdata_ZN11start_sceneE = QtMocHelpers::stringData(
-    "start_scene",
-    "start_game",
-    "",
-    "exit_game"
-);
-#else  // !QT_MOC_HAS_STRINGDATA
-#error "qtmochelpers.h not found or too old."
-#endif // !QT_MOC_HAS_STRINGDATA
-
-Q_CONSTINIT static const uint qt_meta_data_ZN11start_sceneE[] = {
-
- // content:
-      12,       // revision
-       0,       // classname
-       0,    0, // classinfo
-       2,   14, // methods
-       0,    0, // properties
-       0,    0, // enums/sets
-       0,    0, // constructors
-       0,       // flags
-       2,       // signalCount
-
- // signals: name, argc, parameters, tag, flags, initial metatype offsets
-       1,    0,   26,    2, 0x06,    1 /* Public */,
-       3,    0,   27,    2, 0x06,    2 /* Public */,
-
- // signals: parameters
-    QMetaType::Void,
-    QMetaType::Void,
-
-       0        // eod
-};
-
+    QtMocHelpers::UintData qt_methods {
+        // Signal 'start_game'
+        QtMocHelpers::SignalData<void()>(1, 2, QMC::AccessPublic, QMetaType::Void),
+        // Signal 'exit_game'
+        QtMocHelpers::SignalData<void()>(3, 2, QMC::AccessPublic, QMetaType::Void),
+    };
+    QtMocHelpers::UintData qt_properties {
+    };
+    QtMocHelpers::UintData qt_enums {
+    };
+    return QtMocHelpers::metaObjectData<start_scene, qt_meta_tag_ZN11start_sceneE_t>(QMC::MetaObjectFlag{}, qt_stringData,
+            qt_methods, qt_properties, qt_enums);
+}
 Q_CONSTINIT const QMetaObject start_scene::staticMetaObject = { {
     QMetaObject::SuperData::link<QGraphicsScene::staticMetaObject>(),
-    qt_meta_stringdata_ZN11start_sceneE.offsetsAndSizes,
-    qt_meta_data_ZN11start_sceneE,
+    qt_staticMetaObjectStaticContent<qt_meta_tag_ZN11start_sceneE_t>.stringdata,
+    qt_staticMetaObjectStaticContent<qt_meta_tag_ZN11start_sceneE_t>.data,
     qt_static_metacall,
     nullptr,
-    qt_incomplete_metaTypeArray<qt_meta_tag_ZN11start_sceneE_t,
-        // Q_OBJECT / Q_GADGET
-        QtPrivate::TypeAndForceComplete<start_scene, std::true_type>,
-        // method 'start_game'
-        QtPrivate::TypeAndForceComplete<void, std::false_type>,
-        // method 'exit_game'
-        QtPrivate::TypeAndForceComplete<void, std::false_type>
-    >,
+    qt_staticMetaObjectRelocatingContent<qt_meta_tag_ZN11start_sceneE_t>.metaTypes,
     nullptr
 } };
 
@@ -98,21 +78,10 @@ void start_scene::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id,
         }
     }
     if (_c == QMetaObject::IndexOfMethod) {
-        int *result = reinterpret_cast<int *>(_a[0]);
-        {
-            using _q_method_type = void (start_scene::*)();
-            if (_q_method_type _q_method = &start_scene::start_game; *reinterpret_cast<_q_method_type *>(_a[1]) == _q_method) {
-                *result = 0;
-                return;
-            }
-        }
-        {
-            using _q_method_type = void (start_scene::*)();
-            if (_q_method_type _q_method = &start_scene::exit_game; *reinterpret_cast<_q_method_type *>(_a[1]) == _q_method) {
-                *result = 1;
-                return;
-            }
-        }
+        if (QtMocHelpers::indexOfMethod<void (start_scene::*)()>(_a, &start_scene::start_game, 0))
+            return;
+        if (QtMocHelpers::indexOfMethod<void (start_scene::*)()>(_a, &start_scene::exit_game, 1))
+            return;
     }
 }
 
@@ -124,7 +93,7 @@ const QMetaObject *start_scene::metaObject() const
 void *start_scene::qt_metacast(const char *_clname)
 {
     if (!_clname) return nullptr;
-    if (!strcmp(_clname, qt_meta_stringdata_ZN11start_sceneE.stringdata0))
+    if (!strcmp(_clname, qt_staticMetaObjectStaticContent<qt_meta_tag_ZN11start_sceneE_t>.strings))
         return static_cast<void*>(this);
     return QGraphicsScene::qt_metacast(_clname);
 }

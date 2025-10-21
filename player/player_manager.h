@@ -1,0 +1,74 @@
+#ifndef PLAYER_MANAGER_H
+#define PLAYER_MANAGER_H
+
+#include "player.h"
+#include <QSet>
+#include <QObject>
+
+// 玩家管理类
+// 负责管理游戏中的玩家对象，包括初始化、输入处理、物理更新、复活逻辑等
+class PlayerManager : public QObject {
+    Q_OBJECT
+
+public:
+    // 玩家标识枚举
+    enum class PlayerId {
+        Player1,
+        Player2
+    };
+
+    // 构造函数
+    explicit PlayerManager(QObject *parent = nullptr);
+
+    // 玩家管理接口
+
+    // 初始化玩家并在场景中添加玩家
+    void initializePlayers(QGraphicsScene *scene);
+
+    // 更新所有玩家的物理状态
+    void updatePhysics(qreal delta_time);
+
+    // 处理玩家输入
+    void processInput(const QSet<int> &pressed_keys, bool player1_attack, bool player2_attack);
+
+    // 检查并处理玩家复活逻辑
+    void checkRespawn(qreal delta_time);
+
+    // 重置所有玩家状态
+    void reset();
+
+    // 玩家访问接口
+
+    // 获取玩家1对象
+    player* player1() const { return player_1_; }
+
+    // 获取玩家2对象
+    player* player2() const { return player_2_; }
+
+    // 获取指定玩家
+    player* getPlayer(PlayerId player_id) const;
+
+    // 状态查询接口
+
+    // 检查是否有玩家死亡
+    bool isAnyPlayerDead() const;
+
+    // 检查是否两个玩家都存活
+    bool areBothPlayersAlive() const;
+
+private:
+    // 处理单个玩家的输入
+    void processSinglePlayerInput(player *player, const QSet<int> &player_keys, const QSet<int> &pressed_keys, bool attack_pressed);
+
+    // 更新单个玩家的复活计时器
+    void updateSinglePlayerRespawn(player *player, qreal delta_time, qreal &respawn_timer);
+
+private:
+    player *player_1_ = nullptr;
+    player *player_2_ = nullptr;
+    qreal respawn_timer_1_ = 0.0;
+    qreal respawn_timer_2_ = 0.0;
+    bool auto_respawn_ = true;
+};
+
+#endif

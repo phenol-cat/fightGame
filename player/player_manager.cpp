@@ -1,0 +1,131 @@
+#include "player_manager.h"
+#include "game_constants.h"
+#include <QSet>
+#include <QGraphicsScene>
+
+// 构造函数
+PlayerManager::PlayerManager(QObject *parent)
+    : QObject(parent) {
+}
+
+// 初始化玩家并在场景中添加玩家
+void PlayerManager::initializePlayers(QGraphicsScene *scene) {
+    if (!scene) return;
+
+    // 创建玩家1（蓝色）
+    player_1_ = new player(GameConstants::PLAYER1_START_X,
+                          GameConstants::PLAYER1_START_Y,
+                          player::player_color::blue);
+    player_1_->set_initial_position(GameConstants::PLAYER1_START_X,
+                                   GameConstants::PLAYER1_START_Y);
+    scene->addItem(player_1_);
+
+    // 创建玩家2（红色）
+    player_2_ = new player(GameConstants::PLAYER2_START_X,
+                          GameConstants::PLAYER2_START_Y,
+                          player::player_color::red);
+    player_2_->set_initial_position(GameConstants::PLAYER2_START_X,
+                                   GameConstants::PLAYER2_START_Y);
+    scene->addItem(player_2_);
+}
+
+// 更新所有玩家的物理状态
+void PlayerManager::updatePhysics(qreal delta_time) {
+    if (player_1_) player_1_->update_physics(delta_time);
+    if (player_2_) player_2_->update_physics(delta_time);
+}
+
+// 处理玩家输入
+void PlayerManager::processInput(const QSet<int> &pressed_keys, bool player1_attack, bool player2_attack) {
+    // 玩家1的控制键 (WASD)
+    QSet<int> player1_keys;
+    player1_keys << Qt::Key_W << Qt::Key_A << Qt::Key_S << Qt::Key_D;
+
+    // 玩家2的控制键 (方向键)
+    QSet<int> player2_keys;
+    player2_keys << Qt::Key_Up << Qt::Key_Down << Qt::Key_Left << Qt::Key_Right;
+
+    processSinglePlayerInput(player_1_, player1_keys, pressed_keys, player1_attack);
+    processSinglePlayerInput(player_2_, player2_keys, pressed_keys, player2_attack);
+}
+
+// 处理单个玩家的输入
+void PlayerManager::processSinglePlayerInput(player *player, const QSet<int> &player_keys, const QSet<int> &pressed_keys, bool attack_pressed) {
+    if (!player || player->is_dead()) return;
+
+    // 处理移动输入
+    for (int key : player_keys) {
+        if (pressed_keys.contains(key)) {
+            switch (key) {
+                case Qt::Key_W:
+                case Qt::Key_Up:
+                    player->move_up();
+                    break;
+                case Qt::Key_A:
+                case Qt::Key_Left:
+                    player->move_left();
+                    break;
+                case Qt::Key_D:
+                case Qt::Key_Right:
+                    player->move_right();
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
+
+    // 处理攻击输入
+    if (attack_pressed) {
+        player->set_attack_key(true);
+    }
+}
+
+// 检查并处理玩家复活逻辑
+void PlayerManager::checkRespawn(qreal delta_time) {
+    if (!auto_respawn_) return;
+
+    updateSinglePlayerRespawn(player_1_, delta_time, respawn_timer_1_);
+    updateSinglePlayerRespawn(player_2_, delta_time, respawn_timer_2_);
+}
+
+// 更新单个玩家的复活计时器
+void PlayerManager::updateSinglePlayerRespawn(player *player, qreal delta_time, qreal &respawn_timer) {
+    if (!player) return;
+
+    if (player->is_dead()) {
+        respawn_timer += delta_time;
+        if (respawn_timer >= GameConstants::RESPAWN_DELAY) {
+            player->respawn();
+            respawn_timer = 0.0;
+        }
+    } else {
+        respawn_timer = 0.0;
+    }
+}
+
+// 重置所有玩家状态
+void PlayerManager::reset() {
+    if (player_1_) player_1_->respawn();
+    if (player_2_) player_2_->respawn();
+
+    respawn_timer_1_ = 0.0;
+    respawn_timer_2_ = 0.0;
+}
+
+// 获取指定玩家
+player* PlayerManager::getPlayer(PlayerId player_id) const {
+    return (player_id == PlayerId::Player1) ? player_1_ : player_2_;
+}
+
+// 检查是否有玩家死亡
+bool PlayerManager::isAnyPlayerDead() const {
+    return (player_1_ && player_1_->is_dead()) ||
+           (player_2_ && player_2_->is_dead());
+}
+
+// 检查是否两个玩家都存活
+bool PlayerManager::areBothPlayersAlive() const {
+    return (player_1_ && !player_1_->is_dead()) &&
+           (player_2_ && !player_2_->is_dead());
+}
