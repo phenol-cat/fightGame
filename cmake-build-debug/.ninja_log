@@ -1,88 +1,57 @@
 # ninja log v6
-9	135	7825794675610318	fight_game_autogen/timestamp	3058caf5beefada6
-9	135	7825794675610318	fight_game_autogen/mocs_compilation.cpp	3058caf5beefada6
-136	1894	7825794676871233	CMakeFiles/fight_game.dir/scene_and_view/mainwindow.cpp.obj	33742d94bc3a1ae7
-9	135	7825794675610318	D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/timestamp	3058caf5beefada6
-9	135	7825794675610318	D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/mocs_compilation.cpp	3058caf5beefada6
-1720	3535	7825793230634222	CMakeFiles/fight_game.dir/fight_game_autogen/mocs_compilation.cpp.obj	73542c509ea86457
-1728	3504	7825793230714927	CMakeFiles/fight_game.dir/main.cpp.obj	33bc11466956d431
-1894	2232	7825794694462103	fight_game.exe	571eaa8c2718e0d2
-138	1769	7825686176795716	CMakeFiles/fight_game.dir/player/arrow_player.cpp.obj	7b7ddd110294c223
-133	1759	7825686176734423	CMakeFiles/fight_game.dir/player/wasd_player.cpp.obj	68019f14c97f9816
-1710	3492	7825685665975605	CMakeFiles/fight_game.dir/player/player.cpp.obj	43fa9b34fff84df
-9	2719	7826689228321132	fight_game_autogen/timestamp	3058caf5beefada6
-9	2719	7826689228321132	fight_game_autogen/mocs_compilation.cpp	3058caf5beefada6
-9	2719	7826689228321132	D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/timestamp	3058caf5beefada6
-9	2719	7826689228321132	D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/mocs_compilation.cpp	3058caf5beefada6
-2755	4595	7826689229271595	CMakeFiles/fight_game.dir/platform/platform.cpp.obj	14b0525cf4e8febd
-2743	4746	7826689229151621	CMakeFiles/fight_game.dir/player/wasd_player.cpp.obj	53a18dfcba6d9e10
-2750	4748	7826689229211600	CMakeFiles/fight_game.dir/player/arrow_player.cpp.obj	b3231ce171943a9b
-2734	4833	7826689229056621	CMakeFiles/fight_game.dir/player/player.cpp.obj	2e6e1e72c0867c75
-2725	4837	7826689228966693	CMakeFiles/fight_game.dir/main.cpp.obj	764c2ac733de0989
-2720	4866	7826689228915828	CMakeFiles/fight_game.dir/fight_game_autogen/mocs_compilation.cpp.obj	c042c225655e34d3
-2729	4956	7826689229016609	CMakeFiles/fight_game.dir/scene_and_view/mainwindow.cpp.obj	eab7e85feb19fb76
-4956	5315	7826689251278276	fight_game.exe	360e8c6c76318145
-9	2749	7826735585753632	fight_game_autogen/timestamp	3058caf5beefada6
-9	2749	7826735585753632	fight_game_autogen/mocs_compilation.cpp	3058caf5beefada6
-9	2749	7826735585753632	D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/timestamp	3058caf5beefada6
-9	2749	7826735585753632	D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/mocs_compilation.cpp	3058caf5beefada6
-2783	4629	7826735586795251	CMakeFiles/fight_game.dir/player/wasd_player.cpp.obj	53a18dfcba6d9e10
-2795	4649	7826735586920764	CMakeFiles/fight_game.dir/player/arrow_player.cpp.obj	b3231ce171943a9b
-2755	4726	7826735586524117	CMakeFiles/fight_game.dir/main.cpp.obj	764c2ac733de0989
-2769	4737	7826735586654117	CMakeFiles/fight_game.dir/player/player.cpp.obj	2e6e1e72c0867c75
-2749	4769	7826735586464212	CMakeFiles/fight_game.dir/fight_game_autogen/mocs_compilation.cpp.obj	c042c225655e34d3
-2761	4865	7826735586584120	CMakeFiles/fight_game.dir/scene_and_view/mainwindow.cpp.obj	eab7e85feb19fb76
-9	134	7826736513959571	fight_game_autogen/timestamp	3058caf5beefada6
-9	134	7826736513959571	fight_game_autogen/mocs_compilation.cpp	3058caf5beefada6
-9	134	7826736513959571	D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/timestamp	3058caf5beefada6
-9	134	7826736513959571	D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/mocs_compilation.cpp	3058caf5beefada6
-135	2064	7826736515214714	CMakeFiles/fight_game.dir/scene_and_view/mainwindow.cpp.obj	eab7e85feb19fb76
-2064	2439	7826736534509996	fight_game.exe	360e8c6c76318145
-8	2707	7826739559524799	fight_game_autogen/timestamp	3058caf5beefada6
-8	2707	7826739559524799	fight_game_autogen/mocs_compilation.cpp	3058caf5beefada6
-8	2707	7826739559524799	D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/timestamp	3058caf5beefada6
-8	2707	7826739559524799	D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/mocs_compilation.cpp	3058caf5beefada6
-2736	4562	7826739560433573	CMakeFiles/fight_game.dir/player/arrow_player.cpp.obj	b3231ce171943a9b
-2728	4563	7826739560343575	CMakeFiles/fight_game.dir/player/wasd_player.cpp.obj	53a18dfcba6d9e10
-2712	4666	7826739560190000	CMakeFiles/fight_game.dir/main.cpp.obj	764c2ac733de0989
-2707	4671	7826739560138889	CMakeFiles/fight_game.dir/fight_game_autogen/mocs_compilation.cpp.obj	c042c225655e34d3
-2722	4672	7826739560291718	CMakeFiles/fight_game.dir/player/player.cpp.obj	2e6e1e72c0867c75
-2717	4819	7826739560240013	CMakeFiles/fight_game.dir/scene_and_view/mainwindow.cpp.obj	eab7e85feb19fb76
-4819	5202	7826739581265677	fight_game.exe	360e8c6c76318145
-9	2687	7826745122189775	fight_game_autogen/timestamp	3058caf5beefada6
-9	2687	7826745122189775	fight_game_autogen/mocs_compilation.cpp	3058caf5beefada6
-9	2687	7826745122189775	D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/timestamp	3058caf5beefada6
-9	2687	7826745122189775	D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/mocs_compilation.cpp	3058caf5beefada6
-2691	4503	7826745122820288	CMakeFiles/fight_game.dir/main.cpp.obj	764c2ac733de0989
-2687	4525	7826745122779232	CMakeFiles/fight_game.dir/fight_game_autogen/mocs_compilation.cpp.obj	c042c225655e34d3
-2696	4670	7826745122873495	CMakeFiles/fight_game.dir/scene_and_view/mainwindow.cpp.obj	eab7e85feb19fb76
-4671	5042	7826745142614887	fight_game.exe	360e8c6c76318145
-9	2703	7826757012429913	fight_game_autogen/timestamp	3058caf5beefada6
-9	2703	7826757012429913	fight_game_autogen/mocs_compilation.cpp	3058caf5beefada6
-9	2703	7826757012429913	D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/timestamp	3058caf5beefada6
-9	2703	7826757012429913	D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/mocs_compilation.cpp	3058caf5beefada6
-2745	4558	7826757013509398	CMakeFiles/fight_game.dir/player/wasd_player.cpp.obj	53a18dfcba6d9e10
-2754	4578	7826757013598009	CMakeFiles/fight_game.dir/player/arrow_player.cpp.obj	b3231ce171943a9b
-2719	4643	7826757013190899	CMakeFiles/fight_game.dir/main.cpp.obj	764c2ac733de0989
-2735	4659	7826757013351899	CMakeFiles/fight_game.dir/player/player.cpp.obj	2e6e1e72c0867c75
-2703	4698	7826757013033171	CMakeFiles/fight_game.dir/fight_game_autogen/mocs_compilation.cpp.obj	c042c225655e34d3
-2725	4822	7826757013190899	CMakeFiles/fight_game.dir/scene_and_view/mainwindow.cpp.obj	eab7e85feb19fb76
-9	132	7826758458213629	fight_game_autogen/timestamp	3058caf5beefada6
-9	132	7826758458213629	fight_game_autogen/mocs_compilation.cpp	3058caf5beefada6
-9	132	7826758458213629	D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/timestamp	3058caf5beefada6
-9	132	7826758458213629	D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/mocs_compilation.cpp	3058caf5beefada6
-138	1970	7826758459510683	CMakeFiles/fight_game.dir/player/player.cpp.obj	2e6e1e72c0867c75
-133	2131	7826758459459534	CMakeFiles/fight_game.dir/scene_and_view/mainwindow.cpp.obj	eab7e85feb19fb76
-2131	2496	7826758479440238	fight_game.exe	360e8c6c76318145
-9	140	7826759635900807	fight_game_autogen/timestamp	3058caf5beefada6
-9	140	7826759635900807	fight_game_autogen/mocs_compilation.cpp	3058caf5beefada6
-9	140	7826759635900807	D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/timestamp	3058caf5beefada6
-9	140	7826759635900807	D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/mocs_compilation.cpp	3058caf5beefada6
-140	2080	7826759637208971	CMakeFiles/fight_game.dir/scene_and_view/mainwindow.cpp.obj	eab7e85feb19fb76
-2080	2442	7826759656604971	fight_game.exe	360e8c6c76318145
 9	131	7826761305504617	fight_game_autogen/timestamp	3058caf5beefada6
 9	131	7826761305504617	fight_game_autogen/mocs_compilation.cpp	3058caf5beefada6
+131	1942	7826761306728363	CMakeFiles/fight_game.dir/scene_and_view/mainwindow.cpp.obj	eab7e85feb19fb76
 9	131	7826761305504617	D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/timestamp	3058caf5beefada6
 9	131	7826761305504617	D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/mocs_compilation.cpp	3058caf5beefada6
-131	1942	7826761306728363	CMakeFiles/fight_game.dir/scene_and_view/mainwindow.cpp.obj	eab7e85feb19fb76
+2703	4698	7826757013033171	CMakeFiles/fight_game.dir/fight_game_autogen/mocs_compilation.cpp.obj	c042c225655e34d3
+2719	4643	7826757013190899	CMakeFiles/fight_game.dir/main.cpp.obj	764c2ac733de0989
 1942	2331	7826761324840887	fight_game.exe	360e8c6c76318145
+2754	4578	7826757013598009	CMakeFiles/fight_game.dir/player/arrow_player.cpp.obj	b3231ce171943a9b
+2745	4558	7826757013509398	CMakeFiles/fight_game.dir/player/wasd_player.cpp.obj	53a18dfcba6d9e10
+138	1970	7826758459510683	CMakeFiles/fight_game.dir/player/player.cpp.obj	2e6e1e72c0867c75
+2755	4595	7826689229271595	CMakeFiles/fight_game.dir/platform/platform.cpp.obj	14b0525cf4e8febd
+11	3675	7827313025020043	fight_game_autogen/timestamp	3058caf5beefada6
+11	3675	7827313025020043	fight_game_autogen/mocs_compilation.cpp	3058caf5beefada6
+11	3675	7827313025020043	D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/timestamp	3058caf5beefada6
+11	3675	7827313025020043	D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/mocs_compilation.cpp	3058caf5beefada6
+3693	5529	7827313025795339	CMakeFiles/fight_game.dir/scene_and_view/start_scene.cpp.obj	f034afd5d6a163c2
+3682	5531	7827313025685344	CMakeFiles/fight_game.dir/main.cpp.obj	764c2ac733de0989
+3676	5579	7827313025625448	CMakeFiles/fight_game.dir/fight_game_autogen/mocs_compilation.cpp.obj	c042c225655e34d3
+3687	5714	7827313025745337	CMakeFiles/fight_game.dir/scene_and_view/mainwindow.cpp.obj	eab7e85feb19fb76
+5714	6125	7827313046015590	fight_game.exe	6cc3bd866302b019
+10	148	7827315692387185	fight_game_autogen/timestamp	3058caf5beefada6
+10	148	7827315692387185	fight_game_autogen/mocs_compilation.cpp	3058caf5beefada6
+10	148	7827315692387185	D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/timestamp	3058caf5beefada6
+10	148	7827315692387185	D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/mocs_compilation.cpp	3058caf5beefada6
+148	2108	7827315693773359	CMakeFiles/fight_game.dir/scene_and_view/mainwindow.cpp.obj	eab7e85feb19fb76
+2108	2492	7827315713366167	fight_game.exe	6cc3bd866302b019
+9	143	7827317321202294	fight_game_autogen/timestamp	3058caf5beefada6
+9	143	7827317321202294	fight_game_autogen/mocs_compilation.cpp	3058caf5beefada6
+9	143	7827317321202294	D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/timestamp	3058caf5beefada6
+9	143	7827317321202294	D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/mocs_compilation.cpp	3058caf5beefada6
+150	1964	7827317322608631	CMakeFiles/fight_game.dir/player/player.cpp.obj	2e6e1e72c0867c75
+143	2142	7827317322536936	CMakeFiles/fight_game.dir/scene_and_view/mainwindow.cpp.obj	eab7e85feb19fb76
+2142	2533	7827317342532909	fight_game.exe	6cc3bd866302b019
+9	2836	7827322417965308	fight_game_autogen/timestamp	3058caf5beefada6
+9	2836	7827322417965308	fight_game_autogen/mocs_compilation.cpp	3058caf5beefada6
+9	2836	7827322417965308	D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/timestamp	3058caf5beefada6
+9	2836	7827322417965308	D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/mocs_compilation.cpp	3058caf5beefada6
+2883	4664	7827322419061139	CMakeFiles/fight_game.dir/player/arrow_player.cpp.obj	b3231ce171943a9b
+2865	4665	7827322418881131	CMakeFiles/fight_game.dir/player/wasd_player.cpp.obj	53a18dfcba6d9e10
+2854	4736	7827322418771136	CMakeFiles/fight_game.dir/player/player.cpp.obj	2e6e1e72c0867c75
+2842	4756	7827322418651207	CMakeFiles/fight_game.dir/main.cpp.obj	764c2ac733de0989
+2837	4797	7827322418598866	CMakeFiles/fight_game.dir/fight_game_autogen/mocs_compilation.cpp.obj	c042c225655e34d3
+2849	4937	7827322418711140	CMakeFiles/fight_game.dir/scene_and_view/mainwindow.cpp.obj	eab7e85feb19fb76
+4937	5331	7827322439589561	fight_game.exe	6cc3bd866302b019
+8	704	7827322923550530	fight_game_autogen/timestamp	3058caf5beefada6
+8	704	7827322923550530	fight_game_autogen/mocs_compilation.cpp	3058caf5beefada6
+8	704	7827322923550530	D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/timestamp	3058caf5beefada6
+8	704	7827322923550530	D:/Toolbox/CLion code/fight_game/cmake-build-debug/fight_game_autogen/mocs_compilation.cpp	3058caf5beefada6
+735	2526	7827322924490064	CMakeFiles/fight_game.dir/player/arrow_player.cpp.obj	b3231ce171943a9b
+727	2565	7827322924410072	CMakeFiles/fight_game.dir/player/wasd_player.cpp.obj	53a18dfcba6d9e10
+720	2612	7827322924340061	CMakeFiles/fight_game.dir/player/player.cpp.obj	2e6e1e72c0867c75
+710	2638	7827322924240066	CMakeFiles/fight_game.dir/main.cpp.obj	764c2ac733de0989
+704	2647	7827322924183500	CMakeFiles/fight_game.dir/fight_game_autogen/mocs_compilation.cpp.obj	c042c225655e34d3
+715	2810	7827322924290370	CMakeFiles/fight_game.dir/scene_and_view/mainwindow.cpp.obj	eab7e85feb19fb76
+2810	3194	7827322945232604	fight_game.exe	6cc3bd866302b019

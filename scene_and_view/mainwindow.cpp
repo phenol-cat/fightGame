@@ -27,66 +27,15 @@ main_window::main_window(QWidget *parent)
     init_scene();
     init_view();
 
-    player_1 = new wasd_player(200, 100, player::player_color::blue);
-    player_2 = new arrow_player(950, 100, player::player_color::red);
+    // === 修改：初始化开始场景 ===
+    start_scene_ = new start_scene(this);
 
-    qreal scene_width = 1200.0;
-    qreal platform_width = 300.0;
-    qreal platform_x = (scene_width / 2.0) - (platform_width / 2.0); // 居中
-    qreal platform_y = 400.0;
+    // 连接开始场景的信号
+    connect(start_scene_, &start_scene::start_game, this, &main_window::switch_to_game_scene);
+    connect(start_scene_, &start_scene::exit_game, this, &main_window::exit_application);
 
-    // 创建单向平台
-    Platform *floating_platform = new Platform(
-        platform_x,
-        platform_y,
-        platform_width,
-        20, // 平台高度
-        Platform::TerrainType::OneWayPlatform
-    );
-
-    const qreal GROUND_Y_TOP = 600.0;
-    const qreal GROUND_HEIGHT = 100.0; // 700 - 600 = 100
-
-    Platform *main_ground = new Platform(
-        0, // X: 从场景左侧开始
-        GROUND_Y_TOP, // Y: 平台的顶部 Y 坐标
-        1200, // Width: 覆盖整个场景宽度
-        GROUND_HEIGHT, // Height: 平台厚度
-        Platform::TerrainType::Ground // 类型设置为实体地面
-    );
-    game_scene->addItem(main_ground);
-    // =====================================
-    // 添加左墙和右墙
-    // =====================================
-    const qreal SCENE_WIDTH = 1200.0;
-    const qreal SCENE_HEIGHT = 700.0; // 从 init_scene() 中可知
-    const qreal WALL_THICKNESS = 20.0; // 墙壁的厚度
-    Platform *left_wall = new Platform(
-        0,
-        0,
-        WALL_THICKNESS,
-        SCENE_HEIGHT,
-        Platform::TerrainType::Wall
-    );
-
-    // 右墙 (X=1180, 覆盖全高)
-    Platform *right_wall = new Platform(
-        SCENE_WIDTH - WALL_THICKNESS,
-        0,
-        WALL_THICKNESS,
-        SCENE_HEIGHT,
-        Platform::TerrainType::Wall
-    );
-
-    game_scene->addItem(left_wall);
-    game_scene->addItem(right_wall);
-    game_scene->addItem(floating_platform);
-
-    game_scene->addItem(player_1);
-    game_scene->addItem(player_2);
-
-    // === 初始化生命值条 ===
-    init_health_bars();
+    // 默认显示开始场景
+    graphics_view->setScene(start_scene_);
 
     // 设置焦点策略
     setFocusPolicy(Qt::StrongFocus);
@@ -100,7 +49,7 @@ main_window::main_window(QWidget *parent)
     // 创建游戏定时器
     game_timer = new QTimer(this);
     connect(game_timer, &QTimer::timeout, this, &main_window::game_loop);
-    game_timer->start(16); // 约60FPS
+    //game_timer->start(16); // 约60FPS
 }
 
 main_window::~main_window() {
@@ -175,48 +124,6 @@ void main_window::init_view() {
     setCentralWidget(graphics_view);
     graphics_view->setAlignment(Qt::AlignCenter);
 }
-
-void main_window::keyPressEvent(QKeyEvent *event) {
-    // 只处理我们关心的键
-    int key = event->key();
-    if (key == Qt::Key_W || key == Qt::Key_A || key == Qt::Key_S || key == Qt::Key_D ||
-        key == Qt::Key_Up || key == Qt::Key_Down || key == Qt::Key_Left || key == Qt::Key_Right) {
-        pressed_keys.insert(key);
-        event->accept(); // 标记为已处理
-    }
-    // === 攻击按键 ===
-    else if (key == Qt::Key_J) {
-        // 玩家1攻击键（J）
-        player1_attack_pressed = true;
-        event->accept();
-    } else if (key == Qt::Key_0) {
-        // 玩家2攻击键（小键盘0）
-        player2_attack_pressed = true;
-        event->accept();
-    } else {
-        QMainWindow::keyPressEvent(event);
-    }
-}
-
-void main_window::keyReleaseEvent(QKeyEvent *event) {
-    int key = event->key();
-    if (key == Qt::Key_W || key == Qt::Key_A || key == Qt::Key_S || key == Qt::Key_D ||
-        key == Qt::Key_Up || key == Qt::Key_Down || key == Qt::Key_Left || key == Qt::Key_Right) {
-        pressed_keys.remove(key);
-        event->accept(); // 标记为已处理
-    }
-    // ===攻击按键释放 ===
-    else if (key == Qt::Key_J) {
-        player1_attack_pressed = false;
-        event->accept();
-    } else if (key == Qt::Key_0) {
-        player2_attack_pressed = false;
-        event->accept();
-    } else {
-        QMainWindow::keyReleaseEvent(event);
-    }
-}
-
 
 void main_window::process_player_movement() {
     // 处理玩家1的移动（WASD）
@@ -427,6 +334,126 @@ void main_window::check_player_respawn() {
         respawn_timer_2_ = 0.0;
     }
 }
+
+// ===切换到游戏场景 ===
+void main_window::switch_to_game_scene() {
+    // 确保游戏场景已初始化
+    if (!player_1) {
+        player_1 = new wasd_player(200, 100, player::player_color::blue);
+        game_scene->addItem(player_1);
+    }
+    if (!player_2) {
+        player_2 = new arrow_player(950, 100, player::player_color::red);
+        game_scene->addItem(player_2);
+    }
+
+    // 添加平台（从删除的代码中移过来）
+    qreal scene_width = 1200.0;
+    qreal platform_width = 300.0;
+    qreal platform_x = (scene_width / 2.0) - (platform_width / 2.0);
+    qreal platform_y = 400.0;
+
+    Platform *floating_platform = new Platform(
+        platform_x, platform_y, platform_width, 20, Platform::TerrainType::OneWayPlatform
+    );
+
+    const qreal GROUND_Y_TOP = 600.0;
+    const qreal GROUND_HEIGHT = 100.0;
+    Platform *main_ground = new Platform(
+        0, GROUND_Y_TOP, 1200, GROUND_HEIGHT, Platform::TerrainType::Ground
+    );
+
+    const qreal SCENE_WIDTH = 1200.0;
+    const qreal SCENE_HEIGHT = 700.0;
+    const qreal WALL_THICKNESS = 20.0;
+    Platform *left_wall = new Platform(0, 0, WALL_THICKNESS, SCENE_HEIGHT, Platform::TerrainType::Wall);
+    Platform *right_wall = new Platform(SCENE_WIDTH - WALL_THICKNESS, 0, WALL_THICKNESS, SCENE_HEIGHT,
+                                        Platform::TerrainType::Wall);
+
+    game_scene->addItem(main_ground);
+    game_scene->addItem(left_wall);
+    game_scene->addItem(right_wall);
+    game_scene->addItem(floating_platform);
+
+    // 初始化生命值条
+    init_health_bars();
+
+    // 切换到游戏场景
+    graphics_view->setScene(game_scene);
+
+    // 启动游戏循环
+    game_timer->start(16);
+
+    setFocus();
+    qDebug() << "切换到游戏场景";
+}
+
+// ===切换到开始场景 ===
+void main_window::switch_to_start_scene() {
+    if (game_timer && game_timer->isActive()) {
+        game_timer->stop();
+    }
+    graphics_view->setScene(start_scene_);
+    setFocus();
+    qDebug() << "切换到开始场景";
+}
+
+// === 退出应用 ===
+void main_window::exit_application() {
+    qDebug() << "退出游戏";
+    QApplication::quit();
+}
+
+
+void main_window::keyPressEvent(QKeyEvent *event) {
+    // 只处理我们关心的键
+    int key = event->key();
+
+    // === ESC键返回开始菜单 ===
+    if (key == Qt::Key_Escape) {
+        switch_to_start_scene();
+        event->accept();
+        return;
+    }
+
+    if (key == Qt::Key_W || key == Qt::Key_A || key == Qt::Key_S || key == Qt::Key_D ||
+        key == Qt::Key_Up || key == Qt::Key_Down || key == Qt::Key_Left || key == Qt::Key_Right) {
+        pressed_keys.insert(key);
+        event->accept(); // 标记为已处理
+    }
+    // === 攻击按键 ===
+    else if (key == Qt::Key_J) {
+        // 玩家1攻击键（J）
+        player1_attack_pressed = true;
+        event->accept();
+    } else if (key == Qt::Key_0) {
+        // 玩家2攻击键（小键盘0）
+        player2_attack_pressed = true;
+        event->accept();
+    } else {
+        QMainWindow::keyPressEvent(event);
+    }
+}
+
+void main_window::keyReleaseEvent(QKeyEvent *event) {
+    int key = event->key();
+    if (key == Qt::Key_W || key == Qt::Key_A || key == Qt::Key_S || key == Qt::Key_D ||
+        key == Qt::Key_Up || key == Qt::Key_Down || key == Qt::Key_Left || key == Qt::Key_Right) {
+        pressed_keys.remove(key);
+        event->accept(); // 标记为已处理
+    }
+    // ===攻击按键释放 ===
+    else if (key == Qt::Key_J) {
+        player1_attack_pressed = false;
+        event->accept();
+    } else if (key == Qt::Key_0) {
+        player2_attack_pressed = false;
+        event->accept();
+    } else {
+        QMainWindow::keyReleaseEvent(event);
+    }
+}
+
 
 void main_window::game_loop() {
     // 1. 处理输入（Input -> Acceleration）

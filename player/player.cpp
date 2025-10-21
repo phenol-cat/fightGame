@@ -45,7 +45,7 @@ QColor player::get_color_by_type(player_color color_type) {
     }
 }
 
-const qreal player_accel = 200.0;
+const qreal player_accel = 2000.0;
 
 void player::move_left() {
     acceleration_x = -player_accel; // 向左加速
@@ -216,13 +216,10 @@ void player::update_physics(qreal delta_time) {
 
 void player::attack() {
     // 检查冷却时间
-    if (attack_cooldown_timer_ <= 0.0 && !is_attacking_) {
+    if (attack_cooldown_timer_ <= 0.0 && !is_attacking_ && !is_dead()) {
         is_attacking_ = true;
         attack_timer_ = attack_duration_;
         attack_cooldown_timer_ = attack_cooldown_;
-
-        // 调试输出
-        qDebug() << "玩家发动攻击!";
     }
 }
 
@@ -231,8 +228,6 @@ void player::take_damage(int damage) {
 
     health_ -= damage;
     if (health_ < 0) health_ = 0;
-
-    qDebug() << "玩家受到" << damage << "点伤害，剩余生命值:" << health_;
 
     // 可以添加击退效果
     if (!is_dead()) {
@@ -296,6 +291,4 @@ void player::respawn() {
     is_attacking_ = false;
     attack_timer_ = 0.0;
     attack_cooldown_timer_ = 0.0;
-
-    qDebug() << "玩家复活！生命值恢复至:" << health_;
 }

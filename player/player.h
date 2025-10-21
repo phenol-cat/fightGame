@@ -92,11 +92,11 @@ protected:
     qreal acceleration_y = 0.0; // Y轴加速度
 
     // 定义物理常量 (可以在构造函数或常量文件中初始化)
-    const qreal max_speed = 80.0; // 最大水平速度
-    const qreal friction_force = 20.5;
+    const qreal max_speed = 200.0; // 最大水平速度
+    const qreal friction_force = 800; //摩擦力
     const qreal jump_velocity = -400.0; // 初始跳跃速度 (Y轴向上为负)
-    const qreal gravity = 400.0; // 重力加速度 (Y轴向下为正)
-    const qreal ground_y = 550.0;
+    const qreal gravity = 600.0; // 重力加速度 (Y轴向下为正)
+    const qreal ground_y = 550.0; //地面的高度
 
 
     // === 新增：攻击属性 ===

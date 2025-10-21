@@ -11,6 +11,8 @@
 #include <QKeyEvent>
 #include "../player/wasd_player.h"
 #include "../player/arrow_player.h"
+#include "start_scene.h"
+#include "QApplication"
 
 //这是主窗口类，切换视图在这里
 class main_window : public QMainWindow {
@@ -18,6 +20,9 @@ class main_window : public QMainWindow {
 
 private slots:
     void game_loop(); // 游戏主循环
+    void switch_to_game_scene(); // 切换到游戏场景
+    void switch_to_start_scene(); // 切换到开始场景
+    void exit_application(); // 退出应用
 
 public:
     main_window(QWidget *parent = nullptr);
@@ -30,7 +35,7 @@ public:
 
     QGraphicsView *graphics_view;
     QGraphicsScene *game_scene; //进行游戏的场景
-    QGraphicsScene *start_scene; //开始游戏之前的场景
+    start_scene *start_scene_; //开始游戏之前的场景
 
     wasd_player *player_1;
     arrow_player *player_2;

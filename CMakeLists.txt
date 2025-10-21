@@ -23,7 +23,9 @@ add_executable(fight_game main.cpp
         player/arrow_player.cpp
         player/arrow_player.h
         platform/platform.cpp
-        platform/platform.h)
+        platform/platform.h
+        scene_and_view/start_scene.cpp
+        scene_and_view/start_scene.h)
 target_include_directories(fight_game PRIVATE
         ${CMAKE_SOURCE_DIR}/platform
         ${CMAKE_SOURCE_DIR}/player

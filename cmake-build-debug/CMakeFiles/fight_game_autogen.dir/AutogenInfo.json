@@ -298,6 +298,12 @@
 			"MU",
 			"WZNDA5ZC6Z/moc_mainwindow.cpp",
 			null
+		],
+		[
+			"D:/Toolbox/CLion code/fight_game/scene_and_view/start_scene.h",
+			"MU",
+			"WZNDA5ZC6Z/moc_start_scene.cpp",
+			null
 		]
 	],
 	"HEADER_EXTENSIONS" : [ "h", "hh", "h++", "hm", "hpp", "hxx", "in", "txx" ],
@@ -385,6 +391,11 @@
 		[ "D:/Toolbox/CLion code/fight_game/player/wasd_player.cpp", "MU", null ],
 		[
 			"D:/Toolbox/CLion code/fight_game/scene_and_view/mainwindow.cpp",
+			"MU",
+			null
+		],
+		[
+			"D:/Toolbox/CLion code/fight_game/scene_and_view/start_scene.cpp",
 			"MU",
 			null
 		]

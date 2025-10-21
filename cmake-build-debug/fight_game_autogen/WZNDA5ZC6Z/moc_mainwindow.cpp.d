@@ -424,14 +424,19 @@ D:/Toolbox/CLion\ code/fight_game/cmake-build-debug/fight_game_autogen/WZNDA5ZC6
   D:/QT/6.8.2/mingw_64/include/QtGui/qvectornd.h \
   D:/QT/6.8.2/mingw_64/include/QtGui/qwindowdefs.h \
   D:/QT/6.8.2/mingw_64/include/QtGui/qwindowdefs_win.h \
+  D:/QT/6.8.2/mingw_64/include/QtWidgets/QApplication \
   D:/QT/6.8.2/mingw_64/include/QtWidgets/QGraphicsRectItem \
   D:/QT/6.8.2/mingw_64/include/QtWidgets/QGraphicsScene \
+  D:/QT/6.8.2/mingw_64/include/QtWidgets/QGraphicsSceneMouseEvent \
+  D:/QT/6.8.2/mingw_64/include/QtWidgets/QGraphicsTextItem \
   D:/QT/6.8.2/mingw_64/include/QtWidgets/QGraphicsView \
   D:/QT/6.8.2/mingw_64/include/QtWidgets/QMainWindow \
   D:/QT/6.8.2/mingw_64/include/QtWidgets/qabstractscrollarea.h \
+  D:/QT/6.8.2/mingw_64/include/QtWidgets/qapplication.h \
   D:/QT/6.8.2/mingw_64/include/QtWidgets/qframe.h \
   D:/QT/6.8.2/mingw_64/include/QtWidgets/qgraphicsitem.h \
   D:/QT/6.8.2/mingw_64/include/QtWidgets/qgraphicsscene.h \
+  D:/QT/6.8.2/mingw_64/include/QtWidgets/qgraphicssceneevent.h \
   D:/QT/6.8.2/mingw_64/include/QtWidgets/qgraphicsview.h \
   D:/QT/6.8.2/mingw_64/include/QtWidgets/qmainwindow.h \
   D:/QT/6.8.2/mingw_64/include/QtWidgets/qscrollarea.h \
@@ -443,4 +448,5 @@ D:/Toolbox/CLion\ code/fight_game/cmake-build-debug/fight_game_autogen/WZNDA5ZC6
   D:/QT/6.8.2/mingw_64/include/QtWidgets/qwidget.h \
   D:/Toolbox/CLion\ code/fight_game/player/arrow_player.h \
   D:/Toolbox/CLion\ code/fight_game/player/player.h \
-  D:/Toolbox/CLion\ code/fight_game/player/wasd_player.h
+  D:/Toolbox/CLion\ code/fight_game/player/wasd_player.h \
+  D:/Toolbox/CLion\ code/fight_game/scene_and_view/start_scene.h
