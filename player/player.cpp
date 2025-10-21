@@ -212,7 +212,6 @@ void player::update_physics(qreal delta_time) {
     acceleration_x = 0.0;
 }
 
-// 在 player.cpp 中添加这些新函数
 
 void player::attack() {
     // 检查冷却时间

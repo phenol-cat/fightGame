@@ -127,7 +127,7 @@ void main_window::init_view() {
 
 void main_window::process_player_movement() {
     // 处理玩家1的移动（WASD）
-    if (player_1) {
+    if (player_1 && !player_1->is_dead()) {
         // W 键现在应该调用跳跃逻辑
         if (pressed_keys.contains(Qt::Key_W)) {
             player_1->move_up(); // move_up() 现在应该实现跳跃逻辑（设置一个负的 velocity_y）
@@ -148,7 +148,7 @@ void main_window::process_player_movement() {
     }
 
     // 处理玩家2的移动（方向键）
-    if (player_2) {
+    if (player_2 && !player_2->is_dead()) {
         // UP 键现在应该调用跳跃逻辑
         if (pressed_keys.contains(Qt::Key_Up)) {
             player_2->move_up();
@@ -316,7 +316,6 @@ void main_window::check_player_respawn() {
         if (respawn_timer_1_ >= respawn_delay_) {
             player_1->respawn();
             respawn_timer_1_ = 0.0;
-            qDebug() << "玩家1复活！";
         }
     } else {
         respawn_timer_1_ = 0.0;
@@ -328,7 +327,6 @@ void main_window::check_player_respawn() {
         if (respawn_timer_2_ >= respawn_delay_) {
             player_2->respawn();
             respawn_timer_2_ = 0.0;
-            qDebug() << "玩家2复活！";
         }
     } else {
         respawn_timer_2_ = 0.0;
@@ -337,6 +335,7 @@ void main_window::check_player_respawn() {
 
 // ===切换到游戏场景 ===
 void main_window::switch_to_game_scene() {
+    static bool game_initialized = false; // 静态变量确保只初始化一次
     // 确保游戏场景已初始化
     if (!player_1) {
         player_1 = new wasd_player(200, 100, player::player_color::blue);
@@ -346,37 +345,41 @@ void main_window::switch_to_game_scene() {
         player_2 = new arrow_player(950, 100, player::player_color::red);
         game_scene->addItem(player_2);
     }
+    // === 修改：只在第一次切换时初始化场景元素 ===
+    if (!game_initialized) {
+        // 添加平台
+        qreal scene_width = 1200.0;
+        qreal platform_width = 300.0;
+        qreal platform_x = (scene_width / 2.0) - (platform_width / 2.0);
+        qreal platform_y = 400.0;
 
-    // 添加平台（从删除的代码中移过来）
-    qreal scene_width = 1200.0;
-    qreal platform_width = 300.0;
-    qreal platform_x = (scene_width / 2.0) - (platform_width / 2.0);
-    qreal platform_y = 400.0;
+        Platform *floating_platform = new Platform(
+            platform_x, platform_y, platform_width, 20, Platform::TerrainType::OneWayPlatform
+        );
 
-    Platform *floating_platform = new Platform(
-        platform_x, platform_y, platform_width, 20, Platform::TerrainType::OneWayPlatform
-    );
+        const qreal GROUND_Y_TOP = 600.0;
+        const qreal GROUND_HEIGHT = 100.0;
+        Platform *main_ground = new Platform(
+            0, GROUND_Y_TOP, 1200, GROUND_HEIGHT, Platform::TerrainType::Ground
+        );
 
-    const qreal GROUND_Y_TOP = 600.0;
-    const qreal GROUND_HEIGHT = 100.0;
-    Platform *main_ground = new Platform(
-        0, GROUND_Y_TOP, 1200, GROUND_HEIGHT, Platform::TerrainType::Ground
-    );
+        const qreal SCENE_WIDTH = 1200.0;
+        const qreal SCENE_HEIGHT = 700.0;
+        const qreal WALL_THICKNESS = 20.0;
+        Platform *left_wall = new Platform(0, 0, WALL_THICKNESS, SCENE_HEIGHT, Platform::TerrainType::Wall);
+        Platform *right_wall = new Platform(SCENE_WIDTH - WALL_THICKNESS, 0, WALL_THICKNESS, SCENE_HEIGHT,
+                                            Platform::TerrainType::Wall);
 
-    const qreal SCENE_WIDTH = 1200.0;
-    const qreal SCENE_HEIGHT = 700.0;
-    const qreal WALL_THICKNESS = 20.0;
-    Platform *left_wall = new Platform(0, 0, WALL_THICKNESS, SCENE_HEIGHT, Platform::TerrainType::Wall);
-    Platform *right_wall = new Platform(SCENE_WIDTH - WALL_THICKNESS, 0, WALL_THICKNESS, SCENE_HEIGHT,
-                                        Platform::TerrainType::Wall);
+        game_scene->addItem(main_ground);
+        game_scene->addItem(left_wall);
+        game_scene->addItem(right_wall);
+        game_scene->addItem(floating_platform);
 
-    game_scene->addItem(main_ground);
-    game_scene->addItem(left_wall);
-    game_scene->addItem(right_wall);
-    game_scene->addItem(floating_platform);
+        // 初始化生命值条
+        init_health_bars();
 
-    // 初始化生命值条
-    init_health_bars();
+        game_initialized = true;
+    }
 
     // 切换到游戏场景
     graphics_view->setScene(game_scene);
@@ -385,7 +388,6 @@ void main_window::switch_to_game_scene() {
     game_timer->start(16);
 
     setFocus();
-    qDebug() << "切换到游戏场景";
 }
 
 // ===切换到开始场景 ===
@@ -395,12 +397,10 @@ void main_window::switch_to_start_scene() {
     }
     graphics_view->setScene(start_scene_);
     setFocus();
-    qDebug() << "切换到开始场景";
 }
 
 // === 退出应用 ===
 void main_window::exit_application() {
-    qDebug() << "退出游戏";
     QApplication::quit();
 }
 
