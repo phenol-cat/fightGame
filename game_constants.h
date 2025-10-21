@@ -27,6 +27,7 @@ namespace GameConstants {
     // 相机参数常量
     constexpr qreal CAMERA_MARGIN = 100.0;       // 相机边距
     constexpr qreal MAX_CAMERA_SCALE = 1.0;      // 最大相机缩放比例
+    constexpr qreal MIN_CAMERA_SCALE = 0.79;      // 最小相机缩放比例
 
     // UI界面参数常量
     constexpr int HEALTH_BAR_HEIGHT = 60;        // 血条高度

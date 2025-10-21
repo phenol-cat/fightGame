@@ -15,11 +15,9 @@ main_window::main_window(QWidget *parent)
     : QMainWindow(parent) {
     setWindowTitle("平台对战游戏");
 
-    // 设置窗口大小为屏幕的75%
-    QScreen *screen = QGuiApplication::primaryScreen();
-    QRect screenGeometry = screen->geometry();
-    int windowWidth = screenGeometry.width() * 0.75;
-    int windowHeight = screenGeometry.height() * 0.75;
+    // 设置窗口大小
+    int windowWidth = 960;
+    int windowHeight = 600;
     setFixedSize(windowWidth, windowHeight);
 
     // 初始化游戏场景和视图
@@ -301,8 +299,7 @@ void main_window::update_camera() {
 
     // 限制缩放范围
     QRectF scene_rect = game_scene_->sceneRect();
-    qreal min_scale_x = view_size.width() / scene_rect.width() * 0.99;
-    target_scale = qBound(min_scale_x, target_scale, GameConstants::MAX_CAMERA_SCALE);
+    target_scale = qBound(GameConstants::MIN_CAMERA_SCALE, target_scale, GameConstants::MAX_CAMERA_SCALE);
 
     // 应用变换
     QTransform transform;

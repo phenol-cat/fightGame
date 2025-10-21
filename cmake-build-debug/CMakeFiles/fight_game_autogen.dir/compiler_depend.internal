@@ -664,26 +664,104 @@ C:/Users/22232/Desktop/fight_game/cmake-build-debug/fight_game_autogen/timestamp
  D:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/wchar.h
  D:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/wctype.h
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/bin/cmake.exe
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeCCompiler.cmake.in
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeCCompilerABI.c
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeCInformation.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeCXXCompiler.cmake.in
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeCXXCompilerABI.cpp
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeCXXInformation.cmake
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeCheckCompilerFlagCommonPatterns.cmake
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeCommonLanguageInclude.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeCompilerIdDetection.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeDetermineCCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeDetermineCXXCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeDetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeDetermineCompilerABI.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeDetermineCompilerId.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeDetermineCompilerSupport.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeDetermineRCCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeDetermineSystem.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeFindBinUtils.cmake
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeFindDependencyMacro.cmake
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeGenericSystem.cmake
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeInitializeConfigs.cmake
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeLanguageInformation.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeMinGWFindMake.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeParseImplicitIncludeInfo.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeParseImplicitLinkInfo.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeParseLibraryArchitecture.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeRCCompiler.cmake.in
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeRCInformation.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeSystem.cmake.in
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeSystemSpecificInformation.cmake
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeSystemSpecificInitialize.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeTestCCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeTestCXXCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeTestCompilerCommon.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeTestRCCompiler.cmake
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CheckCSourceCompiles.cmake
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CheckCXXCompilerFlag.cmake
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CheckCXXSourceCompiles.cmake
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CheckIncludeFile.cmake
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CheckLibraryExists.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/ADSP-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/ARMCC-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/ARMClang-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/AppleClang-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Borland-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Bruce-C-DetermineCompiler.cmake
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/CMakeCommonCompilerMacros.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Clang-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Clang-DetermineCompilerInternal.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Compaq-C-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Compaq-CXX-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Cray-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/CrayClang-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Embarcadero-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Fujitsu-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/FujitsuClang-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/GHS-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/GNU-C-DetermineCompiler.cmake
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/GNU-C.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/GNU-CXX-DetermineCompiler.cmake
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/GNU-CXX.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/GNU-FindBinUtils.cmake
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/GNU.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/HP-C-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/HP-CXX-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/IAR-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/IBMCPP-C-DetermineVersionInternal.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/IBMCPP-CXX-DetermineVersionInternal.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/IBMClang-C-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/IBMClang-CXX-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Intel-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/IntelLLVM-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/LCC-C-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/LCC-CXX-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/MSVC-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/NVHPC-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/NVIDIA-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/OpenWatcom-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/OrangeC-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/PGI-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/PathScale-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/SCO-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/SDCC-C-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/SunPro-C-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/SunPro-CXX-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/TI-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/TIClang-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Tasking-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/TinyCC-C-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/VisualAge-C-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/VisualAge-CXX-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Watcom-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/XL-C-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/XL-CXX-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/XLClang-C-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/XLClang-CXX-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/zOS-C-DetermineCompiler.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/zOS-CXX-DetermineCompiler.cmake
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/FindPackageHandleStandardArgs.cmake
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/FindPackageMessage.cmake
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/FindThreads.cmake
@@ -692,15 +770,20 @@ C:/Users/22232/Desktop/fight_game/cmake-build-debug/fight_game_autogen/timestamp
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Internal/CMakeCLinkerInformation.cmake
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Internal/CMakeCXXLinkerInformation.cmake
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Internal/CMakeCommonLinkerInformation.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Internal/CMakeDetermineLinkerId.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Internal/CMakeInspectCLinker.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Internal/CMakeInspectCXXLinker.cmake
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Internal/CheckCompilerFlag.cmake
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Internal/CheckFlagCommonConfig.cmake
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Internal/CheckSourceCompiles.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Internal/FeatureTesting.cmake
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Platform/Linker/GNU.cmake
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Platform/Linker/Windows-C.cmake
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Platform/Linker/Windows-CXX.cmake
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Platform/Linker/Windows-GNU-C.cmake
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Platform/Linker/Windows-GNU-CXX.cmake
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Platform/Linker/Windows-GNU.cmake
+ D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Platform/Windows-Determine-CXX.cmake
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Platform/Windows-GNU-C-ABI.cmake
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Platform/Windows-GNU-C.cmake
  D:/cpl/CLion 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Platform/Windows-GNU-CXX-ABI.cmake

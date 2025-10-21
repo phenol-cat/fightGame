@@ -663,26 +663,104 @@ fight_game_autogen/timestamp: C:/Users/22232/Desktop/fight_game/CMakeLists.txt \
   D:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/wchar.h \
   D:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/wctype.h \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/bin/cmake.exe \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeCCompiler.cmake.in \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeCCompilerABI.c \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeCInformation.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeCXXCompiler.cmake.in \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeCXXCompilerABI.cpp \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeCXXInformation.cmake \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeCheckCompilerFlagCommonPatterns.cmake \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeCommonLanguageInclude.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeCompilerIdDetection.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeDetermineCCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeDetermineCXXCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeDetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeDetermineCompilerABI.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeDetermineCompilerId.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeDetermineCompilerSupport.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeDetermineRCCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeDetermineSystem.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeFindBinUtils.cmake \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeFindDependencyMacro.cmake \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeGenericSystem.cmake \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeInitializeConfigs.cmake \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeLanguageInformation.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeMinGWFindMake.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeParseImplicitIncludeInfo.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeParseImplicitLinkInfo.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeParseLibraryArchitecture.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeRCCompiler.cmake.in \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeRCInformation.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeSystem.cmake.in \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeSystemSpecificInformation.cmake \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeSystemSpecificInitialize.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeTestCCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeTestCXXCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeTestCompilerCommon.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeTestRCCompiler.cmake \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CheckCSourceCompiles.cmake \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CheckCXXCompilerFlag.cmake \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CheckCXXSourceCompiles.cmake \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CheckIncludeFile.cmake \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CheckLibraryExists.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/ADSP-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/ARMCC-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/ARMClang-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/AppleClang-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Borland-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Bruce-C-DetermineCompiler.cmake \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/CMakeCommonCompilerMacros.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Clang-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Clang-DetermineCompilerInternal.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Compaq-C-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Compaq-CXX-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Cray-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/CrayClang-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Embarcadero-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Fujitsu-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/FujitsuClang-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/GHS-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/GNU-C-DetermineCompiler.cmake \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/GNU-C.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/GNU-CXX-DetermineCompiler.cmake \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/GNU-CXX.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/GNU-FindBinUtils.cmake \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/GNU.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/HP-C-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/HP-CXX-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/IAR-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/IBMCPP-C-DetermineVersionInternal.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/IBMCPP-CXX-DetermineVersionInternal.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/IBMClang-C-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/IBMClang-CXX-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Intel-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/IntelLLVM-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/LCC-C-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/LCC-CXX-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/MSVC-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/NVHPC-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/NVIDIA-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/OpenWatcom-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/OrangeC-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/PGI-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/PathScale-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/SCO-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/SDCC-C-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/SunPro-C-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/SunPro-CXX-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/TI-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/TIClang-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Tasking-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/TinyCC-C-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/VisualAge-C-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/VisualAge-CXX-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Watcom-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/XL-C-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/XL-CXX-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/XLClang-C-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/XLClang-CXX-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/zOS-C-DetermineCompiler.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/zOS-CXX-DetermineCompiler.cmake \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/FindPackageHandleStandardArgs.cmake \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/FindPackageMessage.cmake \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/FindThreads.cmake \
@@ -691,15 +769,20 @@ fight_game_autogen/timestamp: C:/Users/22232/Desktop/fight_game/CMakeLists.txt \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Internal/CMakeCLinkerInformation.cmake \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Internal/CMakeCXXLinkerInformation.cmake \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Internal/CMakeCommonLinkerInformation.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Internal/CMakeDetermineLinkerId.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Internal/CMakeInspectCLinker.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Internal/CMakeInspectCXXLinker.cmake \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Internal/CheckCompilerFlag.cmake \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Internal/CheckFlagCommonConfig.cmake \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Internal/CheckSourceCompiles.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Internal/FeatureTesting.cmake \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Platform/Linker/GNU.cmake \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Platform/Linker/Windows-C.cmake \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Platform/Linker/Windows-CXX.cmake \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Platform/Linker/Windows-GNU-C.cmake \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Platform/Linker/Windows-GNU-CXX.cmake \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Platform/Linker/Windows-GNU.cmake \
+  D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Platform/Windows-Determine-CXX.cmake \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Platform/Windows-GNU-C-ABI.cmake \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Platform/Windows-GNU-C.cmake \
   D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Platform/Windows-GNU-CXX-ABI.cmake \
@@ -760,6 +843,8 @@ C:/Users/22232/Desktop/fight_game/main.cpp:
 C:/Users/22232/Desktop/fight_game/game_constants.h:
 
 D:/Qt/6.9.3/mingw_64/include/QtCore/qatomic_cxx11.h:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeTestCCompiler.cmake:
 
 D:/Qt/6.9.3/mingw_64/include/QtCore/qarraydata.h:
 
@@ -903,6 +988,8 @@ D:/Qt/6.9.3/mingw_64/include/QtCore/qcoreapplication.h:
 
 D:/Qt/6.9.3/mingw_64/lib/cmake/Qt6Core/Qt6CoreConfigVersion.cmake:
 
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Clang-DetermineCompilerInternal.cmake:
+
 D:/Qt/6.9.3/mingw_64/lib/cmake/Qt6Gui/Qt6QMinimalIntegrationPluginAdditionalTargetInfo.cmake:
 
 D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/stringfwd.h:
@@ -975,6 +1062,8 @@ D:/Qt/6.9.3/mingw_64/include/QtCore/qexceptionhandling.h:
 
 D:/Qt/6.9.3/mingw_64/lib/cmake/Qt6ZlibPrivate/Qt6ZlibPrivateTargets.cmake:
 
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/TIClang-DetermineCompiler.cmake:
+
 D:/Qt/6.9.3/mingw_64/include/QtCore/qflags.h:
 
 D:/Qt/6.9.3/mingw_64/lib/cmake/Qt6Widgets/Qt6WidgetsConfigVersion.cmake:
@@ -984,6 +1073,8 @@ D:/Qt/6.9.3/mingw_64/include/QtCore/qfloat16.h:
 D:/Qt/6.9.3/mingw_64/include/QtGui/qtguiglobal.h:
 
 D:/Qt/6.9.3/mingw_64/include/QtCore/qforeach.h:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Internal/CMakeInspectCLinker.cmake:
 
 D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/cassert:
 
@@ -1049,6 +1140,8 @@ D:/Qt/6.9.3/mingw_64/include/QtCore/qlocale.h:
 
 D:/Qt/6.9.3/mingw_64/lib/cmake/Qt6Core/Qt6CoreVersionlessAliasTargets.cmake:
 
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Clang-DetermineCompiler.cmake:
+
 D:/Qt/6.9.3/mingw_64/include/QtCore/qtconfiginclude.h:
 
 D:/Qt/6.9.3/mingw_64/include/QtCore/qstringconverter_base.h:
@@ -1085,6 +1178,8 @@ D:/Qt/6.9.3/mingw_64/lib/cmake/Qt6Gui/Qt6QWindowsIntegrationPluginConfig.cmake:
 
 D:/Qt/6.9.3/mingw_64/include/QtCore/qnamespace.h:
 
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/ARMClang-DetermineCompiler.cmake:
+
 D:/Qt/6.9.3/mingw_64/include/QtCore/qnativeinterface.h:
 
 D:/Qt/6.9.3/mingw_64/include/QtCore/qobject_impl.h:
@@ -1108,6 +1203,8 @@ D:/Qt/6.9.3/mingw_64/include/QtCore/qprocessordetection.h:
 D:/Qt/6.9.3/mingw_64/lib/cmake/Qt6/QtPublicSbomLicenseHelpers.cmake:
 
 D:/Qt/6.9.3/mingw_64/include/QtCore/qrect.h:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/SDCC-C-DetermineCompiler.cmake:
 
 D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/system_error:
 
@@ -1157,6 +1254,8 @@ D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Platform/Window
 
 D:/Qt/6.9.3/mingw_64/include/QtGui/qfontmetrics.h:
 
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/SunPro-CXX-DetermineCompiler.cmake:
+
 D:/Qt/6.9.3/mingw_64/include/QtCore/qstringbuilder.h:
 
 D:/Qt/6.9.3/mingw_64/include/QtCore/qstringconverter.h:
@@ -1187,6 +1286,8 @@ D:/Qt/6.9.3/mingw_64/include/QtGui/QColor:
 
 D:/Qt/6.9.3/mingw_64/include/QtCore/qsysinfo.h:
 
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/OrangeC-DetermineCompiler.cmake:
+
 D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/list:
 
 D:/Qt/6.9.3/mingw_64/include/QtCore/qsystemdetection.h:
@@ -1204,6 +1305,8 @@ D:/Qt/6.9.3/mingw_64/include/QtCore/qtcore-config.h:
 D:/Qt/6.9.3/mingw_64/lib/cmake/Qt6Gui/Qt6QJpegPluginConfig.cmake:
 
 D:/Qt/6.9.3/mingw_64/include/QtCore/qtcoreglobal.h:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/VisualAge-C-DetermineCompiler.cmake:
 
 D:/Qt/6.9.3/mingw_64/include/QtCore/qtdeprecationdefinitions.h:
 
@@ -1224,6 +1327,8 @@ D:/Qt/6.9.3/mingw_64/include/QtCore/qttranslation.h:
 D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/functional_hash.h:
 
 D:/Qt/6.9.3/mingw_64/include/QtCore/qttypetraits.h:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeParseLibraryArchitecture.cmake:
 
 D:/Qt/6.9.3/mingw_64/include/QtCore/qtversion.h:
 
@@ -1288,6 +1393,8 @@ D:/Qt/6.9.3/mingw_64/lib/cmake/Qt6Widgets/Qt6QModernWindowsStylePluginTargets-re
 D:/Qt/6.9.3/mingw_64/include/QtGui/qcursor.h:
 
 D:/Qt/6.9.3/mingw_64/include/QtGui/qfont.h:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/zOS-CXX-DetermineCompiler.cmake:
 
 D:/Qt/6.9.3/mingw_64/lib/cmake/Qt6CoreTools/Qt6CoreToolsConfig.cmake:
 
@@ -1409,7 +1516,11 @@ D:/Qt/6.9.3/mingw_64/include/QtWidgets/qframe.h:
 
 D:/Qt/6.9.3/mingw_64/include/QtWidgets/qgraphicsitem.h:
 
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Intel-DetermineCompiler.cmake:
+
 D:/Qt/6.9.3/mingw_64/include/QtWidgets/qgraphicsscene.h:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/XL-C-DetermineCompiler.cmake:
 
 D:/Qt/6.9.3/mingw_64/include/QtWidgets/qgraphicssceneevent.h:
 
@@ -1475,6 +1586,8 @@ D:/Qt/6.9.3/mingw_64/lib/cmake/Qt6/QtInstallPaths.cmake:
 
 D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Platform/Linker/GNU.cmake:
 
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Internal/FeatureTesting.cmake:
+
 D:/Qt/6.9.3/mingw_64/lib/cmake/Qt6/QtPublicAndroidHelpers.cmake:
 
 D:/Qt/6.9.3/mingw_64/lib/cmake/Qt6/QtPublicCMakeEarlyPolicyHelpers.cmake:
@@ -1498,6 +1611,8 @@ D:/Qt/6.9.3/mingw_64/lib/cmake/Qt6/QtPublicFinalizerHelpers.cmake:
 D:/Qt/6.9.3/mingw_64/lib/cmake/Qt6WidgetsPrivate/Qt6WidgetsPrivateConfigVersion.cmake:
 
 D:/Qt/6.9.3/mingw_64/lib/cmake/Qt6/QtPublicPluginHelpers.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/LCC-CXX-DetermineCompiler.cmake:
 
 D:/Qt/6.9.3/mingw_64/lib/cmake/Qt6Gui/Qt6QWindowsIntegrationPluginAdditionalTargetInfo.cmake:
 
@@ -1649,6 +1764,8 @@ D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/ostr
 
 D:/Qt/6.9.3/mingw_64/lib/cmake/Qt6Gui/Qt6QMinimalIntegrationPluginTargets.cmake:
 
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeSystem.cmake.in:
+
 D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/specfun.h:
 
 D:/Qt/6.9.3/mingw_64/lib/cmake/Qt6Gui/Qt6QOffscreenIntegrationPluginAdditionalTargetInfo.cmake:
@@ -1664,6 +1781,8 @@ D:/Qt/6.9.3/mingw_64/lib/cmake/Qt6WidgetsTools/Qt6WidgetsToolsVersionlessTargets
 D:/Qt/6.9.3/mingw_64/lib/cmake/Qt6Gui/Qt6QSvgIconPluginTargets-relwithdebinfo.cmake:
 
 D:/Qt/6.9.3/mingw_64/lib/cmake/Qt6Widgets/Qt6WidgetsTargets-relwithdebinfo.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Platform/Windows-Determine-CXX.cmake:
 
 D:/Qt/6.9.3/mingw_64/lib/cmake/Qt6Gui/Qt6QSvgIconPluginTargets.cmake:
 
@@ -1713,6 +1832,8 @@ D:/Qt/6.9.3/mingw_64/lib/cmake/Qt6GuiTools/Qt6GuiToolsConfigVersion.cmake:
 
 D:/Qt/6.9.3/mingw_64/lib/cmake/Qt6GuiTools/Qt6GuiToolsConfigVersionImpl.cmake:
 
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/AppleClang-DetermineCompiler.cmake:
+
 D:/Qt/6.9.3/mingw_64/lib/cmake/Qt6GuiTools/Qt6GuiToolsVersionlessTargets.cmake:
 
 D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/stl_tempbuf.h:
@@ -1729,6 +1850,8 @@ D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/allo
 
 D:/Qt/6.9.3/mingw_64/lib/cmake/Qt6Widgets/Qt6QModernWindowsStylePluginTargets.cmake:
 
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeDetermineCompilerABI.cmake:
+
 D:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/sys/types.h:
 
 D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/tr1/gamma.tcc:
@@ -1740,6 +1863,8 @@ D:/Qt/6.9.3/mingw_64/lib/cmake/Qt6Widgets/Qt6WidgetsMacros.cmake:
 D:/Qt/6.9.3/mingw_64/lib/cmake/Qt6WidgetsPrivate/Qt6WidgetsPrivateAdditionalTargetInfo.cmake:
 
 D:/Qt/6.9.3/mingw_64/lib/cmake/Qt6WidgetsPrivate/Qt6WidgetsPrivateConfig.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/PathScale-DetermineCompiler.cmake:
 
 D:/Qt/6.9.3/mingw_64/lib/cmake/Qt6WidgetsPrivate/Qt6WidgetsPrivateDependencies.cmake:
 
@@ -1783,6 +1908,8 @@ D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/atom
 
 D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/localefwd.h:
 
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeTestCompilerCommon.cmake:
+
 D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/basic_string.h:
 
 D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/iterator_concepts.h:
@@ -1802,6 +1929,8 @@ D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/cxxa
 D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/functexcept.h:
 
 D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/exception.h:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeDetermineSystem.cmake:
 
 D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/exception_ptr.h:
 
@@ -1865,6 +1994,8 @@ D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/stl_
 
 D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/stl_function.h:
 
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Internal/CMakeInspectCXXLinker.cmake:
+
 D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/stl_iterator_base_types.h:
 
 D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/stl_multimap.h:
@@ -1885,6 +2016,8 @@ D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/stre
 
 D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/streambuf_iterator.h:
 
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Compaq-CXX-DetermineCompiler.cmake:
+
 D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/cstring:
 
 D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/string_view.tcc:
@@ -1901,6 +2034,8 @@ D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Platform/Window
 
 D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/bits/uses_allocator_args.h:
 
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeCompilerIdDetection.cmake:
+
 D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/cctype:
 
 D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/cerrno:
@@ -1910,6 +2045,8 @@ D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/numbers:
 D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/charconv:
 
 D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/climits:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/GHS-DetermineCompiler.cmake:
 
 D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/clocale:
 
@@ -1941,6 +2078,8 @@ D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/sstream:
 
 D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/ext/string_conversions.h:
 
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeCCompiler.cmake.in:
+
 D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/ext/type_traits.h:
 
 D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/functional:
@@ -1952,6 +2091,8 @@ D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/iomanip:
 D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/ios:
 
 D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/iosfwd:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeTestRCCompiler.cmake:
 
 D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/c++/istream:
 
@@ -2037,11 +2178,17 @@ D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/stdint.h:
 
 D:/Qt/Tools/mingw1310_64/lib/gcc/x86_64-w64-mingw32/13.1.0/include/syslimits.h:
 
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeTestCXXCompiler.cmake:
+
 D:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/_mingw.h:
 
 D:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/_mingw_off_t.h:
 
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeParseImplicitLinkInfo.cmake:
+
 D:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/_mingw_secapi.h:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/GNU-FindBinUtils.cmake:
 
 D:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/_mingw_stat64.h:
 
@@ -2057,11 +2204,15 @@ D:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/pthread.h:
 
 D:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/corecrt_wstdlib.h:
 
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/SunPro-C-DetermineCompiler.cmake:
+
 D:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/errno.h:
 
 D:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/pthread_time.h:
 
 D:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/pthread_unistd.h:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/SCO-DetermineCompiler.cmake:
 
 D:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/sec_api/string_s.h:
 
@@ -2081,27 +2232,125 @@ D:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/wchar.h:
 
 D:/Qt/Tools/mingw1310_64/x86_64-w64-mingw32/include/wctype.h:
 
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeCCompilerABI.c:
+
 D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeCInformation.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeCXXCompiler.cmake.in:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeCXXCompilerABI.cpp:
 
 D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeCommonLanguageInclude.cmake:
 
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CheckCSourceCompiles.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeDetermineCCompiler.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/NVIDIA-DetermineCompiler.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeMinGWFindMake.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeDetermineCXXCompiler.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeDetermineCompiler.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeDetermineCompilerId.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeDetermineCompilerSupport.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeDetermineRCCompiler.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/OpenWatcom-DetermineCompiler.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeFindBinUtils.cmake:
+
 D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeFindDependencyMacro.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Watcom-DetermineCompiler.cmake:
 
 D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeInitializeConfigs.cmake:
 
 D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeLanguageInformation.cmake:
 
-D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeSystemSpecificInformation.cmake:
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeParseImplicitIncludeInfo.cmake:
 
-D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CheckCSourceCompiles.cmake:
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeRCCompiler.cmake.in:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeSystemSpecificInformation.cmake:
 
 D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CheckCXXSourceCompiles.cmake:
 
 D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/CheckIncludeFile.cmake:
 
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/ADSP-DetermineCompiler.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/ARMCC-DetermineCompiler.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Borland-DetermineCompiler.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Bruce-C-DetermineCompiler.cmake:
+
 D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/CMakeCommonCompilerMacros.cmake:
 
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Compaq-C-DetermineCompiler.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Cray-DetermineCompiler.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/CrayClang-DetermineCompiler.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Embarcadero-DetermineCompiler.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Fujitsu-DetermineCompiler.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/FujitsuClang-DetermineCompiler.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/GNU-C-DetermineCompiler.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/GNU-CXX-DetermineCompiler.cmake:
+
 D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/GNU.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/HP-C-DetermineCompiler.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/HP-CXX-DetermineCompiler.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/IAR-DetermineCompiler.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/IBMCPP-C-DetermineVersionInternal.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/IBMCPP-CXX-DetermineVersionInternal.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Platform/Linker/Windows-GNU-C.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/IBMClang-C-DetermineCompiler.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/IBMClang-CXX-DetermineCompiler.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/IntelLLVM-DetermineCompiler.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/LCC-C-DetermineCompiler.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/MSVC-DetermineCompiler.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/NVHPC-DetermineCompiler.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/PGI-DetermineCompiler.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/TI-DetermineCompiler.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/Tasking-DetermineCompiler.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/TinyCC-C-DetermineCompiler.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/VisualAge-CXX-DetermineCompiler.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/XL-CXX-DetermineCompiler.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/XLClang-C-DetermineCompiler.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/XLClang-CXX-DetermineCompiler.cmake:
+
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Compiler/zOS-C-DetermineCompiler.cmake:
 
 D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/FindPackageMessage.cmake:
 
@@ -2111,13 +2360,13 @@ D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/FindVulkan.cmak
 
 D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Internal/CMakeCommonLinkerInformation.cmake:
 
+D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Internal/CMakeDetermineLinkerId.cmake:
+
 D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Internal/CheckCompilerFlag.cmake:
 
 D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Internal/CheckSourceCompiles.cmake:
 
 D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Platform/Linker/Windows-CXX.cmake:
-
-D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Platform/Linker/Windows-GNU-C.cmake:
 
 D:/cpl/CLion\ 2024.2.2/bin/cmake/win/x64/share/cmake-4.0/Modules/Platform/Linker/Windows-GNU-CXX.cmake:
 
