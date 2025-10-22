@@ -1,7 +1,7 @@
 /****************************************************************************
 ** Meta object code from reading C++ file 'start_scene.h'
 **
-** Created by: The Qt Meta Object Compiler version 69 (Qt 6.9.3)
+** Created by: The Qt Meta Object Compiler version 69 (Qt 6.9.1)
 **
 ** WARNING! All changes made in this file will be lost!
 *****************************************************************************/
@@ -18,7 +18,7 @@
 #if !defined(Q_MOC_OUTPUT_REVISION)
 #error "The header file 'start_scene.h' doesn't include <QObject>."
 #elif Q_MOC_OUTPUT_REVISION != 69
-#error "This file was generated using the moc from 6.9.3. It"
+#error "This file was generated using the moc from 6.9.1. It"
 #error "cannot be used with the include files from this version of Qt."
 #error "(The moc has changed too much.)"
 #endif
@@ -41,7 +41,8 @@ template <> constexpr inline auto start_scene::qt_create_metaobjectdata<qt_meta_
         "start_scene",
         "start_game",
         "",
-        "exit_game"
+        "exit_game",
+        "settings_game"
     };
 
     QtMocHelpers::UintData qt_methods {
@@ -49,6 +50,8 @@ template <> constexpr inline auto start_scene::qt_create_metaobjectdata<qt_meta_
         QtMocHelpers::SignalData<void()>(1, 2, QMC::AccessPublic, QMetaType::Void),
         // Signal 'exit_game'
         QtMocHelpers::SignalData<void()>(3, 2, QMC::AccessPublic, QMetaType::Void),
+        // Signal 'settings_game'
+        QtMocHelpers::SignalData<void()>(4, 2, QMC::AccessPublic, QMetaType::Void),
     };
     QtMocHelpers::UintData qt_properties {
     };
@@ -74,6 +77,7 @@ void start_scene::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id,
         switch (_id) {
         case 0: _t->start_game(); break;
         case 1: _t->exit_game(); break;
+        case 2: _t->settings_game(); break;
         default: ;
         }
     }
@@ -81,6 +85,8 @@ void start_scene::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id,
         if (QtMocHelpers::indexOfMethod<void (start_scene::*)()>(_a, &start_scene::start_game, 0))
             return;
         if (QtMocHelpers::indexOfMethod<void (start_scene::*)()>(_a, &start_scene::exit_game, 1))
+            return;
+        if (QtMocHelpers::indexOfMethod<void (start_scene::*)()>(_a, &start_scene::settings_game, 2))
             return;
     }
 }
@@ -104,14 +110,14 @@ int start_scene::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     if (_id < 0)
         return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 2)
+        if (_id < 3)
             qt_static_metacall(this, _c, _id, _a);
-        _id -= 2;
+        _id -= 3;
     }
     if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
-        if (_id < 2)
+        if (_id < 3)
             *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType();
-        _id -= 2;
+        _id -= 3;
     }
     return _id;
 }
@@ -126,5 +132,11 @@ void start_scene::start_game()
 void start_scene::exit_game()
 {
     QMetaObject::activate(this, &staticMetaObject, 1, nullptr);
+}
+
+// SIGNAL 2
+void start_scene::settings_game()
+{
+    QMetaObject::activate(this, &staticMetaObject, 2, nullptr);
 }
 QT_WARNING_POP

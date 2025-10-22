@@ -47,19 +47,19 @@ cmake_force:
 SHELL = cmd.exe
 
 # The CMake executable.
-CMAKE_COMMAND = "D:\cpl\CLion 2024.2.2\bin\cmake\win\x64\bin\cmake.exe"
+CMAKE_COMMAND = C:\Users\shenl\AppData\Local\Programs\CLion\bin\cmake\win\x64\bin\cmake.exe
 
 # The command to remove a file.
-RM = "D:\cpl\CLion 2024.2.2\bin\cmake\win\x64\bin\cmake.exe" -E rm -f
+RM = C:\Users\shenl\AppData\Local\Programs\CLion\bin\cmake\win\x64\bin\cmake.exe -E rm -f
 
 # Escaping for special characters.
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = C:\Users\22232\Desktop\fight_game
+CMAKE_SOURCE_DIR = "D:\School Files\2025-fall\Game\fight_game"
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = C:\Users\22232\Desktop\fight_game\cmake-build-debug
+CMAKE_BINARY_DIR = "D:\School Files\2025-fall\Game\fight_game\cmake-build-debug"
 
 #=============================================================================
 # Targets provided globally by CMake.
@@ -67,7 +67,7 @@ CMAKE_BINARY_DIR = C:\Users\22232\Desktop\fight_game\cmake-build-debug
 # Special rule for the target edit_cache
 edit_cache:
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "No interactive CMake dialog available..."
-	"D:\cpl\CLion 2024.2.2\bin\cmake\win\x64\bin\cmake.exe" -E echo "No interactive CMake dialog available."
+	C:\Users\shenl\AppData\Local\Programs\CLion\bin\cmake\win\x64\bin\cmake.exe -E echo "No interactive CMake dialog available."
 .PHONY : edit_cache
 
 # Special rule for the target edit_cache
@@ -77,7 +77,7 @@ edit_cache/fast: edit_cache
 # Special rule for the target rebuild_cache
 rebuild_cache:
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "Running CMake to regenerate build system..."
-	"D:\cpl\CLion 2024.2.2\bin\cmake\win\x64\bin\cmake.exe" --regenerate-during-build -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR)
+	C:\Users\shenl\AppData\Local\Programs\CLion\bin\cmake\win\x64\bin\cmake.exe --regenerate-during-build -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR)
 .PHONY : rebuild_cache
 
 # Special rule for the target rebuild_cache
@@ -86,9 +86,9 @@ rebuild_cache/fast: rebuild_cache
 
 # The main all target
 all: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start C:\Users\22232\Desktop\fight_game\cmake-build-debug\CMakeFiles C:\Users\22232\Desktop\fight_game\cmake-build-debug\\CMakeFiles\progress.marks
+	$(CMAKE_COMMAND) -E cmake_progress_start "D:\School Files\2025-fall\Game\fight_game\cmake-build-debug\CMakeFiles" "D:\School Files\2025-fall\Game\fight_game\cmake-build-debug\\CMakeFiles\progress.marks"
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 all
-	$(CMAKE_COMMAND) -E cmake_progress_start C:\Users\22232\Desktop\fight_game\cmake-build-debug\CMakeFiles 0
+	$(CMAKE_COMMAND) -E cmake_progress_start "D:\School Files\2025-fall\Game\fight_game\cmake-build-debug\CMakeFiles" 0
 .PHONY : all
 
 # The main clean target
@@ -153,6 +153,30 @@ fight_game_autogen: cmake_check_build_system
 fight_game_autogen/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game_autogen.dir\build.make CMakeFiles/fight_game_autogen.dir/build
 .PHONY : fight_game_autogen/fast
+
+config_manager.obj: config_manager.cpp.obj
+.PHONY : config_manager.obj
+
+# target to build an object file
+config_manager.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/config_manager.cpp.obj
+.PHONY : config_manager.cpp.obj
+
+config_manager.i: config_manager.cpp.i
+.PHONY : config_manager.i
+
+# target to preprocess a source file
+config_manager.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/config_manager.cpp.i
+.PHONY : config_manager.cpp.i
+
+config_manager.s: config_manager.cpp.s
+.PHONY : config_manager.s
+
+# target to generate assembly for a file
+config_manager.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/config_manager.cpp.s
+.PHONY : config_manager.cpp.s
 
 fight_game_autogen/mocs_compilation.obj: fight_game_autogen/mocs_compilation.cpp.obj
 .PHONY : fight_game_autogen/mocs_compilation.obj
@@ -298,6 +322,30 @@ scene_and_view/mainwindow.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/scene_and_view/mainwindow.cpp.s
 .PHONY : scene_and_view/mainwindow.cpp.s
 
+scene_and_view/settings_scene.obj: scene_and_view/settings_scene.cpp.obj
+.PHONY : scene_and_view/settings_scene.obj
+
+# target to build an object file
+scene_and_view/settings_scene.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/scene_and_view/settings_scene.cpp.obj
+.PHONY : scene_and_view/settings_scene.cpp.obj
+
+scene_and_view/settings_scene.i: scene_and_view/settings_scene.cpp.i
+.PHONY : scene_and_view/settings_scene.i
+
+# target to preprocess a source file
+scene_and_view/settings_scene.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/scene_and_view/settings_scene.cpp.i
+.PHONY : scene_and_view/settings_scene.cpp.i
+
+scene_and_view/settings_scene.s: scene_and_view/settings_scene.cpp.s
+.PHONY : scene_and_view/settings_scene.s
+
+# target to generate assembly for a file
+scene_and_view/settings_scene.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/scene_and_view/settings_scene.cpp.s
+.PHONY : scene_and_view/settings_scene.cpp.s
+
 scene_and_view/start_scene.obj: scene_and_view/start_scene.cpp.obj
 .PHONY : scene_and_view/start_scene.obj
 
@@ -333,6 +381,9 @@ help:
 	@echo ... fight_game_autogen
 	@echo ... fight_game_autogen_timestamp_deps
 	@echo ... fight_game
+	@echo ... config_manager.obj
+	@echo ... config_manager.i
+	@echo ... config_manager.s
 	@echo ... fight_game_autogen/mocs_compilation.obj
 	@echo ... fight_game_autogen/mocs_compilation.i
 	@echo ... fight_game_autogen/mocs_compilation.s
@@ -351,6 +402,9 @@ help:
 	@echo ... scene_and_view/mainwindow.obj
 	@echo ... scene_and_view/mainwindow.i
 	@echo ... scene_and_view/mainwindow.s
+	@echo ... scene_and_view/settings_scene.obj
+	@echo ... scene_and_view/settings_scene.i
+	@echo ... scene_and_view/settings_scene.s
 	@echo ... scene_and_view/start_scene.obj
 	@echo ... scene_and_view/start_scene.i
 	@echo ... scene_and_view/start_scene.s

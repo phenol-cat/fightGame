@@ -6,6 +6,13 @@
 // 构造函数
 PlayerManager::PlayerManager(QObject *parent)
     : QObject(parent) {
+    QSet<int> player1_keys;
+    player1_keys << Qt::Key_W << Qt::Key_A << Qt::Key_S << Qt::Key_D;
+    player_control_keys_[PlayerId::Player1] = player1_keys;
+    
+    QSet<int> player2_keys;
+    player2_keys << Qt::Key_Up << Qt::Key_Down << Qt::Key_Left << Qt::Key_Right;
+    player_control_keys_[PlayerId::Player2] = player2_keys;
 }
 
 // 初始化玩家并在场景中添加玩家
@@ -37,16 +44,8 @@ void PlayerManager::updatePhysics(qreal delta_time) {
 
 // 处理玩家输入
 void PlayerManager::processInput(const QSet<int> &pressed_keys, bool player1_attack, bool player2_attack) {
-    // 玩家1的控制键 (WASD)
-    QSet<int> player1_keys;
-    player1_keys << Qt::Key_W << Qt::Key_A << Qt::Key_S << Qt::Key_D;
-
-    // 玩家2的控制键 (方向键)
-    QSet<int> player2_keys;
-    player2_keys << Qt::Key_Up << Qt::Key_Down << Qt::Key_Left << Qt::Key_Right;
-
-    processSinglePlayerInput(player_1_, player1_keys, pressed_keys, player1_attack);
-    processSinglePlayerInput(player_2_, player2_keys, pressed_keys, player2_attack);
+    processSinglePlayerInput(player_1_, player_control_keys_[PlayerId::Player1], pressed_keys, player1_attack);
+    processSinglePlayerInput(player_2_, player_control_keys_[PlayerId::Player2], pressed_keys, player2_attack);
 }
 
 // 处理单个玩家的输入

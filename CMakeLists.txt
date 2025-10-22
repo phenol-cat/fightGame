@@ -1,11 +1,11 @@
-cmake_minimum_required(VERSION 3.29)
+cmake_minimum_required(VERSION 3.28)
 project(fight_game)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
-set(CMAKE_PREFIX_PATH "D:/Qt/6.9.3/mingw_64/lib/cmake")
+set(CMAKE_PREFIX_PATH "D:/Qt/6.9.1/mingw_64/lib/cmake")
 
 find_package(Qt6 COMPONENTS
         Core
@@ -22,8 +22,12 @@ add_executable(fight_game main.cpp
         platform/platform.h
         scene_and_view/start_scene.cpp
         scene_and_view/start_scene.h
+        scene_and_view/settings_scene.cpp
+        scene_and_view/settings_scene.h
         player/player_manager.cpp
         player/player_manager.h
+        config_manager.cpp
+        config_manager.h
         game_constants.h)
 
 target_include_directories(fight_game PRIVATE

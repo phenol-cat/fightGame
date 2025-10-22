@@ -8,13 +8,15 @@ set(CMAKE_DEPENDS_LANGUAGES
 
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
-  "C:/Users/22232/Desktop/fight_game/cmake-build-debug/fight_game_autogen/mocs_compilation.cpp" "CMakeFiles/fight_game.dir/fight_game_autogen/mocs_compilation.cpp.obj" "gcc" "CMakeFiles/fight_game.dir/fight_game_autogen/mocs_compilation.cpp.obj.d"
-  "C:/Users/22232/Desktop/fight_game/main.cpp" "CMakeFiles/fight_game.dir/main.cpp.obj" "gcc" "CMakeFiles/fight_game.dir/main.cpp.obj.d"
-  "C:/Users/22232/Desktop/fight_game/platform/platform.cpp" "CMakeFiles/fight_game.dir/platform/platform.cpp.obj" "gcc" "CMakeFiles/fight_game.dir/platform/platform.cpp.obj.d"
-  "C:/Users/22232/Desktop/fight_game/player/player.cpp" "CMakeFiles/fight_game.dir/player/player.cpp.obj" "gcc" "CMakeFiles/fight_game.dir/player/player.cpp.obj.d"
-  "C:/Users/22232/Desktop/fight_game/player/player_manager.cpp" "CMakeFiles/fight_game.dir/player/player_manager.cpp.obj" "gcc" "CMakeFiles/fight_game.dir/player/player_manager.cpp.obj.d"
-  "C:/Users/22232/Desktop/fight_game/scene_and_view/mainwindow.cpp" "CMakeFiles/fight_game.dir/scene_and_view/mainwindow.cpp.obj" "gcc" "CMakeFiles/fight_game.dir/scene_and_view/mainwindow.cpp.obj.d"
-  "C:/Users/22232/Desktop/fight_game/scene_and_view/start_scene.cpp" "CMakeFiles/fight_game.dir/scene_and_view/start_scene.cpp.obj" "gcc" "CMakeFiles/fight_game.dir/scene_and_view/start_scene.cpp.obj.d"
+  "D:/School Files/2025-fall/Game/fight_game/config_manager.cpp" "CMakeFiles/fight_game.dir/config_manager.cpp.obj" "gcc" "CMakeFiles/fight_game.dir/config_manager.cpp.obj.d"
+  "D:/School Files/2025-fall/Game/fight_game/cmake-build-debug/fight_game_autogen/mocs_compilation.cpp" "CMakeFiles/fight_game.dir/fight_game_autogen/mocs_compilation.cpp.obj" "gcc" "CMakeFiles/fight_game.dir/fight_game_autogen/mocs_compilation.cpp.obj.d"
+  "D:/School Files/2025-fall/Game/fight_game/main.cpp" "CMakeFiles/fight_game.dir/main.cpp.obj" "gcc" "CMakeFiles/fight_game.dir/main.cpp.obj.d"
+  "D:/School Files/2025-fall/Game/fight_game/platform/platform.cpp" "CMakeFiles/fight_game.dir/platform/platform.cpp.obj" "gcc" "CMakeFiles/fight_game.dir/platform/platform.cpp.obj.d"
+  "D:/School Files/2025-fall/Game/fight_game/player/player.cpp" "CMakeFiles/fight_game.dir/player/player.cpp.obj" "gcc" "CMakeFiles/fight_game.dir/player/player.cpp.obj.d"
+  "D:/School Files/2025-fall/Game/fight_game/player/player_manager.cpp" "CMakeFiles/fight_game.dir/player/player_manager.cpp.obj" "gcc" "CMakeFiles/fight_game.dir/player/player_manager.cpp.obj.d"
+  "D:/School Files/2025-fall/Game/fight_game/scene_and_view/mainwindow.cpp" "CMakeFiles/fight_game.dir/scene_and_view/mainwindow.cpp.obj" "gcc" "CMakeFiles/fight_game.dir/scene_and_view/mainwindow.cpp.obj.d"
+  "D:/School Files/2025-fall/Game/fight_game/scene_and_view/settings_scene.cpp" "CMakeFiles/fight_game.dir/scene_and_view/settings_scene.cpp.obj" "gcc" "CMakeFiles/fight_game.dir/scene_and_view/settings_scene.cpp.obj.d"
+  "D:/School Files/2025-fall/Game/fight_game/scene_and_view/start_scene.cpp" "CMakeFiles/fight_game.dir/scene_and_view/start_scene.cpp.obj" "gcc" "CMakeFiles/fight_game.dir/scene_and_view/start_scene.cpp.obj.d"
   )
 
 # Targets to which this target links which contain Fortran sources.

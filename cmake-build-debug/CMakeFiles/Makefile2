@@ -44,19 +44,19 @@ cmake_force:
 SHELL = cmd.exe
 
 # The CMake executable.
-CMAKE_COMMAND = "D:\cpl\CLion 2024.2.2\bin\cmake\win\x64\bin\cmake.exe"
+CMAKE_COMMAND = C:\Users\shenl\AppData\Local\Programs\CLion\bin\cmake\win\x64\bin\cmake.exe
 
 # The command to remove a file.
-RM = "D:\cpl\CLion 2024.2.2\bin\cmake\win\x64\bin\cmake.exe" -E rm -f
+RM = C:\Users\shenl\AppData\Local\Programs\CLion\bin\cmake\win\x64\bin\cmake.exe -E rm -f
 
 # Escaping for special characters.
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = C:\Users\22232\Desktop\fight_game
+CMAKE_SOURCE_DIR = "D:\School Files\2025-fall\Game\fight_game"
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = C:\Users\22232\Desktop\fight_game\cmake-build-debug
+CMAKE_BINARY_DIR = "D:\School Files\2025-fall\Game\fight_game\cmake-build-debug"
 
 #=============================================================================
 # Directory level rules for the build root directory
@@ -83,18 +83,18 @@ clean: CMakeFiles/fight_game_autogen.dir/clean
 # Target rules for target CMakeFiles/fight_game.dir
 
 # All Build rule for target.
-CMakeFiles/fight_game.dir/all: CMakeFiles/fight_game_autogen_timestamp_deps.dir/all
 CMakeFiles/fight_game.dir/all: CMakeFiles/fight_game_autogen.dir/all
+CMakeFiles/fight_game.dir/all: CMakeFiles/fight_game_autogen_timestamp_deps.dir/all
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=C:\Users\22232\Desktop\fight_game\cmake-build-debug\CMakeFiles --progress-num=1,2,3,4,5,6,7,8 "Built target fight_game"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="D:\School Files\2025-fall\Game\fight_game\cmake-build-debug\CMakeFiles" --progress-num=1,2,3,4,5,6,7,8,9,10 "Built target fight_game"
 .PHONY : CMakeFiles/fight_game.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/fight_game.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start C:\Users\22232\Desktop\fight_game\cmake-build-debug\CMakeFiles 9
+	$(CMAKE_COMMAND) -E cmake_progress_start "D:\School Files\2025-fall\Game\fight_game\cmake-build-debug\CMakeFiles" 11
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 CMakeFiles/fight_game.dir/all
-	$(CMAKE_COMMAND) -E cmake_progress_start C:\Users\22232\Desktop\fight_game\cmake-build-debug\CMakeFiles 0
+	$(CMAKE_COMMAND) -E cmake_progress_start "D:\School Files\2025-fall\Game\fight_game\cmake-build-debug\CMakeFiles" 0
 .PHONY : CMakeFiles/fight_game.dir/rule
 
 # Convenience name for target.
@@ -104,7 +104,7 @@ fight_game: CMakeFiles/fight_game.dir/rule
 # codegen rule for target.
 CMakeFiles/fight_game.dir/codegen: CMakeFiles/fight_game_autogen_timestamp_deps.dir/all
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=C:\Users\22232\Desktop\fight_game\cmake-build-debug\CMakeFiles --progress-num=1,2,3,4,5,6,7,8 "Finished codegen for target fight_game"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="D:\School Files\2025-fall\Game\fight_game\cmake-build-debug\CMakeFiles" --progress-num=1,2,3,4,5,6,7,8,9,10 "Finished codegen for target fight_game"
 .PHONY : CMakeFiles/fight_game.dir/codegen
 
 # clean rule for target.
@@ -119,14 +119,14 @@ CMakeFiles/fight_game.dir/clean:
 CMakeFiles/fight_game_autogen_timestamp_deps.dir/all:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game_autogen_timestamp_deps.dir\build.make CMakeFiles/fight_game_autogen_timestamp_deps.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game_autogen_timestamp_deps.dir\build.make CMakeFiles/fight_game_autogen_timestamp_deps.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=C:\Users\22232\Desktop\fight_game\cmake-build-debug\CMakeFiles --progress-num= "Built target fight_game_autogen_timestamp_deps"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="D:\School Files\2025-fall\Game\fight_game\cmake-build-debug\CMakeFiles" --progress-num= "Built target fight_game_autogen_timestamp_deps"
 .PHONY : CMakeFiles/fight_game_autogen_timestamp_deps.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/fight_game_autogen_timestamp_deps.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start C:\Users\22232\Desktop\fight_game\cmake-build-debug\CMakeFiles 0
+	$(CMAKE_COMMAND) -E cmake_progress_start "D:\School Files\2025-fall\Game\fight_game\cmake-build-debug\CMakeFiles" 0
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 CMakeFiles/fight_game_autogen_timestamp_deps.dir/all
-	$(CMAKE_COMMAND) -E cmake_progress_start C:\Users\22232\Desktop\fight_game\cmake-build-debug\CMakeFiles 0
+	$(CMAKE_COMMAND) -E cmake_progress_start "D:\School Files\2025-fall\Game\fight_game\cmake-build-debug\CMakeFiles" 0
 .PHONY : CMakeFiles/fight_game_autogen_timestamp_deps.dir/rule
 
 # Convenience name for target.
@@ -136,7 +136,7 @@ fight_game_autogen_timestamp_deps: CMakeFiles/fight_game_autogen_timestamp_deps.
 # codegen rule for target.
 CMakeFiles/fight_game_autogen_timestamp_deps.dir/codegen:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game_autogen_timestamp_deps.dir\build.make CMakeFiles/fight_game_autogen_timestamp_deps.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=C:\Users\22232\Desktop\fight_game\cmake-build-debug\CMakeFiles --progress-num= "Finished codegen for target fight_game_autogen_timestamp_deps"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="D:\School Files\2025-fall\Game\fight_game\cmake-build-debug\CMakeFiles" --progress-num= "Finished codegen for target fight_game_autogen_timestamp_deps"
 .PHONY : CMakeFiles/fight_game_autogen_timestamp_deps.dir/codegen
 
 # clean rule for target.
@@ -151,14 +151,14 @@ CMakeFiles/fight_game_autogen_timestamp_deps.dir/clean:
 CMakeFiles/fight_game_autogen.dir/all: CMakeFiles/fight_game_autogen_timestamp_deps.dir/all
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game_autogen.dir\build.make CMakeFiles/fight_game_autogen.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game_autogen.dir\build.make CMakeFiles/fight_game_autogen.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=C:\Users\22232\Desktop\fight_game\cmake-build-debug\CMakeFiles --progress-num=9 "Built target fight_game_autogen"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="D:\School Files\2025-fall\Game\fight_game\cmake-build-debug\CMakeFiles" --progress-num=11 "Built target fight_game_autogen"
 .PHONY : CMakeFiles/fight_game_autogen.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/fight_game_autogen.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start C:\Users\22232\Desktop\fight_game\cmake-build-debug\CMakeFiles 1
+	$(CMAKE_COMMAND) -E cmake_progress_start "D:\School Files\2025-fall\Game\fight_game\cmake-build-debug\CMakeFiles" 1
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 CMakeFiles/fight_game_autogen.dir/all
-	$(CMAKE_COMMAND) -E cmake_progress_start C:\Users\22232\Desktop\fight_game\cmake-build-debug\CMakeFiles 0
+	$(CMAKE_COMMAND) -E cmake_progress_start "D:\School Files\2025-fall\Game\fight_game\cmake-build-debug\CMakeFiles" 0
 .PHONY : CMakeFiles/fight_game_autogen.dir/rule
 
 # Convenience name for target.
@@ -168,7 +168,7 @@ fight_game_autogen: CMakeFiles/fight_game_autogen.dir/rule
 # codegen rule for target.
 CMakeFiles/fight_game_autogen.dir/codegen: CMakeFiles/fight_game_autogen_timestamp_deps.dir/all
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game_autogen.dir\build.make CMakeFiles/fight_game_autogen.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=C:\Users\22232\Desktop\fight_game\cmake-build-debug\CMakeFiles --progress-num=9 "Finished codegen for target fight_game_autogen"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="D:\School Files\2025-fall\Game\fight_game\cmake-build-debug\CMakeFiles" --progress-num=11 "Finished codegen for target fight_game_autogen"
 .PHONY : CMakeFiles/fight_game_autogen.dir/codegen
 
 # clean rule for target.

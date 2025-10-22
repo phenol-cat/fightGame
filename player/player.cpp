@@ -14,6 +14,8 @@ player::player(qreal x, qreal y, player_color color, QGraphicsItem *parent)
     setPos(x, y);
     initial_x_ = x;
     initial_y_ = y;
+    // 默认碰撞框与玩家图形相同
+    collision_rect_ = QRectF(0, 0, 50, 50);
     init_player(color);
 }
 
@@ -44,6 +46,16 @@ QColor player::get_color_by_type(player_color color_type) {
     }
 }
 
+// 应用水平加速度
+void player::accelerate_x(qreal acc) {
+    acceleration_x += acc;
+}
+
+// 应用垂直加速度，用于跳跃和重力
+void player::accelerate_y(qreal acc) {
+    acceleration_y += acc;
+}
+
 // 向左移动
 void player::move_left() {
     acceleration_x = -PLAYER_ACCEL;
@@ -59,6 +71,16 @@ void player::move_up() {
     is_jump_key_held = true;
 }
 
+// 设置碰撞框
+void player::set_collision_rect(const QRectF& rect) {
+    collision_rect_ = rect;
+}
+
+// 获取碰撞框
+QRectF player::get_collision_rect() const {
+    return collision_rect_;
+}
+
 // 下蹲或特殊动作
 void player::move_down() {
     // TODO
@@ -66,7 +88,9 @@ void player::move_down() {
 
 // 获取玩家下一帧的位置矩形
 QRectF player::get_next_entity_rect(qreal new_x, qreal new_y) const {
-    return QRectF(new_x, new_y, rect().width(), rect().height());
+    QRectF collision_rect = get_collision_rect();
+    return QRectF(new_x + collision_rect.x(), new_y + collision_rect.y(), 
+                  collision_rect.width(), collision_rect.height());
 }
 
 // 检查垂直方向碰撞
@@ -76,6 +100,8 @@ bool player::check_vertical_collision(qreal new_y, qreal& corrected_y) const {
     QRectF vertical_test_rect = get_next_entity_rect(x(), new_y);
     QList<QGraphicsItem *> items_at_new_y = scene()->items(vertical_test_rect);
 
+    QRectF collision_rect = get_collision_rect();
+    
     for (QGraphicsItem *item: items_at_new_y) {
         Platform *platform = dynamic_cast<Platform *>(item);
         if (!platform) continue;
@@ -88,11 +114,39 @@ bool player::check_vertical_collision(qreal new_y, qreal& corrected_y) const {
                 platform->getType() == Platform::TerrainType::OneWayPlatform) {
 
                 // 检查玩家底部是否接触到平台顶部
-                qreal player_bottom = new_y + rect().height();
+                qreal player_bottom = new_y + collision_rect.y() + collision_rect.height();
                 qreal platform_top = platform_rect.y();
 
-                if (player_bottom >= platform_top && y() + rect().height() <= platform_top) {
-                    corrected_y = platform_top - rect().height();
+                // 对于单向平台，只有当玩家从上方落下时才碰撞
+                if (platform->getType() == Platform::TerrainType::OneWayPlatform) {
+                    qreal player_top = new_y + collision_rect.y();  // 玩家顶部位置
+                    qreal previous_player_bottom = y() + collision_rect.y() + collision_rect.height();  // 玩家之前的底部位置
+                    
+                    // 只有当玩家从上方穿过平台时才站在平台上
+                    if (player_bottom >= platform_top && previous_player_bottom <= platform_top) {
+                        corrected_y = platform_top - (collision_rect.y() + collision_rect.height()) + collision_rect.y();
+                        return true;
+                    }
+                } 
+                // 对于地面平台，始终检测碰撞
+                else if (platform->getType() == Platform::TerrainType::Ground) {
+                    if (player_bottom >= platform_top && y() + collision_rect.y() + collision_rect.height() <= platform_top) {
+                        corrected_y = platform_top - (collision_rect.y() + collision_rect.height()) + collision_rect.y();
+                        return true;
+                    }
+                }
+            }
+        }
+        // 向上跳跃时碰到平台底部
+        else if (velocity_y < 0) {
+            if (platform->getType() == Platform::TerrainType::Ground ||
+                platform->getType() == Platform::TerrainType::OneWayPlatform) {
+                
+                qreal player_top = new_y + collision_rect.y();
+                qreal platform_bottom = platform_rect.y() + platform_rect.height();
+                
+                if (player_top <= platform_bottom && y() + collision_rect.y() >= platform_bottom) {
+                    corrected_y = platform_bottom - collision_rect.y();
                     return true;
                 }
             }
@@ -108,6 +162,8 @@ bool player::check_horizontal_collision(qreal new_x, qreal& corrected_x) const {
 
     QRectF horizontal_test_rect = get_next_entity_rect(new_x, y());
     QList<QGraphicsItem *> items_at_new_x = scene()->items(horizontal_test_rect);
+
+    QRectF collision_rect = get_collision_rect();
 
     for (QGraphicsItem *item: items_at_new_x) {
         Platform *platform = dynamic_cast<Platform *>(item);
@@ -246,15 +302,16 @@ void player::take_damage(int damage) {
 QRectF player::get_attack_hitbox() const {
     if (!is_attacking_) return QRectF();
 
+    QRectF collision_rect = get_collision_rect();
     qreal attack_x;
 
     if (facing_right_) {
-        attack_x = x() + rect().width();
+        attack_x = x() + collision_rect.x() + collision_rect.width();
     } else {
-        attack_x = x() - ATTACK_WIDTH;
+        attack_x = x() + collision_rect.x() - ATTACK_WIDTH;
     }
 
-    qreal attack_y = y() + rect().height() / 2 - ATTACK_HEIGHT / 2;
+    qreal attack_y = y() + collision_rect.y() + collision_rect.height() / 2 - ATTACK_HEIGHT / 2;
 
     return QRectF(attack_x, attack_y, ATTACK_WIDTH, ATTACK_HEIGHT);
 }

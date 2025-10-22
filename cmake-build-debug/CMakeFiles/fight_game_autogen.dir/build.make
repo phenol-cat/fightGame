@@ -43,19 +43,19 @@ cmake_force:
 SHELL = cmd.exe
 
 # The CMake executable.
-CMAKE_COMMAND = "D:\cpl\CLion 2024.2.2\bin\cmake\win\x64\bin\cmake.exe"
+CMAKE_COMMAND = C:\Users\shenl\AppData\Local\Programs\CLion\bin\cmake\win\x64\bin\cmake.exe
 
 # The command to remove a file.
-RM = "D:\cpl\CLion 2024.2.2\bin\cmake\win\x64\bin\cmake.exe" -E rm -f
+RM = C:\Users\shenl\AppData\Local\Programs\CLion\bin\cmake\win\x64\bin\cmake.exe -E rm -f
 
 # Escaping for special characters.
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = C:\Users\22232\Desktop\fight_game
+CMAKE_SOURCE_DIR = "D:\School Files\2025-fall\Game\fight_game"
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = C:\Users\22232\Desktop\fight_game\cmake-build-debug
+CMAKE_BINARY_DIR = "D:\School Files\2025-fall\Game\fight_game\cmake-build-debug"
 
 # Utility rule file for fight_game_autogen.
 
@@ -67,12 +67,12 @@ include CMakeFiles/fight_game_autogen.dir/progress.make
 
 CMakeFiles/fight_game_autogen: fight_game_autogen/timestamp
 
-fight_game_autogen/timestamp: D:/Qt/6.9.3/mingw_64/bin/moc.exe
-fight_game_autogen/timestamp: D:/Qt/6.9.3/mingw_64/bin/uic.exe
+fight_game_autogen/timestamp: D:/Qt/6.9.1/mingw_64/bin/moc.exe
+fight_game_autogen/timestamp: D:/Qt/6.9.1/mingw_64/bin/uic.exe
 fight_game_autogen/timestamp: CMakeFiles/fight_game_autogen.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=C:\Users\22232\Desktop\fight_game\cmake-build-debug\CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Automatic MOC and UIC for target fight_game"
-	"D:\cpl\CLion 2024.2.2\bin\cmake\win\x64\bin\cmake.exe" -E cmake_autogen C:/Users/22232/Desktop/fight_game/cmake-build-debug/CMakeFiles/fight_game_autogen.dir/AutogenInfo.json Debug
-	"D:\cpl\CLion 2024.2.2\bin\cmake\win\x64\bin\cmake.exe" -E touch C:/Users/22232/Desktop/fight_game/cmake-build-debug/fight_game_autogen/timestamp
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir="D:\School Files\2025-fall\Game\fight_game\cmake-build-debug\CMakeFiles" --progress-num=$(CMAKE_PROGRESS_1) "Automatic MOC and UIC for target fight_game"
+	C:\Users\shenl\AppData\Local\Programs\CLion\bin\cmake\win\x64\bin\cmake.exe -E cmake_autogen "D:/School Files/2025-fall/Game/fight_game/cmake-build-debug/CMakeFiles/fight_game_autogen.dir/AutogenInfo.json" Debug
+	C:\Users\shenl\AppData\Local\Programs\CLion\bin\cmake\win\x64\bin\cmake.exe -E touch "D:/School Files/2025-fall/Game/fight_game/cmake-build-debug/fight_game_autogen/timestamp"
 
 CMakeFiles/fight_game_autogen.dir/codegen:
 .PHONY : CMakeFiles/fight_game_autogen.dir/codegen
@@ -91,6 +91,6 @@ CMakeFiles/fight_game_autogen.dir/clean:
 .PHONY : CMakeFiles/fight_game_autogen.dir/clean
 
 CMakeFiles/fight_game_autogen.dir/depend:
-	$(CMAKE_COMMAND) -E cmake_depends "MinGW Makefiles" C:\Users\22232\Desktop\fight_game C:\Users\22232\Desktop\fight_game C:\Users\22232\Desktop\fight_game\cmake-build-debug C:\Users\22232\Desktop\fight_game\cmake-build-debug C:\Users\22232\Desktop\fight_game\cmake-build-debug\CMakeFiles\fight_game_autogen.dir\DependInfo.cmake "--color=$(COLOR)"
+	$(CMAKE_COMMAND) -E cmake_depends "MinGW Makefiles" "D:\School Files\2025-fall\Game\fight_game" "D:\School Files\2025-fall\Game\fight_game" "D:\School Files\2025-fall\Game\fight_game\cmake-build-debug" "D:\School Files\2025-fall\Game\fight_game\cmake-build-debug" "D:\School Files\2025-fall\Game\fight_game\cmake-build-debug\CMakeFiles\fight_game_autogen.dir\DependInfo.cmake" "--color=$(COLOR)"
 .PHONY : CMakeFiles/fight_game_autogen.dir/depend
 

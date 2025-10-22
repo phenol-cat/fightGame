@@ -51,8 +51,7 @@ public:
     void move_left();
     void move_right();
     void move_up();
-
-    static void move_down();
+    void move_down();
 
     // 获取颜色
     static QColor get_color_by_type(player_color color_type);
@@ -84,6 +83,10 @@ public:
 
     // 获取朝向
     bool is_facing_right() const { return facing_right_; }
+    
+    // 碰撞框设置和获取
+    void set_collision_rect(const QRectF& rect);
+    QRectF get_collision_rect() const;
 
 protected:
     bool is_on_ground = false;
@@ -115,6 +118,9 @@ protected:
     // 初始位置
     qreal initial_x_ = 0.0;
     qreal initial_y_ = 0.0;
+    
+    // 碰撞框
+    QRectF collision_rect_;
 
 private:
     void init_player(player_color color_type);

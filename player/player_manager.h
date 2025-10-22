@@ -4,6 +4,7 @@
 #include "player.h"
 #include <QSet>
 #include <QObject>
+#include <QMap>
 
 // 玩家管理类
 // 负责管理游戏中的玩家对象，包括初始化、输入处理、物理更新、复活逻辑等
@@ -69,6 +70,9 @@ private:
     qreal respawn_timer_1_ = 0.0;
     qreal respawn_timer_2_ = 0.0;
     bool auto_respawn_ = true;
+    
+    // 玩家控制键映射
+    QMap<PlayerId, QSet<int>> player_control_keys_;
 };
 
 #endif
