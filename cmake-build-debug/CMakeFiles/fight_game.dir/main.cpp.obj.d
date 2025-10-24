@@ -495,11 +495,15 @@ CMakeFiles/fight_game.dir/main.cpp.obj: \
  D:/Qt/6.9.1/mingw_64/include/QtGui/qpainterpath.h \
  D:/Qt/6.9.1/mingw_64/include/QtGui/QColor \
  D:/Qt/6.9.1/mingw_64/include/QtGui/qcolor.h \
+ D:/SCHOOL~1/2025-F~1/Game/FIGHT_~1/player/character.h \
+ D:/Qt/6.9.1/mingw_64/include/QtCore/QString \
+ D:/Qt/6.9.1/mingw_64/include/QtCore/qstring.h \
  D:\School\ Files\2025-fall\Game\fight_game\scene_and_view/start_scene.h \
  D:/Qt/6.9.1/mingw_64/include/QtWidgets/QGraphicsTextItem \
  D:/Qt/6.9.1/mingw_64/include/QtWidgets/QGraphicsSceneMouseEvent \
  D:/Qt/6.9.1/mingw_64/include/QtWidgets/qgraphicssceneevent.h \
  D:\School\ Files\2025-fall\Game\fight_game\scene_and_view/settings_scene.h \
+ D:\School\ Files\2025-fall\Game\fight_game\scene_and_view/character_select_scene.h \
  D:/SCHOOL~1/2025-F~1/Game/FIGHT_~1/player/player_manager.h \
  D:/SCHOOL~1/2025-F~1/Game/FIGHT_~1/player/player.h \
  D:/Qt/6.9.1/mingw_64/include/QtCore/QSet \

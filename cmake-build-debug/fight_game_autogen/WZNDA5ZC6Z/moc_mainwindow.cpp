@@ -44,6 +44,7 @@ template <> constexpr inline auto main_window::qt_create_metaobjectdata<qt_meta_
         "switch_to_game_scene",
         "switch_to_start_scene",
         "switch_to_settings_scene",
+        "switch_to_character_select_scene",
         "exit_application"
     };
 
@@ -56,8 +57,10 @@ template <> constexpr inline auto main_window::qt_create_metaobjectdata<qt_meta_
         QtMocHelpers::SlotData<void()>(4, 2, QMC::AccessPrivate, QMetaType::Void),
         // Slot 'switch_to_settings_scene'
         QtMocHelpers::SlotData<void()>(5, 2, QMC::AccessPrivate, QMetaType::Void),
-        // Slot 'exit_application'
+        // Slot 'switch_to_character_select_scene'
         QtMocHelpers::SlotData<void()>(6, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'exit_application'
+        QtMocHelpers::SlotData<void()>(7, 2, QMC::AccessPrivate, QMetaType::Void),
     };
     QtMocHelpers::UintData qt_properties {
     };
@@ -85,7 +88,8 @@ void main_window::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id,
         case 1: _t->switch_to_game_scene(); break;
         case 2: _t->switch_to_start_scene(); break;
         case 3: _t->switch_to_settings_scene(); break;
-        case 4: _t->exit_application(); break;
+        case 4: _t->switch_to_character_select_scene(); break;
+        case 5: _t->exit_application(); break;
         default: ;
         }
     }
@@ -111,14 +115,14 @@ int main_window::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     if (_id < 0)
         return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 5)
+        if (_id < 6)
             qt_static_metacall(this, _c, _id, _a);
-        _id -= 5;
+        _id -= 6;
     }
     if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
-        if (_id < 5)
+        if (_id < 6)
             *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType();
-        _id -= 5;
+        _id -= 6;
     }
     return _id;
 }

@@ -6,6 +6,7 @@
 // 构造函数
 PlayerManager::PlayerManager(QObject *parent)
     : QObject(parent) {
+    // 初始化玩家控制键映射
     QSet<int> player1_keys;
     player1_keys << Qt::Key_W << Qt::Key_A << Qt::Key_S << Qt::Key_D;
     player_control_keys_[PlayerId::Player1] = player1_keys;
@@ -19,18 +20,18 @@ PlayerManager::PlayerManager(QObject *parent)
 void PlayerManager::initializePlayers(QGraphicsScene *scene) {
     if (!scene) return;
 
-    // 创建玩家1（蓝色）
+    // 创建玩家1（使用选定的角色）
     player_1_ = new player(GameConstants::PLAYER1_START_X,
                           GameConstants::PLAYER1_START_Y,
-                          player::player_color::blue);
+                          player1_character_);
     player_1_->set_initial_position(GameConstants::PLAYER1_START_X,
                                    GameConstants::PLAYER1_START_Y);
     scene->addItem(player_1_);
 
-    // 创建玩家2（红色）
+    // 创建玩家2（使用选定的角色）
     player_2_ = new player(GameConstants::PLAYER2_START_X,
                           GameConstants::PLAYER2_START_Y,
-                          player::player_color::red);
+                          player2_character_);
     player_2_->set_initial_position(GameConstants::PLAYER2_START_X,
                                    GameConstants::PLAYER2_START_Y);
     scene->addItem(player_2_);
@@ -127,4 +128,18 @@ bool PlayerManager::isAnyPlayerDead() const {
 bool PlayerManager::areBothPlayersAlive() const {
     return (player_1_ && !player_1_->is_dead()) &&
            (player_2_ && !player_2_->is_dead());
+}
+
+// 设置玩家角色
+void PlayerManager::setPlayerCharacter(PlayerId player, int characterId) {
+    if (player == PlayerId::Player1) {
+        player1_character_ = characterId;
+    } else {
+        player2_character_ = characterId;
+    }
+}
+
+// 获取玩家角色
+int PlayerManager::getPlayerCharacter(PlayerId player) const {
+    return (player == PlayerId::Player1) ? player1_character_ : player2_character_;
 }

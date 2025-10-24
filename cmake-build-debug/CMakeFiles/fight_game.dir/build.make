@@ -131,11 +131,26 @@ CMakeFiles/fight_game.dir/player/player.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/fight_game.dir/player/player.cpp.s"
 	C:\msys64\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "D:\School Files\2025-fall\Game\fight_game\player\player.cpp" -o CMakeFiles\fight_game.dir\player\player.cpp.s
 
+CMakeFiles/fight_game.dir/player/character.cpp.obj: CMakeFiles/fight_game.dir/flags.make
+CMakeFiles/fight_game.dir/player/character.cpp.obj: CMakeFiles/fight_game.dir/includes_CXX.rsp
+CMakeFiles/fight_game.dir/player/character.cpp.obj: D:/School\ Files/2025-fall/Game/fight_game/player/character.cpp
+CMakeFiles/fight_game.dir/player/character.cpp.obj: CMakeFiles/fight_game.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="D:\School Files\2025-fall\Game\fight_game\cmake-build-debug\CMakeFiles" --progress-num=$(CMAKE_PROGRESS_5) "Building CXX object CMakeFiles/fight_game.dir/player/character.cpp.obj"
+	C:\msys64\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/fight_game.dir/player/character.cpp.obj -MF CMakeFiles\fight_game.dir\player\character.cpp.obj.d -o CMakeFiles\fight_game.dir\player\character.cpp.obj -c "D:\School Files\2025-fall\Game\fight_game\player\character.cpp"
+
+CMakeFiles/fight_game.dir/player/character.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/fight_game.dir/player/character.cpp.i"
+	C:\msys64\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "D:\School Files\2025-fall\Game\fight_game\player\character.cpp" > CMakeFiles\fight_game.dir\player\character.cpp.i
+
+CMakeFiles/fight_game.dir/player/character.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/fight_game.dir/player/character.cpp.s"
+	C:\msys64\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "D:\School Files\2025-fall\Game\fight_game\player\character.cpp" -o CMakeFiles\fight_game.dir\player\character.cpp.s
+
 CMakeFiles/fight_game.dir/platform/platform.cpp.obj: CMakeFiles/fight_game.dir/flags.make
 CMakeFiles/fight_game.dir/platform/platform.cpp.obj: CMakeFiles/fight_game.dir/includes_CXX.rsp
 CMakeFiles/fight_game.dir/platform/platform.cpp.obj: D:/School\ Files/2025-fall/Game/fight_game/platform/platform.cpp
 CMakeFiles/fight_game.dir/platform/platform.cpp.obj: CMakeFiles/fight_game.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="D:\School Files\2025-fall\Game\fight_game\cmake-build-debug\CMakeFiles" --progress-num=$(CMAKE_PROGRESS_5) "Building CXX object CMakeFiles/fight_game.dir/platform/platform.cpp.obj"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="D:\School Files\2025-fall\Game\fight_game\cmake-build-debug\CMakeFiles" --progress-num=$(CMAKE_PROGRESS_6) "Building CXX object CMakeFiles/fight_game.dir/platform/platform.cpp.obj"
 	C:\msys64\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/fight_game.dir/platform/platform.cpp.obj -MF CMakeFiles\fight_game.dir\platform\platform.cpp.obj.d -o CMakeFiles\fight_game.dir\platform\platform.cpp.obj -c "D:\School Files\2025-fall\Game\fight_game\platform\platform.cpp"
 
 CMakeFiles/fight_game.dir/platform/platform.cpp.i: cmake_force
@@ -150,7 +165,7 @@ CMakeFiles/fight_game.dir/scene_and_view/start_scene.cpp.obj: CMakeFiles/fight_g
 CMakeFiles/fight_game.dir/scene_and_view/start_scene.cpp.obj: CMakeFiles/fight_game.dir/includes_CXX.rsp
 CMakeFiles/fight_game.dir/scene_and_view/start_scene.cpp.obj: D:/School\ Files/2025-fall/Game/fight_game/scene_and_view/start_scene.cpp
 CMakeFiles/fight_game.dir/scene_and_view/start_scene.cpp.obj: CMakeFiles/fight_game.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="D:\School Files\2025-fall\Game\fight_game\cmake-build-debug\CMakeFiles" --progress-num=$(CMAKE_PROGRESS_6) "Building CXX object CMakeFiles/fight_game.dir/scene_and_view/start_scene.cpp.obj"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="D:\School Files\2025-fall\Game\fight_game\cmake-build-debug\CMakeFiles" --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object CMakeFiles/fight_game.dir/scene_and_view/start_scene.cpp.obj"
 	C:\msys64\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/fight_game.dir/scene_and_view/start_scene.cpp.obj -MF CMakeFiles\fight_game.dir\scene_and_view\start_scene.cpp.obj.d -o CMakeFiles\fight_game.dir\scene_and_view\start_scene.cpp.obj -c "D:\School Files\2025-fall\Game\fight_game\scene_and_view\start_scene.cpp"
 
 CMakeFiles/fight_game.dir/scene_and_view/start_scene.cpp.i: cmake_force
@@ -165,7 +180,7 @@ CMakeFiles/fight_game.dir/scene_and_view/settings_scene.cpp.obj: CMakeFiles/figh
 CMakeFiles/fight_game.dir/scene_and_view/settings_scene.cpp.obj: CMakeFiles/fight_game.dir/includes_CXX.rsp
 CMakeFiles/fight_game.dir/scene_and_view/settings_scene.cpp.obj: D:/School\ Files/2025-fall/Game/fight_game/scene_and_view/settings_scene.cpp
 CMakeFiles/fight_game.dir/scene_and_view/settings_scene.cpp.obj: CMakeFiles/fight_game.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="D:\School Files\2025-fall\Game\fight_game\cmake-build-debug\CMakeFiles" --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object CMakeFiles/fight_game.dir/scene_and_view/settings_scene.cpp.obj"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="D:\School Files\2025-fall\Game\fight_game\cmake-build-debug\CMakeFiles" --progress-num=$(CMAKE_PROGRESS_8) "Building CXX object CMakeFiles/fight_game.dir/scene_and_view/settings_scene.cpp.obj"
 	C:\msys64\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/fight_game.dir/scene_and_view/settings_scene.cpp.obj -MF CMakeFiles\fight_game.dir\scene_and_view\settings_scene.cpp.obj.d -o CMakeFiles\fight_game.dir\scene_and_view\settings_scene.cpp.obj -c "D:\School Files\2025-fall\Game\fight_game\scene_and_view\settings_scene.cpp"
 
 CMakeFiles/fight_game.dir/scene_and_view/settings_scene.cpp.i: cmake_force
@@ -176,11 +191,26 @@ CMakeFiles/fight_game.dir/scene_and_view/settings_scene.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/fight_game.dir/scene_and_view/settings_scene.cpp.s"
 	C:\msys64\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "D:\School Files\2025-fall\Game\fight_game\scene_and_view\settings_scene.cpp" -o CMakeFiles\fight_game.dir\scene_and_view\settings_scene.cpp.s
 
+CMakeFiles/fight_game.dir/scene_and_view/character_select_scene.cpp.obj: CMakeFiles/fight_game.dir/flags.make
+CMakeFiles/fight_game.dir/scene_and_view/character_select_scene.cpp.obj: CMakeFiles/fight_game.dir/includes_CXX.rsp
+CMakeFiles/fight_game.dir/scene_and_view/character_select_scene.cpp.obj: D:/School\ Files/2025-fall/Game/fight_game/scene_and_view/character_select_scene.cpp
+CMakeFiles/fight_game.dir/scene_and_view/character_select_scene.cpp.obj: CMakeFiles/fight_game.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="D:\School Files\2025-fall\Game\fight_game\cmake-build-debug\CMakeFiles" --progress-num=$(CMAKE_PROGRESS_9) "Building CXX object CMakeFiles/fight_game.dir/scene_and_view/character_select_scene.cpp.obj"
+	C:\msys64\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/fight_game.dir/scene_and_view/character_select_scene.cpp.obj -MF CMakeFiles\fight_game.dir\scene_and_view\character_select_scene.cpp.obj.d -o CMakeFiles\fight_game.dir\scene_and_view\character_select_scene.cpp.obj -c "D:\School Files\2025-fall\Game\fight_game\scene_and_view\character_select_scene.cpp"
+
+CMakeFiles/fight_game.dir/scene_and_view/character_select_scene.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/fight_game.dir/scene_and_view/character_select_scene.cpp.i"
+	C:\msys64\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "D:\School Files\2025-fall\Game\fight_game\scene_and_view\character_select_scene.cpp" > CMakeFiles\fight_game.dir\scene_and_view\character_select_scene.cpp.i
+
+CMakeFiles/fight_game.dir/scene_and_view/character_select_scene.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/fight_game.dir/scene_and_view/character_select_scene.cpp.s"
+	C:\msys64\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "D:\School Files\2025-fall\Game\fight_game\scene_and_view\character_select_scene.cpp" -o CMakeFiles\fight_game.dir\scene_and_view\character_select_scene.cpp.s
+
 CMakeFiles/fight_game.dir/player/player_manager.cpp.obj: CMakeFiles/fight_game.dir/flags.make
 CMakeFiles/fight_game.dir/player/player_manager.cpp.obj: CMakeFiles/fight_game.dir/includes_CXX.rsp
 CMakeFiles/fight_game.dir/player/player_manager.cpp.obj: D:/School\ Files/2025-fall/Game/fight_game/player/player_manager.cpp
 CMakeFiles/fight_game.dir/player/player_manager.cpp.obj: CMakeFiles/fight_game.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="D:\School Files\2025-fall\Game\fight_game\cmake-build-debug\CMakeFiles" --progress-num=$(CMAKE_PROGRESS_8) "Building CXX object CMakeFiles/fight_game.dir/player/player_manager.cpp.obj"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="D:\School Files\2025-fall\Game\fight_game\cmake-build-debug\CMakeFiles" --progress-num=$(CMAKE_PROGRESS_10) "Building CXX object CMakeFiles/fight_game.dir/player/player_manager.cpp.obj"
 	C:\msys64\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/fight_game.dir/player/player_manager.cpp.obj -MF CMakeFiles\fight_game.dir\player\player_manager.cpp.obj.d -o CMakeFiles\fight_game.dir\player\player_manager.cpp.obj -c "D:\School Files\2025-fall\Game\fight_game\player\player_manager.cpp"
 
 CMakeFiles/fight_game.dir/player/player_manager.cpp.i: cmake_force
@@ -195,7 +225,7 @@ CMakeFiles/fight_game.dir/config_manager.cpp.obj: CMakeFiles/fight_game.dir/flag
 CMakeFiles/fight_game.dir/config_manager.cpp.obj: CMakeFiles/fight_game.dir/includes_CXX.rsp
 CMakeFiles/fight_game.dir/config_manager.cpp.obj: D:/School\ Files/2025-fall/Game/fight_game/config_manager.cpp
 CMakeFiles/fight_game.dir/config_manager.cpp.obj: CMakeFiles/fight_game.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="D:\School Files\2025-fall\Game\fight_game\cmake-build-debug\CMakeFiles" --progress-num=$(CMAKE_PROGRESS_9) "Building CXX object CMakeFiles/fight_game.dir/config_manager.cpp.obj"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="D:\School Files\2025-fall\Game\fight_game\cmake-build-debug\CMakeFiles" --progress-num=$(CMAKE_PROGRESS_11) "Building CXX object CMakeFiles/fight_game.dir/config_manager.cpp.obj"
 	C:\msys64\mingw64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/fight_game.dir/config_manager.cpp.obj -MF CMakeFiles\fight_game.dir\config_manager.cpp.obj.d -o CMakeFiles\fight_game.dir\config_manager.cpp.obj -c "D:\School Files\2025-fall\Game\fight_game\config_manager.cpp"
 
 CMakeFiles/fight_game.dir/config_manager.cpp.i: cmake_force
@@ -212,9 +242,11 @@ fight_game_OBJECTS = \
 "CMakeFiles/fight_game.dir/main.cpp.obj" \
 "CMakeFiles/fight_game.dir/scene_and_view/mainwindow.cpp.obj" \
 "CMakeFiles/fight_game.dir/player/player.cpp.obj" \
+"CMakeFiles/fight_game.dir/player/character.cpp.obj" \
 "CMakeFiles/fight_game.dir/platform/platform.cpp.obj" \
 "CMakeFiles/fight_game.dir/scene_and_view/start_scene.cpp.obj" \
 "CMakeFiles/fight_game.dir/scene_and_view/settings_scene.cpp.obj" \
+"CMakeFiles/fight_game.dir/scene_and_view/character_select_scene.cpp.obj" \
 "CMakeFiles/fight_game.dir/player/player_manager.cpp.obj" \
 "CMakeFiles/fight_game.dir/config_manager.cpp.obj"
 
@@ -225,9 +257,11 @@ fight_game.exe: CMakeFiles/fight_game.dir/fight_game_autogen/mocs_compilation.cp
 fight_game.exe: CMakeFiles/fight_game.dir/main.cpp.obj
 fight_game.exe: CMakeFiles/fight_game.dir/scene_and_view/mainwindow.cpp.obj
 fight_game.exe: CMakeFiles/fight_game.dir/player/player.cpp.obj
+fight_game.exe: CMakeFiles/fight_game.dir/player/character.cpp.obj
 fight_game.exe: CMakeFiles/fight_game.dir/platform/platform.cpp.obj
 fight_game.exe: CMakeFiles/fight_game.dir/scene_and_view/start_scene.cpp.obj
 fight_game.exe: CMakeFiles/fight_game.dir/scene_and_view/settings_scene.cpp.obj
+fight_game.exe: CMakeFiles/fight_game.dir/scene_and_view/character_select_scene.cpp.obj
 fight_game.exe: CMakeFiles/fight_game.dir/player/player_manager.cpp.obj
 fight_game.exe: CMakeFiles/fight_game.dir/config_manager.cpp.obj
 fight_game.exe: CMakeFiles/fight_game.dir/build.make
@@ -237,7 +271,7 @@ fight_game.exe: D:/Qt/6.9.1/mingw_64/lib/libQt6Core.a
 fight_game.exe: CMakeFiles/fight_game.dir/linkLibs.rsp
 fight_game.exe: CMakeFiles/fight_game.dir/objects1.rsp
 fight_game.exe: CMakeFiles/fight_game.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir="D:\School Files\2025-fall\Game\fight_game\cmake-build-debug\CMakeFiles" --progress-num=$(CMAKE_PROGRESS_10) "Linking CXX executable fight_game.exe"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir="D:\School Files\2025-fall\Game\fight_game\cmake-build-debug\CMakeFiles" --progress-num=$(CMAKE_PROGRESS_12) "Linking CXX executable fight_game.exe"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles\fight_game.dir\link.txt --verbose=$(VERBOSE)
 	C:\Users\shenl\AppData\Local\Programs\CLion\bin\cmake\win\x64\bin\cmake.exe -E make_directory "D:/School Files/2025-fall/Game/fight_game/cmake-build-debug/plugins/platforms/"
 	C:\Users\shenl\AppData\Local\Programs\CLion\bin\cmake\win\x64\bin\cmake.exe -E copy D:/Qt/6.9.1/mingw_64/lib/cmake/../../plugins/platforms/qwindows.dll "D:/School Files/2025-fall/Game/fight_game/cmake-build-debug/plugins/platforms/"

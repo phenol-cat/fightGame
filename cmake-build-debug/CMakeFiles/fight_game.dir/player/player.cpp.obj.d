@@ -450,6 +450,9 @@ CMakeFiles/fight_game.dir/player/player.cpp.obj: \
  D:/Qt/6.9.1/mingw_64/include/QtGui/qkeysequence.h \
  D:/Qt/6.9.1/mingw_64/include/QtGui/QColor \
  D:/Qt/6.9.1/mingw_64/include/QtGui/qcolor.h \
+ D:\School\ Files\2025-fall\Game\fight_game\player\character.h \
+ D:/Qt/6.9.1/mingw_64/include/QtCore/QString \
+ D:/Qt/6.9.1/mingw_64/include/QtCore/qstring.h \
  D:/SCHOOL~1/2025-F~1/Game/FIGHT_~1/platform/platform.h \
  D:/Qt/6.9.1/mingw_64/include/QtGui/QBrush \
  D:/Qt/6.9.1/mingw_64/include/QtGui/qbrush.h \

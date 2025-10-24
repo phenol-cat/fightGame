@@ -31,7 +31,7 @@ void start_scene::create_title() {
     title_text_->setDefaultTextColor(Qt::white);
 
     qreal title_x = (sceneRect().width() - title_text_->boundingRect().width()) / 2;
-    qreal title_y = 150;
+    qreal title_y = 50;
     title_text_->setPos(title_x, title_y);
 
     addItem(title_text_);
@@ -57,7 +57,7 @@ void start_scene::create_buttons() {
     start_text_->setDefaultTextColor(textColor);
 
     qreal buttons_x = (sceneRect().width() - button_width) / 2;
-    qreal start_y = 300;
+    qreal start_y = 350;
 
     start_button_->setPos(buttons_x, start_y);
     qreal text_x = buttons_x + (button_width - start_text_->boundingRect().width()) / 2;

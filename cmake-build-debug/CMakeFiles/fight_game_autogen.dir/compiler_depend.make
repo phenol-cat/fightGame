@@ -306,6 +306,7 @@ fight_game_autogen/timestamp: C:/Users/shenl/AppData/Local/Programs/CLion/bin/cm
   D:/Qt/6.9.1/mingw_64/include/QtCore/QSet \
   D:/Qt/6.9.1/mingw_64/include/QtCore/QSize \
   D:/Qt/6.9.1/mingw_64/include/QtCore/QSizeF \
+  D:/Qt/6.9.1/mingw_64/include/QtCore/QString \
   D:/Qt/6.9.1/mingw_64/include/QtCore/QVector \
   D:/Qt/6.9.1/mingw_64/include/QtCore/q17memory.h \
   D:/Qt/6.9.1/mingw_64/include/QtCore/q20functional.h \
@@ -701,10 +702,14 @@ fight_game_autogen/timestamp: C:/Users/shenl/AppData/Local/Programs/CLion/bin/cm
   D:/School\ Files/2025-fall/Game/fight_game/main.cpp \
   D:/School\ Files/2025-fall/Game/fight_game/platform/platform.cpp \
   D:/School\ Files/2025-fall/Game/fight_game/platform/platform.h \
+  D:/School\ Files/2025-fall/Game/fight_game/player/character.cpp \
+  D:/School\ Files/2025-fall/Game/fight_game/player/character.h \
   D:/School\ Files/2025-fall/Game/fight_game/player/player.cpp \
   D:/School\ Files/2025-fall/Game/fight_game/player/player.h \
   D:/School\ Files/2025-fall/Game/fight_game/player/player_manager.cpp \
   D:/School\ Files/2025-fall/Game/fight_game/player/player_manager.h \
+  D:/School\ Files/2025-fall/Game/fight_game/scene_and_view/character_select_scene.cpp \
+  D:/School\ Files/2025-fall/Game/fight_game/scene_and_view/character_select_scene.h \
   D:/School\ Files/2025-fall/Game/fight_game/scene_and_view/mainwindow.cpp \
   D:/School\ Files/2025-fall/Game/fight_game/scene_and_view/mainwindow.h \
   D:/School\ Files/2025-fall/Game/fight_game/scene_and_view/settings_scene.cpp \
@@ -1175,10 +1180,6 @@ C:/msys64/mingw64/include/c++/15.1.0/bits/postypes.h:
 
 C:/msys64/mingw64/include/c++/15.1.0/bits/predefined_ops.h:
 
-D:/Qt/6.9.1/mingw_64/lib/cmake/Qt6/QtPublicAppleHelpers.cmake:
-
-D:/Qt/6.9.1/mingw_64/include/QtWidgets/qtabwidget.h:
-
 C:/msys64/mingw64/include/c++/15.1.0/bits/ptr_traits.h:
 
 C:/msys64/mingw64/include/c++/15.1.0/bits/streambuf_iterator.h:
@@ -1603,6 +1604,8 @@ D:/Qt/6.9.1/mingw_64/include/QtCore/QSize:
 
 D:/Qt/6.9.1/mingw_64/include/QtCore/QSizeF:
 
+D:/Qt/6.9.1/mingw_64/include/QtCore/QString:
+
 D:/Qt/6.9.1/mingw_64/lib/cmake/Qt6Core/Qt6CoreAdditionalTargetInfo.cmake:
 
 D:/Qt/6.9.1/mingw_64/include/QtCore/QVector:
@@ -1881,6 +1884,10 @@ D:/Qt/6.9.1/mingw_64/include/QtWidgets/qgridlayout.h:
 
 D:/Qt/6.9.1/mingw_64/include/QtWidgets/qscrollarea.h:
 
+D:/Qt/6.9.1/mingw_64/lib/cmake/Qt6/QtPublicAppleHelpers.cmake:
+
+D:/Qt/6.9.1/mingw_64/include/QtWidgets/qtabwidget.h:
+
 D:/Qt/6.9.1/mingw_64/lib/cmake/Qt6/QtPublicSbomHelpers.cmake:
 
 D:/Qt/6.9.1/mingw_64/include/QtWidgets/qtwidgets-config.h:
@@ -2027,6 +2034,8 @@ D:/Qt/6.9.1/mingw_64/lib/cmake/Qt6Gui/Qt6QOffscreenIntegrationPluginTargets.cmak
 
 D:/Qt/6.9.1/mingw_64/lib/cmake/Qt6Gui/Qt6QSvgIconPluginTargets-relwithdebinfo.cmake:
 
+D:/School\ Files/2025-fall/Game/fight_game/player/character.cpp:
+
 D:/Qt/6.9.1/mingw_64/lib/cmake/Qt6Gui/Qt6QSvgIconPluginTargets.cmake:
 
 D:/Qt/6.9.1/mingw_64/lib/cmake/Qt6Gui/Qt6QSvgPluginConfig.cmake:
@@ -2125,7 +2134,13 @@ D:/School\ Files/2025-fall/Game/fight_game/main.cpp:
 
 D:/School\ Files/2025-fall/Game/fight_game/platform/platform.h:
 
+D:/School\ Files/2025-fall/Game/fight_game/player/character.h:
+
 D:/School\ Files/2025-fall/Game/fight_game/player/player.cpp:
+
+D:/School\ Files/2025-fall/Game/fight_game/scene_and_view/character_select_scene.cpp:
+
+D:/School\ Files/2025-fall/Game/fight_game/scene_and_view/character_select_scene.h:
 
 D:/School\ Files/2025-fall/Game/fight_game/scene_and_view/mainwindow.cpp:
 

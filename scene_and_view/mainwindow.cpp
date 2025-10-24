@@ -21,10 +21,14 @@ main_window::main_window(QWidget *parent)
 
     start_scene_ = new start_scene(this);
     settings_scene_ = new settings_scene(this);
+    character_select_scene_ = new character_select_scene(this);
 
-    connect(start_scene_, &start_scene::start_game, this, &main_window::switch_to_game_scene);
+    connect(start_scene_, &start_scene::start_game, this, &main_window::switch_to_character_select_scene);
     connect(start_scene_, &start_scene::exit_game, this, &main_window::exit_application);
     connect(start_scene_, &start_scene::settings_game, this, &main_window::switch_to_settings_scene);
+    
+    connect(character_select_scene_, &character_select_scene::start_game, this, &main_window::switch_to_game_scene);
+    connect(character_select_scene_, &character_select_scene::back_to_menu, this, &main_window::switch_to_start_scene);
 
     connect(settings_scene_, &settings_scene::back_to_menu, this, &main_window::switch_to_start_scene);
 
@@ -48,12 +52,32 @@ void main_window::switch_to_game_scene() {
     static bool game_initialized = false;
 
     if (!game_initialized) {
+        // 在初始化游戏环境之前设置玩家角色
+        if (character_select_scene_) {
+            player_manager_->setPlayerCharacter(PlayerManager::PlayerId::Player1, 
+                                              character_select_scene_->getSelectedCharacter(0));
+            player_manager_->setPlayerCharacter(PlayerManager::PlayerId::Player2, 
+                                              character_select_scene_->getSelectedCharacter(1));
+        }
+        
         initialize_game_environment();
         game_initialized = true;
     }
 
     show_game_scene();
     start_game_loop();
+}
+
+void main_window::switch_to_character_select_scene() {
+    stop_game_loop();
+
+    // 隐藏血条界面
+    if (health_overlay_) {
+        health_overlay_->hide();
+    }
+
+    graphics_view_->setScene(character_select_scene_);
+    setFocus();
 }
 
 void main_window::switch_to_start_scene() {

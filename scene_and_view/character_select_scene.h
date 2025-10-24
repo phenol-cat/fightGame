@@ -1,0 +1,69 @@
+#ifndef CHARACTER_SELECT_SCENE_H
+#define CHARACTER_SELECT_SCENE_H
+
+#include <QGraphicsScene>
+#include <QGraphicsTextItem>
+#include <QGraphicsRectItem>
+#include <QKeyEvent>
+#include <QGraphicsSceneMouseEvent>
+
+class character_select_scene : public QGraphicsScene {
+    Q_OBJECT
+
+public:
+    struct CharacterInfo {
+        int id;
+        QString name;
+        QColor color;
+    };
+
+    character_select_scene(QObject *parent = nullptr);
+    ~character_select_scene() override;
+
+    int getSelectedCharacter(int player) const { return selected_characters_[player]; }
+
+signals:
+    void start_game();
+    void back_to_menu();
+
+protected:
+    void keyPressEvent(QKeyEvent *event) override;
+    void mousePressEvent(QGraphicsSceneMouseEvent *event) override;
+    void mouseMoveEvent(QGraphicsSceneMouseEvent *event) override;
+
+private:
+    void init_ui();
+    void create_title();
+    void create_character_selection();
+    void create_buttons();
+
+    QGraphicsTextItem *title_text_ = nullptr;
+
+    static const int CHARACTER_COUNT = 3;
+    CharacterInfo characters_[CHARACTER_COUNT] = {
+        {0, "Default Fighter", QColor(65, 105, 225)},
+        {1, "Speedster", QColor(220, 20, 60)},
+        {2, "Tank", QColor(34, 139, 34)}
+    };
+    
+    QGraphicsRectItem *character_boxes_[2][CHARACTER_COUNT];
+    QGraphicsTextItem *character_names_[2][CHARACTER_COUNT];
+    int selected_characters_[2] = {0, 0};
+    int current_player_selecting_ = 0;
+    QGraphicsTextItem *player_labels_[2];
+    
+    QGraphicsRectItem *start_button_ = nullptr;
+    QGraphicsTextItem *start_text_ = nullptr;
+    QGraphicsRectItem *back_button_ = nullptr;
+    QGraphicsTextItem *back_text_ = nullptr;
+    QGraphicsRectItem *confirm_button_ = nullptr;  // 新增确认按钮
+    QGraphicsTextItem *confirm_text_ = nullptr;    // 新增确认按钮文本
+
+    static constexpr qreal BUTTON_WIDTH = 200.0;
+    static constexpr qreal BUTTON_HEIGHT = 60.0;
+    static constexpr qreal BUTTON_SPACING = 30.0;
+    static constexpr qreal CHARACTER_BOX_SIZE = 80.0;
+    static constexpr qreal CHARACTER_SPACING = 20.0;
+};
+
+#endif

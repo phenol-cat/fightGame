@@ -257,6 +257,7 @@ D:/School\ Files/2025-fall/Game/fight_game/cmake-build-debug/fight_game_autogen/
   D:/Qt/6.9.1/mingw_64/include/QtCore/QSet \
   D:/Qt/6.9.1/mingw_64/include/QtCore/QSize \
   D:/Qt/6.9.1/mingw_64/include/QtCore/QSizeF \
+  D:/Qt/6.9.1/mingw_64/include/QtCore/QString \
   D:/Qt/6.9.1/mingw_64/include/QtCore/q17memory.h \
   D:/Qt/6.9.1/mingw_64/include/QtCore/q20functional.h \
   D:/Qt/6.9.1/mingw_64/include/QtCore/q20iterator.h \
@@ -429,4 +430,5 @@ D:/School\ Files/2025-fall/Game/fight_game/cmake-build-debug/fight_game_autogen/
   D:/Qt/6.9.1/mingw_64/include/QtWidgets/qtwidgets-config.h \
   D:/Qt/6.9.1/mingw_64/include/QtWidgets/qtwidgetsexports.h \
   D:/Qt/6.9.1/mingw_64/include/QtWidgets/qtwidgetsglobal.h \
+  D:/School\ Files/2025-fall/Game/fight_game/player/character.h \
   D:/School\ Files/2025-fall/Game/fight_game/player/player.h

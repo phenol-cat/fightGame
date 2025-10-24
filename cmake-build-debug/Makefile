@@ -250,6 +250,30 @@ platform/platform.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/platform/platform.cpp.s
 .PHONY : platform/platform.cpp.s
 
+player/character.obj: player/character.cpp.obj
+.PHONY : player/character.obj
+
+# target to build an object file
+player/character.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/player/character.cpp.obj
+.PHONY : player/character.cpp.obj
+
+player/character.i: player/character.cpp.i
+.PHONY : player/character.i
+
+# target to preprocess a source file
+player/character.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/player/character.cpp.i
+.PHONY : player/character.cpp.i
+
+player/character.s: player/character.cpp.s
+.PHONY : player/character.s
+
+# target to generate assembly for a file
+player/character.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/player/character.cpp.s
+.PHONY : player/character.cpp.s
+
 player/player.obj: player/player.cpp.obj
 .PHONY : player/player.obj
 
@@ -297,6 +321,30 @@ player/player_manager.s: player/player_manager.cpp.s
 player/player_manager.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/player/player_manager.cpp.s
 .PHONY : player/player_manager.cpp.s
+
+scene_and_view/character_select_scene.obj: scene_and_view/character_select_scene.cpp.obj
+.PHONY : scene_and_view/character_select_scene.obj
+
+# target to build an object file
+scene_and_view/character_select_scene.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/scene_and_view/character_select_scene.cpp.obj
+.PHONY : scene_and_view/character_select_scene.cpp.obj
+
+scene_and_view/character_select_scene.i: scene_and_view/character_select_scene.cpp.i
+.PHONY : scene_and_view/character_select_scene.i
+
+# target to preprocess a source file
+scene_and_view/character_select_scene.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/scene_and_view/character_select_scene.cpp.i
+.PHONY : scene_and_view/character_select_scene.cpp.i
+
+scene_and_view/character_select_scene.s: scene_and_view/character_select_scene.cpp.s
+.PHONY : scene_and_view/character_select_scene.s
+
+# target to generate assembly for a file
+scene_and_view/character_select_scene.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\fight_game.dir\build.make CMakeFiles/fight_game.dir/scene_and_view/character_select_scene.cpp.s
+.PHONY : scene_and_view/character_select_scene.cpp.s
 
 scene_and_view/mainwindow.obj: scene_and_view/mainwindow.cpp.obj
 .PHONY : scene_and_view/mainwindow.obj
@@ -393,12 +441,18 @@ help:
 	@echo ... platform/platform.obj
 	@echo ... platform/platform.i
 	@echo ... platform/platform.s
+	@echo ... player/character.obj
+	@echo ... player/character.i
+	@echo ... player/character.s
 	@echo ... player/player.obj
 	@echo ... player/player.i
 	@echo ... player/player.s
 	@echo ... player/player_manager.obj
 	@echo ... player/player_manager.i
 	@echo ... player/player_manager.s
+	@echo ... scene_and_view/character_select_scene.obj
+	@echo ... scene_and_view/character_select_scene.i
+	@echo ... scene_and_view/character_select_scene.s
 	@echo ... scene_and_view/mainwindow.obj
 	@echo ... scene_and_view/mainwindow.i
 	@echo ... scene_and_view/mainwindow.s

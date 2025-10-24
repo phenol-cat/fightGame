@@ -452,6 +452,9 @@ CMakeFiles/fight_game.dir/fight_game_autogen/mocs_compilation.cpp.obj: \
  D:/Qt/6.9.1/mingw_64/include/QtGui/qkeysequence.h \
  D:/Qt/6.9.1/mingw_64/include/QtGui/QColor \
  D:/Qt/6.9.1/mingw_64/include/QtGui/qcolor.h \
+ D:/School\ Files/2025-fall/Game/fight_game/player/character.h \
+ D:/Qt/6.9.1/mingw_64/include/QtCore/QString \
+ D:/Qt/6.9.1/mingw_64/include/QtCore/qstring.h \
  D:/Qt/6.9.1/mingw_64/include/QtCore/QSet \
  D:/Qt/6.9.1/mingw_64/include/QtCore/qset.h \
  D:/Qt/6.9.1/mingw_64/include/QtCore/QObject \
@@ -461,6 +464,17 @@ CMakeFiles/fight_game.dir/fight_game_autogen/mocs_compilation.cpp.obj: \
  D:/Qt/6.9.1/mingw_64/include/QtCore/qtmocconstants.h \
  D:/Qt/6.9.1/mingw_64/include/QtCore/q20algorithm.h \
  D:/Qt/6.9.1/mingw_64/include/QtCore/q23type_traits.h \
+ D:\School\ Files\2025-fall\Game\fight_game\cmake-build-debug\fight_game_autogen\WZNDA5ZC6Z/moc_character_select_scene.cpp \
+ D:/School\ Files/2025-fall/Game/fight_game/scene_and_view/character_select_scene.h \
+ D:/Qt/6.9.1/mingw_64/include/QtWidgets/QGraphicsScene \
+ D:/Qt/6.9.1/mingw_64/include/QtWidgets/qgraphicsscene.h \
+ D:/Qt/6.9.1/mingw_64/include/QtGui/qbrush.h \
+ D:/Qt/6.9.1/mingw_64/include/QtGui/qfont.h \
+ D:/Qt/6.9.1/mingw_64/include/QtCore/qendian.h \
+ D:/Qt/6.9.1/mingw_64/include/QtGui/qpen.h \
+ D:/Qt/6.9.1/mingw_64/include/QtWidgets/QGraphicsTextItem \
+ D:/Qt/6.9.1/mingw_64/include/QtWidgets/QGraphicsSceneMouseEvent \
+ D:/Qt/6.9.1/mingw_64/include/QtWidgets/qgraphicssceneevent.h \
  D:\School\ Files\2025-fall\Game\fight_game\cmake-build-debug\fight_game_autogen\WZNDA5ZC6Z/moc_mainwindow.cpp \
  D:/School\ Files/2025-fall/Game/fight_game/scene_and_view/mainwindow.h \
  D:/Qt/6.9.1/mingw_64/include/QtWidgets/QMainWindow \
@@ -469,9 +483,6 @@ CMakeFiles/fight_game.dir/fight_game_autogen/mocs_compilation.cpp.obj: \
  D:/Qt/6.9.1/mingw_64/include/QtGui/qaction.h \
  D:/Qt/6.9.1/mingw_64/include/QtGui/qicon.h \
  D:/Qt/6.9.1/mingw_64/include/QtGui/qpalette.h \
- D:/Qt/6.9.1/mingw_64/include/QtGui/qbrush.h \
- D:/Qt/6.9.1/mingw_64/include/QtGui/qfont.h \
- D:/Qt/6.9.1/mingw_64/include/QtCore/qendian.h \
  D:/Qt/6.9.1/mingw_64/include/QtGui/qfontmetrics.h \
  D:/Qt/6.9.1/mingw_64/include/QtGui/qfontinfo.h \
  D:/Qt/6.9.1/mingw_64/include/QtGui/qfontvariableaxis.h \
@@ -483,12 +494,9 @@ CMakeFiles/fight_game.dir/fight_game_autogen/mocs_compilation.cpp.obj: \
  D:/Qt/6.9.1/mingw_64/include/QtWidgets/qgraphicsview.h \
  D:/Qt/6.9.1/mingw_64/include/QtGui/qpainter.h \
  D:/Qt/6.9.1/mingw_64/include/QtGui/qtextoption.h \
- D:/Qt/6.9.1/mingw_64/include/QtGui/qpen.h \
  D:/Qt/6.9.1/mingw_64/include/QtWidgets/qscrollarea.h \
  D:/Qt/6.9.1/mingw_64/include/QtWidgets/qabstractscrollarea.h \
  D:/Qt/6.9.1/mingw_64/include/QtWidgets/qframe.h \
- D:/Qt/6.9.1/mingw_64/include/QtWidgets/qgraphicsscene.h \
- D:/Qt/6.9.1/mingw_64/include/QtWidgets/QGraphicsScene \
  D:/Qt/6.9.1/mingw_64/include/QtWidgets/qgraphicsscene.h \
  D:/Qt/6.9.1/mingw_64/include/QtWidgets/QProgressBar \
  D:/Qt/6.9.1/mingw_64/include/QtWidgets/qprogressbar.h \
@@ -504,10 +512,8 @@ CMakeFiles/fight_game.dir/fight_game_autogen/mocs_compilation.cpp.obj: \
  D:/Qt/6.9.1/mingw_64/include/QtCore/qvector.h \
  D:/SCHOOL~1/2025-F~1/Game/FIGHT_~1/player/player.h \
  D:/School\ Files/2025-fall/Game/fight_game/scene_and_view/start_scene.h \
- D:/Qt/6.9.1/mingw_64/include/QtWidgets/QGraphicsTextItem \
- D:/Qt/6.9.1/mingw_64/include/QtWidgets/QGraphicsSceneMouseEvent \
- D:/Qt/6.9.1/mingw_64/include/QtWidgets/qgraphicssceneevent.h \
  D:/School\ Files/2025-fall/Game/fight_game/scene_and_view/settings_scene.h \
+ D:/School\ Files/2025-fall/Game/fight_game/scene_and_view/character_select_scene.h \
  D:/SCHOOL~1/2025-F~1/Game/FIGHT_~1/player/player_manager.h \
  D:/SCHOOL~1/2025-F~1/Game/FIGHT_~1/game_constants.h \
  D:\School\ Files\2025-fall\Game\fight_game\cmake-build-debug\fight_game_autogen\WZNDA5ZC6Z/moc_settings_scene.cpp \

@@ -12,6 +12,7 @@
 #include "player.h"
 #include "start_scene.h"
 #include "settings_scene.h"
+#include "character_select_scene.h"
 #include "player_manager.h"
 #include "game_constants.h"
 
@@ -25,6 +26,7 @@ private slots:
     void switch_to_game_scene();
     void switch_to_start_scene();
     void switch_to_settings_scene();
+    void switch_to_character_select_scene();
     void exit_application();
 
 protected:
@@ -67,6 +69,7 @@ private:
     QGraphicsScene *game_scene_ = nullptr;
     start_scene *start_scene_ = nullptr;
     settings_scene *settings_scene_ = nullptr;
+    character_select_scene *character_select_scene_ = nullptr;
     PlayerManager *player_manager_ = nullptr;
     QTimer *game_timer_ = nullptr;
 

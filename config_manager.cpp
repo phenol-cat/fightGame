@@ -1,15 +1,17 @@
 #include "config_manager.h"
-#include "player/player.h"
 
+// Get config manager singleton instance
 ConfigManager& ConfigManager::getInstance() {
     static ConfigManager instance;
     return instance;
 }
 
+// Get button size
 QSize ConfigManager::getButtonSize() const {
     return QSize(200, 60);
 }
 
+// Get button colors
 QColor ConfigManager::getButtonColor() const {
     return QColor(70, 130, 180);
 }
@@ -22,46 +24,49 @@ QColor ConfigManager::getTextColor() const {
     return Qt::white;
 }
 
+// Get game configuration parameters
 qreal ConfigManager::getPlayerMaxSpeed() const {
-    return player::MAX_SPEED;
+    return 300.0;
 }
 
 qreal ConfigManager::getPlayerFriction() const {
-    return player::FRICTION_FORCE;
+    return 300.0;
 }
 
 qreal ConfigManager::getPlayerJumpVelocity() const {
-    return player::JUMP_VELOCITY;
+    return -500.0;
 }
 
 qreal ConfigManager::getGravity() const {
-    return player::GRAVITY;
+    return 1000.0;
 }
 
 qreal ConfigManager::getPlayerAcceleration() const {
-    return player::PLAYER_ACCEL;
+    return 2400.0;
 }
 
+// Get attack configuration parameters
 qreal ConfigManager::getAttackWidth() const {
-    return player::ATTACK_WIDTH;
+    return 60.0;
 }
 
 qreal ConfigManager::getAttackHeight() const {
-    return player::ATTACK_HEIGHT;
+    return 30.0;
 }
 
 qreal ConfigManager::getAttackDuration() const {
-    return player::ATTACK_DURATION;
+    return 0.3;
 }
 
 qreal ConfigManager::getAttackCooldown() const {
-    return player::ATTACK_COOLDOWN;
+    return 0.5;
 }
 
 int ConfigManager::getAttackDamage() const {
-    return player::ATTACK_DAMAGE;
+    return 10;
 }
 
+// Get health configuration parameters
 int ConfigManager::getMaxHealth() const {
-    return player::MAX_HEALTH;
+    return 1000;
 }

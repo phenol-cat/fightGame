@@ -8,20 +8,24 @@
 #include <QPen>
 #include <QGraphicsScene>
 
-// 玩家构造函数
-player::player(qreal x, qreal y, player_color color, QGraphicsItem *parent)
-    : QGraphicsRectItem(0, 0, 50, 50, parent), current_color(color) {
+player::player(qreal x, qreal y, int characterId, QGraphicsItem *parent)
+    : QGraphicsRectItem(0, 0, 50, 50, parent), character_(Character::getCharacterById(characterId)) {
     setPos(x, y);
     initial_x_ = x;
     initial_y_ = y;
-    // 默认碰撞框与玩家图形相同
     collision_rect_ = QRectF(0, 0, 50, 50);
-    init_player(color);
+
+    Character::Stats stats = character_.getStats();
+    max_health_ = stats.maxHealth;
+    health_ = max_health_;
+    attack_damage_ = stats.attackDamage;
+    
+    init_player();
 }
 
 // 初始化玩家外观
-void player::init_player(player_color color_type) {
-    QColor color = get_color_by_type(color_type);
+void player::init_player() {
+    QColor color = character_.getColor();
     setBrush(QBrush(color));
     setPen(QPen(Qt::white, 2));
 }
@@ -58,12 +62,14 @@ void player::accelerate_y(qreal acc) {
 
 // 向左移动
 void player::move_left() {
-    acceleration_x = -PLAYER_ACCEL;
+    Character::Stats stats = character_.getStats();
+    acceleration_x = -stats.acceleration;
 }
 
 // 向右移动
 void player::move_right() {
-    acceleration_x = PLAYER_ACCEL;
+    Character::Stats stats = character_.getStats();
+    acceleration_x = stats.acceleration;
 }
 
 // 向上跳跃
@@ -101,6 +107,7 @@ bool player::check_vertical_collision(qreal new_y, qreal& corrected_y) const {
     QList<QGraphicsItem *> items_at_new_y = scene()->items(vertical_test_rect);
 
     QRectF collision_rect = get_collision_rect();
+    Character::Stats stats = character_.getStats();
     
     for (QGraphicsItem *item: items_at_new_y) {
         Platform *platform = dynamic_cast<Platform *>(item);
@@ -179,9 +186,11 @@ bool player::check_horizontal_collision(qreal new_x, qreal& corrected_x) const {
 
 // 更新玩家物理状态
 void player::update_physics(qreal delta_time) {
+    Character::Stats stats = character_.getStats();
+    
     // 应用重力
     if (!is_on_ground) {
-        acceleration_y = GRAVITY;
+        acceleration_y = stats.gravity;
     } else {
         acceleration_y = 0.0;
         velocity_y = 0.0;
@@ -203,7 +212,7 @@ void player::update_physics(qreal delta_time) {
 
     // 施加摩擦和限速
     if (acceleration_x == 0.0) {
-        qreal friction_amount = FRICTION_FORCE * delta_time;
+        qreal friction_amount = stats.friction * delta_time;
 
         if (velocity_x > 0) {
             velocity_x -= friction_amount;
@@ -215,14 +224,14 @@ void player::update_physics(qreal delta_time) {
     }
 
     // 限制最大速度
-    if (velocity_x > MAX_SPEED) velocity_x = MAX_SPEED;
-    if (velocity_x < -MAX_SPEED) velocity_x = -MAX_SPEED;
+    if (velocity_x > stats.maxSpeed) velocity_x = stats.maxSpeed;
+    if (velocity_x < -stats.maxSpeed) velocity_x = -stats.maxSpeed;
 
     // 跳跃逻辑
     if (is_jump_key_held && !jump_key_was_held_last_frame) {
         if (jumps_available > 0) {
             velocity_y = 0.0;
-            velocity_y = JUMP_VELOCITY;
+            velocity_y = stats.jumpVelocity;
             jumps_available--;
         }
     }
@@ -271,9 +280,10 @@ void player::attack() {
     if (is_dead()) return;
 
     if (attack_cooldown_timer_ <= 0.0 && !is_attacking_) {
+        Character::Stats stats = character_.getStats();
         is_attacking_ = true;
-        attack_timer_ = ATTACK_DURATION;
-        attack_cooldown_timer_ = ATTACK_COOLDOWN;
+        attack_timer_ = stats.attackDuration;
+        attack_cooldown_timer_ = stats.attackCooldown;
     }
 }
 
@@ -303,17 +313,18 @@ QRectF player::get_attack_hitbox() const {
     if (!is_attacking_) return QRectF();
 
     QRectF collision_rect = get_collision_rect();
+    Character::Stats stats = character_.getStats();
     qreal attack_x;
 
     if (facing_right_) {
         attack_x = x() + collision_rect.x() + collision_rect.width();
     } else {
-        attack_x = x() + collision_rect.x() - ATTACK_WIDTH;
+        attack_x = x() + collision_rect.x() - stats.attackWidth;
     }
 
-    qreal attack_y = y() + collision_rect.y() + collision_rect.height() / 2 - ATTACK_HEIGHT / 2;
+    qreal attack_y = y() + collision_rect.y() + collision_rect.height() / 2 - stats.attackHeight / 2;
 
-    return QRectF(attack_x, attack_y, ATTACK_WIDTH, ATTACK_HEIGHT);
+    return QRectF(attack_x, attack_y, stats.attackWidth, stats.attackHeight);
 }
 
 // 更新攻击状态

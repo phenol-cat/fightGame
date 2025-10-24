@@ -18,12 +18,16 @@ add_executable(fight_game main.cpp
         scene_and_view/mainwindow.h
         player/player.cpp
         player/player.h
+        player/character.cpp
+        player/character.h
         platform/platform.cpp
         platform/platform.h
         scene_and_view/start_scene.cpp
         scene_and_view/start_scene.h
         scene_and_view/settings_scene.cpp
         scene_and_view/settings_scene.h
+        scene_and_view/character_select_scene.cpp
+        scene_and_view/character_select_scene.h
         player/player_manager.cpp
         player/player_manager.h
         config_manager.cpp

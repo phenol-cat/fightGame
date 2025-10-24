@@ -329,6 +329,12 @@
 			null
 		],
 		[
+			"D:/School Files/2025-fall/Game/fight_game/player/character.h",
+			"MU",
+			"NNZHHPJXVP/moc_character.cpp",
+			null
+		],
+		[
 			"D:/School Files/2025-fall/Game/fight_game/player/player.h",
 			"MU",
 			"NNZHHPJXVP/moc_player.cpp",
@@ -338,6 +344,12 @@
 			"D:/School Files/2025-fall/Game/fight_game/player/player_manager.h",
 			"MU",
 			"NNZHHPJXVP/moc_player_manager.cpp",
+			null
+		],
+		[
+			"D:/School Files/2025-fall/Game/fight_game/scene_and_view/character_select_scene.h",
+			"MU",
+			"WZNDA5ZC6Z/moc_character_select_scene.cpp",
 			null
 		],
 		[
@@ -445,12 +457,22 @@
 			null
 		],
 		[
+			"D:/School Files/2025-fall/Game/fight_game/player/character.cpp",
+			"MU",
+			null
+		],
+		[
 			"D:/School Files/2025-fall/Game/fight_game/player/player.cpp",
 			"MU",
 			null
 		],
 		[
 			"D:/School Files/2025-fall/Game/fight_game/player/player_manager.cpp",
+			"MU",
+			null
+		],
+		[
+			"D:/School Files/2025-fall/Game/fight_game/scene_and_view/character_select_scene.cpp",
 			"MU",
 			null
 		],

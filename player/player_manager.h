@@ -57,6 +57,9 @@ public:
     // 检查是否两个玩家都存活
     bool areBothPlayersAlive() const;
 
+    void setPlayerCharacter(PlayerId player, int characterId);
+    int getPlayerCharacter(PlayerId player) const;
+
 private:
     // 处理单个玩家的输入
     void processSinglePlayerInput(player *player, const QSet<int> &player_keys, const QSet<int> &pressed_keys, bool attack_pressed);
@@ -70,6 +73,10 @@ private:
     qreal respawn_timer_1_ = 0.0;
     qreal respawn_timer_2_ = 0.0;
     bool auto_respawn_ = true;
+    
+    // 玩家角色选择
+    int player1_character_ = 0; // 默认角色
+    int player2_character_ = 0; // 默认角色
     
     // 玩家控制键映射
     QMap<PlayerId, QSet<int>> player_control_keys_;

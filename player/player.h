@@ -8,6 +8,7 @@
 #include <QGraphicsRectItem>
 #include <QKeyEvent>
 #include <QColor>
+#include "character.h"
 
 class player : public QGraphicsRectItem {
 public:
@@ -21,20 +22,7 @@ public:
         orange = 5
     };
 
-    // 物理常量 - 统一使用秒为单位
-    static constexpr qreal MAX_SPEED = 300.0;
-    static constexpr qreal FRICTION_FORCE = 300.0;
-    static constexpr qreal JUMP_VELOCITY = -500.0;
-    static constexpr qreal GRAVITY = 1000.0;
-    static constexpr qreal PLAYER_ACCEL = 2400.0;
-    static constexpr qreal ATTACK_WIDTH = 60.0;
-    static constexpr qreal ATTACK_HEIGHT = 30.0;
-    static constexpr qreal ATTACK_DURATION = 0.3;
-    static constexpr qreal ATTACK_COOLDOWN = 0.5;
-    static constexpr int ATTACK_DAMAGE = 10;
-    static constexpr int MAX_HEALTH = 1000;
-
-    player(qreal x, qreal y, player_color color, QGraphicsItem *parent = nullptr);
+    player(qreal x, qreal y, int characterId, QGraphicsItem *parent = nullptr);
 
     QRectF get_next_entity_rect(qreal new_x, qreal new_y) const;
 
@@ -87,10 +75,14 @@ public:
     // 碰撞框设置和获取
     void set_collision_rect(const QRectF& rect);
     QRectF get_collision_rect() const;
+    
+    // 角色相关
+    int get_character_id() const { return character_.getId(); }
+    QString get_character_name() const { return character_.getName(); }
 
 protected:
     bool is_on_ground = false;
-    player_color current_color;
+    Character character_;
     int jumps_available = 2;
     const int max_jumps = 2;
 
@@ -108,12 +100,12 @@ protected:
     bool is_attacking_ = false;
     qreal attack_timer_ = 0.0;
     qreal attack_cooldown_timer_ = 0.0;
-    const int attack_damage_ = ATTACK_DAMAGE;
+    int attack_damage_ = 10;
     bool facing_right_ = true;
 
     // 生命值属性
-    int health_ = MAX_HEALTH;
-    const int max_health_ = MAX_HEALTH;
+    int health_ = 1000;
+    int max_health_ = 1000;
 
     // 初始位置
     qreal initial_x_ = 0.0;
@@ -123,7 +115,7 @@ protected:
     QRectF collision_rect_;
 
 private:
-    void init_player(player_color color_type);
+    void init_player();
 
     // 碰撞检测辅助方法
     bool check_vertical_collision(qreal new_y, qreal& corrected_y) const;

@@ -451,6 +451,9 @@ CMakeFiles/fight_game.dir/player/player_manager.cpp.obj: \
  D:/Qt/6.9.1/mingw_64/include/QtGui/qkeysequence.h \
  D:/Qt/6.9.1/mingw_64/include/QtGui/QColor \
  D:/Qt/6.9.1/mingw_64/include/QtGui/qcolor.h \
+ D:\School\ Files\2025-fall\Game\fight_game\player\character.h \
+ D:/Qt/6.9.1/mingw_64/include/QtCore/QString \
+ D:/Qt/6.9.1/mingw_64/include/QtCore/qstring.h \
  D:/Qt/6.9.1/mingw_64/include/QtCore/QSet \
  D:/Qt/6.9.1/mingw_64/include/QtCore/qset.h \
  D:/Qt/6.9.1/mingw_64/include/QtCore/QObject \

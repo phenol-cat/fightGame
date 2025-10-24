@@ -257,6 +257,7 @@ D:/School\ Files/2025-fall/Game/fight_game/cmake-build-debug/fight_game_autogen/
   D:/Qt/6.9.1/mingw_64/include/QtCore/QSet \
   D:/Qt/6.9.1/mingw_64/include/QtCore/QSize \
   D:/Qt/6.9.1/mingw_64/include/QtCore/QSizeF \
+  D:/Qt/6.9.1/mingw_64/include/QtCore/QString \
   D:/Qt/6.9.1/mingw_64/include/QtCore/QVector \
   D:/Qt/6.9.1/mingw_64/include/QtCore/q17memory.h \
   D:/Qt/6.9.1/mingw_64/include/QtCore/q20functional.h \
@@ -469,7 +470,9 @@ D:/School\ Files/2025-fall/Game/fight_game/cmake-build-debug/fight_game_autogen/
   D:/Qt/6.9.1/mingw_64/include/QtWidgets/qtwidgetsglobal.h \
   D:/Qt/6.9.1/mingw_64/include/QtWidgets/qwidget.h \
   D:/School\ Files/2025-fall/Game/fight_game/game_constants.h \
+  D:/School\ Files/2025-fall/Game/fight_game/player/character.h \
   D:/School\ Files/2025-fall/Game/fight_game/player/player.h \
   D:/School\ Files/2025-fall/Game/fight_game/player/player_manager.h \
+  D:/School\ Files/2025-fall/Game/fight_game/scene_and_view/character_select_scene.h \
   D:/School\ Files/2025-fall/Game/fight_game/scene_and_view/settings_scene.h \
   D:/School\ Files/2025-fall/Game/fight_game/scene_and_view/start_scene.h
