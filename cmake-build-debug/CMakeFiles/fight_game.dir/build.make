@@ -268,6 +268,7 @@ fight_game.exe: CMakeFiles/fight_game.dir/build.make
 fight_game.exe: D:/Qt/6.9.1/mingw_64/lib/libQt6Widgets.a
 fight_game.exe: D:/Qt/6.9.1/mingw_64/lib/libQt6Gui.a
 fight_game.exe: D:/Qt/6.9.1/mingw_64/lib/libQt6Core.a
+fight_game.exe: D:/Qt/6.9.1/mingw_64/lib/libQt6EntryPoint.a
 fight_game.exe: CMakeFiles/fight_game.dir/linkLibs.rsp
 fight_game.exe: CMakeFiles/fight_game.dir/objects1.rsp
 fight_game.exe: CMakeFiles/fight_game.dir/link.txt

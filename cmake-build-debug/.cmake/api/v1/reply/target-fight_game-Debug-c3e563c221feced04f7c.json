@@ -18,6 +18,8 @@
 			"set_target_properties",
 			"include",
 			"find_package",
+			"find_dependency",
+			"_qt_internal_find_qt_dependencies",
 			"target_include_directories"
 		],
 		"files" : 
@@ -26,6 +28,11 @@
 			"D:/Qt/6.9.1/mingw_64/lib/cmake/Qt6Core/Qt6CoreTargets.cmake",
 			"D:/Qt/6.9.1/mingw_64/lib/cmake/Qt6Core/Qt6CoreConfig.cmake",
 			"D:/Qt/6.9.1/mingw_64/lib/cmake/Qt6/Qt6Config.cmake",
+			"D:/Qt/6.9.1/mingw_64/lib/cmake/Qt6EntryPointPrivate/Qt6EntryPointPrivateTargets.cmake",
+			"D:/Qt/6.9.1/mingw_64/lib/cmake/Qt6EntryPointPrivate/Qt6EntryPointPrivateConfig.cmake",
+			"C:/Users/shenl/AppData/Local/Programs/CLion/bin/cmake/win/x64/share/cmake-4.0/Modules/CMakeFindDependencyMacro.cmake",
+			"D:/Qt/6.9.1/mingw_64/lib/cmake/Qt6/QtPublicDependencyHelpers.cmake",
+			"D:/Qt/6.9.1/mingw_64/lib/cmake/Qt6Core/Qt6CoreDependencies.cmake",
 			"D:/Qt/6.9.1/mingw_64/lib/cmake/Qt6Gui/Qt6GuiTargets.cmake",
 			"D:/Qt/6.9.1/mingw_64/lib/cmake/Qt6Gui/Qt6GuiConfig.cmake"
 		],
@@ -37,19 +44,19 @@
 			{
 				"command" : 0,
 				"file" : 0,
-				"line" : 16,
+				"line" : 19,
 				"parent" : 0
 			},
 			{
 				"command" : 1,
 				"file" : 0,
-				"line" : 44,
+				"line" : 47,
 				"parent" : 0
 			},
 			{
 				"command" : 4,
 				"file" : 0,
-				"line" : 10,
+				"line" : 13,
 				"parent" : 0
 			},
 			{
@@ -83,35 +90,89 @@
 				"parent" : 8
 			},
 			{
+				"command" : 3,
+				"file" : 2,
+				"line" : 45,
+				"parent" : 6
+			},
+			{
+				"file" : 8,
+				"parent" : 10
+			},
+			{
+				"command" : 6,
+				"file" : 8,
+				"line" : 46,
+				"parent" : 11
+			},
+			{
+				"command" : 5,
+				"file" : 7,
+				"line" : 137,
+				"parent" : 12
+			},
+			{
+				"command" : 4,
+				"file" : 6,
+				"line" : 78,
+				"parent" : 13
+			},
+			{
+				"file" : 5,
+				"parent" : 14
+			},
+			{
+				"command" : 3,
+				"file" : 5,
+				"line" : 55,
+				"parent" : 15
+			},
+			{
+				"file" : 4,
+				"parent" : 16
+			},
+			{
+				"command" : 2,
+				"file" : 4,
+				"line" : 61,
+				"parent" : 17
+			},
+			{
+				"command" : 2,
+				"file" : 4,
+				"line" : 83,
+				"parent" : 17
+			},
+			{
 				"command" : 4,
 				"file" : 3,
 				"line" : 218,
 				"parent" : 4
 			},
 			{
-				"file" : 5,
-				"parent" : 10
+				"file" : 10,
+				"parent" : 20
 			},
 			{
 				"command" : 3,
-				"file" : 5,
+				"file" : 10,
 				"line" : 55,
-				"parent" : 11
+				"parent" : 21
 			},
 			{
-				"file" : 4,
-				"parent" : 12
+				"file" : 9,
+				"parent" : 22
 			},
 			{
 				"command" : 2,
-				"file" : 4,
+				"file" : 9,
 				"line" : 61,
-				"parent" : 13
+				"parent" : 23
 			},
 			{
-				"command" : 5,
+				"command" : 7,
 				"file" : 0,
-				"line" : 37,
+				"line" : 40,
 				"parent" : 0
 			}
 		]
@@ -138,6 +199,10 @@
 				{
 					"backtrace" : 2,
 					"define" : "QT_GUI_LIB"
+				},
+				{
+					"backtrace" : 2,
+					"define" : "QT_NEEDS_QMAIN"
 				},
 				{
 					"backtrace" : 2,
@@ -171,19 +236,19 @@
 			"includes" : 
 			[
 				{
-					"backtrace" : 15,
+					"backtrace" : 25,
 					"path" : "D:/School Files/2025-fall/Game/fight_game/platform"
 				},
 				{
-					"backtrace" : 15,
+					"backtrace" : 25,
 					"path" : "D:/School Files/2025-fall/Game/fight_game/player"
 				},
 				{
-					"backtrace" : 15,
+					"backtrace" : 25,
 					"path" : "D:/School Files/2025-fall/Game/fight_game/scene_and_view"
 				},
 				{
-					"backtrace" : 15,
+					"backtrace" : 25,
 					"path" : "D:/School Files/2025-fall/Game/fight_game"
 				},
 				{
@@ -263,6 +328,10 @@
 				"role" : "flags"
 			},
 			{
+				"fragment" : "-mwindows",
+				"role" : "flags"
+			},
+			{
 				"backtrace" : 2,
 				"fragment" : "D:\\Qt\\6.9.1\\mingw_64\\lib\\libQt6Widgets.a",
 				"role" : "libraries"
@@ -288,22 +357,37 @@
 				"role" : "libraries"
 			},
 			{
-				"backtrace" : 14,
+				"backtrace" : 18,
+				"fragment" : "-lmingw32",
+				"role" : "libraries"
+			},
+			{
+				"backtrace" : 18,
+				"fragment" : "D:\\Qt\\6.9.1\\mingw_64\\lib\\libQt6EntryPoint.a",
+				"role" : "libraries"
+			},
+			{
+				"backtrace" : 19,
+				"fragment" : "-lshell32",
+				"role" : "libraries"
+			},
+			{
+				"backtrace" : 24,
 				"fragment" : "-ld3d11",
 				"role" : "libraries"
 			},
 			{
-				"backtrace" : 14,
+				"backtrace" : 24,
 				"fragment" : "-ldxgi",
 				"role" : "libraries"
 			},
 			{
-				"backtrace" : 14,
+				"backtrace" : 24,
 				"fragment" : "-ldxguid",
 				"role" : "libraries"
 			},
 			{
-				"backtrace" : 14,
+				"backtrace" : 24,
 				"fragment" : "-ld3d12",
 				"role" : "libraries"
 			},

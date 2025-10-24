@@ -7,13 +7,15 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_PREFIX_PATH "D:/Qt/6.9.1/mingw_64/lib/cmake")
 
+set(CMAKE_WIN32_EXECUTABLE ON)
+
 find_package(Qt6 COMPONENTS
         Core
         Gui
         Widgets
         REQUIRED)
 
-add_executable(fight_game main.cpp
+add_executable(fight_game WIN32 main.cpp
         scene_and_view/mainwindow.cpp
         scene_and_view/mainwindow.h
         player/player.cpp
