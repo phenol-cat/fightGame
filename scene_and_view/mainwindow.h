@@ -9,6 +9,9 @@
 #include <QHBoxLayout>
 #include <QWidget>
 #include <QVector>
+#include <QLabel>
+#include <QPushButton>
+#include <QVBoxLayout>
 #include "player.h"
 #include "start_scene.h"
 #include "settings_scene.h"
@@ -28,6 +31,7 @@ private slots:
     void switch_to_settings_scene();
     void switch_to_character_select_scene();
     void exit_application();
+    void on_return_to_menu_clicked();
 
 protected:
     void resizeEvent(QResizeEvent *event) override;
@@ -65,6 +69,11 @@ private:
     void stop_game_loop();
     void update_single_health_bar(PlayerManager::PlayerId player_id, QProgressBar *health_bar, const QColor &color);
 
+    void toggle_pause();
+    void create_pause_overlay();
+    void show_pause_overlay();
+    void hide_pause_overlay();
+
     QGraphicsView *graphics_view_ = nullptr;
     QGraphicsScene *game_scene_ = nullptr;
     start_scene *start_scene_ = nullptr;
@@ -76,6 +85,10 @@ private:
     QWidget *health_overlay_ = nullptr;
     QProgressBar *health_bar_1_ = nullptr;
     QProgressBar *health_bar_2_ = nullptr;
+
+    QWidget *pause_overlay_ = nullptr;
+    QPushButton *return_to_menu_button_ = nullptr;
+    bool is_paused_ = false;
 
     QSet<int> pressed_keys_;
     bool player1_attack_pressed_ = false;

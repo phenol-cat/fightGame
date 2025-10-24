@@ -9,6 +9,7 @@
 #include <QResizeEvent>
 #include <QHBoxLayout>
 #include <QApplication>
+#include <QLabel>
 
 main_window::main_window(QWidget *parent)
     : QMainWindow(parent) {
@@ -42,6 +43,8 @@ main_window::main_window(QWidget *parent)
     connect(game_timer_, &QTimer::timeout, this, &main_window::game_loop);
 
     player_manager_ = new PlayerManager(this);
+
+    create_pause_overlay();
 }
 
 main_window::~main_window() {
@@ -52,7 +55,6 @@ void main_window::switch_to_game_scene() {
     static bool game_initialized = false;
 
     if (!game_initialized) {
-        // 在初始化游戏环境之前设置玩家角色
         if (character_select_scene_) {
             player_manager_->setPlayerCharacter(PlayerManager::PlayerId::Player1, 
                                               character_select_scene_->getSelectedCharacter(0));
@@ -71,7 +73,6 @@ void main_window::switch_to_game_scene() {
 void main_window::switch_to_character_select_scene() {
     stop_game_loop();
 
-    // 隐藏血条界面
     if (health_overlay_) {
         health_overlay_->hide();
     }
@@ -119,6 +120,8 @@ void main_window::initialize_view() {
     graphics_view_->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     graphics_view_->setAlignment(Qt::AlignCenter);
     setCentralWidget(graphics_view_);
+
+    graphics_view_->setFocusPolicy(Qt::StrongFocus);
 }
 
 // 初始化游戏环境
@@ -233,8 +236,17 @@ void main_window::keyPressEvent(QKeyEvent *event) {
     int key = event->key();
 
     if (key == Qt::Key_Escape) {
-        switch_to_start_scene();
+        if (graphics_view_->scene() == game_scene_) {
+            toggle_pause();
+        } else {
+            switch_to_start_scene();
+        }
         event->accept();
+        return;
+    }
+    
+    if (is_paused_) {
+        QMainWindow::keyPressEvent(event);
         return;
     }
 
@@ -328,6 +340,10 @@ void main_window::resizeEvent(QResizeEvent *event) {
     if (health_overlay_) {
         health_overlay_->setGeometry(0, 0, width(), GameConstants::HEALTH_BAR_HEIGHT);
     }
+    
+    if (pause_overlay_) {
+        pause_overlay_->setGeometry(0, 0, width(), height());
+    }
 }
 
 void main_window::check_attack_collisions() {
@@ -411,6 +427,10 @@ void main_window::stop_game_loop() {
 }
 
 void main_window::game_loop() {
+    if (is_paused_) {
+        return;
+    }
+    
     const qreal DELTA_TIME = GameConstants::FRAME_RATE_MS / 1000.0;
 
     process_player_input();
@@ -426,4 +446,78 @@ void main_window::game_loop() {
     if (game_scene_) {
         game_scene_->update();
     }
+}
+
+void main_window::create_pause_overlay() {
+    pause_overlay_ = new QWidget(this);
+    pause_overlay_->setStyleSheet("background-color: rgba(0, 0, 0, 150);"); // 半透明黑色背景
+    pause_overlay_->setAttribute(Qt::WA_TransparentForMouseEvents, false);
+    
+    QVBoxLayout *main_layout = new QVBoxLayout(pause_overlay_);
+    main_layout->setContentsMargins(0, 0, 0, 0);
+    main_layout->setAlignment(Qt::AlignCenter);
+    
+    QLabel *pause_label = new QLabel("Paused");
+    pause_label->setStyleSheet("color: white; font-size: 48px; font-weight: bold;");
+    pause_label->setAlignment(Qt::AlignCenter);
+    
+    return_to_menu_button_ = new QPushButton("Menu");
+    return_to_menu_button_->setStyleSheet(
+        "QPushButton {"
+        "   background-color: #444444;"
+        "   color: white;"
+        "   border: 2px solid #333333;"
+        "   border-radius: 10px;"
+        "   padding: 10px 20px;"
+        "   font-size: 18px;"
+        "   font-weight: bold;"
+        "}"
+        "QPushButton:hover {"
+        "   background-color: #555555;"
+        "}"
+        "QPushButton:pressed {"
+        "   background-color: #333333;"
+        "}"
+    );
+    return_to_menu_button_->setFixedSize(200, 50);
+    
+    connect(return_to_menu_button_, &QPushButton::clicked, this, &main_window::on_return_to_menu_clicked);
+    
+    main_layout->addWidget(pause_label);
+    main_layout->addWidget(return_to_menu_button_, 0, Qt::AlignCenter);
+    
+    pause_overlay_->hide();
+}
+
+void main_window::toggle_pause() {
+    is_paused_ = !is_paused_;
+    
+    if (is_paused_) {
+        show_pause_overlay();
+        stop_game_loop();
+    } else {
+        hide_pause_overlay();
+        start_game_loop();
+    }
+}
+
+void main_window::show_pause_overlay() {
+    if (pause_overlay_) {
+        pause_overlay_->setGeometry(0, 0, width(), height());
+        pause_overlay_->show();
+        pause_overlay_->raise();
+    }
+}
+
+void main_window::hide_pause_overlay() {
+    if (pause_overlay_) {
+        pause_overlay_->hide();
+    }
+}
+
+void main_window::on_return_to_menu_clicked() {
+    is_paused_ = false;
+    hide_pause_overlay();
+    stop_game_loop();
+    switch_to_start_scene();
 }

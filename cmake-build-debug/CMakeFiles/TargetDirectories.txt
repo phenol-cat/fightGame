@@ -1,5 +1,0 @@
-D:/School Files/2025-fall/Game/fight_game/cmake-build-debug/CMakeFiles/fight_game.dir
-D:/School Files/2025-fall/Game/fight_game/cmake-build-debug/CMakeFiles/edit_cache.dir
-D:/School Files/2025-fall/Game/fight_game/cmake-build-debug/CMakeFiles/rebuild_cache.dir
-D:/School Files/2025-fall/Game/fight_game/cmake-build-debug/CMakeFiles/fight_game_autogen_timestamp_deps.dir
-D:/School Files/2025-fall/Game/fight_game/cmake-build-debug/CMakeFiles/fight_game_autogen.dir

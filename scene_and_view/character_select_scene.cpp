@@ -52,6 +52,7 @@ void character_select_scene::create_character_selection() {
     addItem(player_labels_[0]);
     addItem(player_labels_[1]);
 
+    // 初始时隐藏玩家2的标签
     player_labels_[1]->setVisible(false);
 
     qreal total_width = CHARACTER_COUNT * CHARACTER_BOX_SIZE + (CHARACTER_COUNT - 1) * CHARACTER_SPACING;
@@ -104,6 +105,7 @@ void character_select_scene::create_buttons() {
     qreal button_width = buttonSize.width();
     qreal button_height = buttonSize.height();
 
+    // 创建确认按钮（用于玩家选择后确认）
     confirm_button_ = new QGraphicsRectItem(0, 0, button_width, button_height);
     confirm_button_->setBrush(QBrush(buttonColor));
     confirm_button_->setPen(QPen(Qt::white, 2));
@@ -128,13 +130,16 @@ void character_select_scene::create_buttons() {
     addItem(confirm_button_);
     addItem(confirm_text_);
 
+    // 创建开始游戏按钮，初始时隐藏
     start_button_ = new QGraphicsRectItem(0, 0, button_width, button_height);
     start_button_->setBrush(QBrush(buttonColor));
     start_button_->setPen(QPen(Qt::white, 2));
+    start_button_->setVisible(false); // 初始时隐藏
 
     start_text_ = new QGraphicsTextItem("Start Game");
     start_text_->setFont(button_font);
     start_text_->setDefaultTextColor(textColor);
+    start_text_->setVisible(false); // 初始时隐藏
 
     qreal start_y = confirm_y + button_height + BUTTON_SPACING;
 
@@ -172,6 +177,7 @@ void character_select_scene::create_buttons() {
 void character_select_scene::keyPressEvent(QKeyEvent *event) {
     if (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter) {
         if (current_player_selecting_ == 0 && confirm_button_->isVisible()) {
+            // 玩家1确认选择，切换到玩家2
             current_player_selecting_ = 1;
             player_labels_[0]->setVisible(false);
             player_labels_[1]->setVisible(true);
@@ -183,15 +189,26 @@ void character_select_scene::keyPressEvent(QKeyEvent *event) {
                 character_names_[1][i]->setVisible(true);
             }
 
+            // 隐藏确认按钮
             confirm_button_->setVisible(false);
             confirm_text_->setVisible(false);
             return;
+        } else if (current_player_selecting_ == 1 && confirm_button_->isVisible()) {
+            // 玩家2确认选择，显示开始游戏按钮
+            confirm_button_->setVisible(false);
+            confirm_text_->setVisible(false);
+            start_button_->setVisible(true);
+            start_text_->setVisible(true);
+            return;
         }
-        emit start_game();
+        // 如果开始按钮可见，则触发开始游戏
+        if (start_button_->isVisible()) {
+            emit start_game();
+        }
     } else if (event->key() == Qt::Key_Escape) {
         emit back_to_menu();
     } else if (event->key() == Qt::Key_Tab) {
-        if (!confirm_button_->isVisible()) {
+        if (!confirm_button_->isVisible() && !start_button_->isVisible()) {
             current_player_selecting_ = 1 - current_player_selecting_;
 
             if (current_player_selecting_ == 0) {
@@ -230,6 +247,7 @@ void character_select_scene::keyPressEvent(QKeyEvent *event) {
             }
         }
 
+        // 玩家选择角色后显示确认按钮
         confirm_button_->setVisible(true);
         confirm_text_->setVisible(true);
 
@@ -252,6 +270,7 @@ void character_select_scene::keyPressEvent(QKeyEvent *event) {
             }
         }
 
+        // 玩家选择角色后显示确认按钮
         confirm_button_->setVisible(true);
         confirm_text_->setVisible(true);
         qreal button_width = ConfigManager::getInstance().getButtonSize().width();
@@ -283,6 +302,7 @@ void character_select_scene::mousePressEvent(QGraphicsSceneMouseEvent *event) {
                 }
             }
 
+            // 玩家选择角色后显示确认按钮
             confirm_button_->setVisible(true);
             confirm_text_->setVisible(true);
             qreal button_width = ConfigManager::getInstance().getButtonSize().width();
@@ -296,9 +316,11 @@ void character_select_scene::mousePressEvent(QGraphicsSceneMouseEvent *event) {
         }
     }
 
+    // 检查确认按钮点击事件
     if (confirm_button_ && confirm_button_->isVisible() && 
         confirm_button_->contains(confirm_button_->mapFromScene(scene_pos))) {
         if (current_player_selecting_ == 0) {
+            // 玩家1确认后切换到玩家2选择界面
             current_player_selecting_ = 1;
             player_labels_[0]->setVisible(false);
             player_labels_[1]->setVisible(true);
@@ -310,16 +332,23 @@ void character_select_scene::mousePressEvent(QGraphicsSceneMouseEvent *event) {
                 character_names_[1][i]->setVisible(true);
             }
 
+            // 隐藏确认按钮，让玩家2重新选择
             confirm_button_->setVisible(false);
             confirm_text_->setVisible(false);
         } else {
-            emit start_game();
+            // 玩家2确认后隐藏确认按钮并显示开始游戏按钮
+            confirm_button_->setVisible(false);
+            confirm_text_->setVisible(false);
+            start_button_->setVisible(true);
+            start_text_->setVisible(true);
         }
         event->accept();
         return;
     }
 
-    if (start_button_ && start_button_->contains(start_button_->mapFromScene(scene_pos))) {
+    // 检查开始游戏按钮点击事件
+    if (start_button_ && start_button_->isVisible() && 
+        start_button_->contains(start_button_->mapFromScene(scene_pos))) {
         emit start_game();
         event->accept();
         return;
