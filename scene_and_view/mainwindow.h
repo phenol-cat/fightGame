@@ -75,6 +75,7 @@ private:
     void hide_pause_overlay();
 
     QGraphicsView *graphics_view_ = nullptr;
+    QGraphicsPixmapItem *background_item_ = nullptr;
     QGraphicsScene *game_scene_ = nullptr;
     start_scene *start_scene_ = nullptr;
     settings_scene *settings_scene_ = nullptr;

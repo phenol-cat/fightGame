@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
-set(CMAKE_PREFIX_PATH "D:/Qt/6.9.1/mingw_64/lib/cmake")
+set(CMAKE_PREFIX_PATH "D:/Qt/6.8.2/mingw_64")
 
 set(CMAKE_WIN32_EXECUTABLE ON)
 
@@ -34,13 +34,14 @@ add_executable(fight_game WIN32 main.cpp
         player/player_manager.h
         config_manager.cpp
         config_manager.h
-        game_constants.h)
+        game_constants.h
+        resources.qrc)
 
-target_include_directories(fight_game PRIVATE
-        ${CMAKE_SOURCE_DIR}/platform
-        ${CMAKE_SOURCE_DIR}/player
-        ${CMAKE_SOURCE_DIR}/scene_and_view
-        ${CMAKE_SOURCE_DIR}  # 用于 game_constants.h
+qt_add_resources(fight_game RESOURCES
+    FILES
+        assets/background1.png
+        assets/background2.png
+        assets/background3.png
 )
 
 target_link_libraries(fight_game
@@ -48,6 +49,13 @@ target_link_libraries(fight_game
         Qt::Gui
         Qt::Widgets
 )
+target_include_directories(fight_game PRIVATE
+        ${CMAKE_SOURCE_DIR}/platform
+        ${CMAKE_SOURCE_DIR}/player
+        ${CMAKE_SOURCE_DIR}/scene_and_view
+        ${CMAKE_SOURCE_DIR}  # 用于 game_constants.h
+)
+
 
 if (WIN32 AND NOT DEFINED CMAKE_TOOLCHAIN_FILE)
     set(DEBUG_SUFFIX)

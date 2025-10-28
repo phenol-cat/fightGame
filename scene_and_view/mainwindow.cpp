@@ -1,15 +1,20 @@
 #include "mainwindow.h"
-#include "platform.h"
-#include <QGraphicsRectItem>
+
+#include <QApplication>
+#include <QFile>
 #include <QGraphicsLineItem>
+#include <QGraphicsRectItem>
+#include <QHBoxLayout>
+#include <QImageReader>
+#include <QLabel>
 #include <QPen>
-#include <QTimer>
-#include <QScreen>
 #include <QProgressBar>
 #include <QResizeEvent>
-#include <QHBoxLayout>
-#include <QApplication>
-#include <QLabel>
+#include <QScreen>
+#include <QScrollBar>
+#include <QTimer>
+
+#include "platform.h"
 
 main_window::main_window(QWidget *parent)
     : QMainWindow(parent) {
@@ -110,7 +115,25 @@ void main_window::exit_application() {
 void main_window::initialize_scene() {
     game_scene_ = new QGraphicsScene(this);
     game_scene_->setSceneRect(0, 0, GameConstants::SCENE_WIDTH, GameConstants::SCENE_HEIGHT);
-    game_scene_->setBackgroundBrush(Qt::black);
+
+    QPixmap bg(":/assets/background2.png");
+    if (!bg.isNull()) {
+        // 调整背景图大小以匹配场景（可选）
+        if (bg.width() < GameConstants::SCENE_WIDTH ||
+            bg.height() < GameConstants::SCENE_HEIGHT) {
+            bg = bg.scaled(GameConstants::SCENE_WIDTH * 2,
+                          GameConstants::SCENE_HEIGHT,
+                          Qt::IgnoreAspectRatio,
+                          Qt::SmoothTransformation);
+            }
+
+        background_item_ = game_scene_->addPixmap(bg);
+        background_item_->setPos(0, 0);
+        background_item_->setZValue(-1000);
+    } else {
+        // 回退到纯色背景
+        game_scene_->setBackgroundBrush(Qt::black);
+    }
 }
 
 void main_window::initialize_view() {
@@ -323,6 +346,12 @@ void main_window::update_camera() {
     qreal center_x = (p1_x + p2_x) / 2.0;
     qreal ideal_center_y = scene_rect.height() / 2.0;
     graphics_view_->centerOn(QPointF(center_x, ideal_center_y));
+
+    if (background_item_) {
+        // 背景滚动速度是摄像机的 0.3 倍（视差效果）
+        qreal bg_x = -graphics_view_->horizontalScrollBar()->value() * 0.3;
+        background_item_->setX(bg_x);
+    }
 }
 
 void main_window::focusInEvent(QFocusEvent *event) {
