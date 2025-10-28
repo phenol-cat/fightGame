@@ -9,8 +9,10 @@
 # 忽略构建目录
 cmake-build-*/
 build
+.idea/
 # CMake
 CMakeCache.txt
+CMakeLists.txt.user
 CMakeFiles/
 cmake_install.cmake
 Makefile
