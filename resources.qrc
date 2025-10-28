@@ -1,0 +1,8 @@
+<RCC version="1.0">
+    <qresource prefix="/assets">
+        <file>assets/background1.png</file>
+        <file>assets/background2.jpg</file>
+        <file>assets/background3.jpg</file>
+        <!-- 你可以添加更多文件 -->
+    </qresource>
+</RCC>
