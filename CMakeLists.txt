@@ -5,8 +5,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
-set(CMAKE_PREFIX_PATH "D:/Qt/6.9.1/mingw_64/lib/cmake")
-
+set(CMAKE_PREFIX_PATH "D:/Qt/6.9.3/mingw_64/lib/cmake")
 set(CMAKE_WIN32_EXECUTABLE ON)
 
 find_package(Qt6 COMPONENTS
