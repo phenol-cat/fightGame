@@ -83,6 +83,9 @@ void main_window::switch_to_character_select_scene() {
     }
 
     graphics_view_->setScene(character_select_scene_);
+    graphics_view_->setTransform(QTransform());
+    graphics_view_->resetTransform();
+
     setFocus();
 }
 
@@ -94,6 +97,9 @@ void main_window::switch_to_start_scene() {
     }
 
     graphics_view_->setScene(start_scene_);
+    graphics_view_->setTransform(QTransform());
+    graphics_view_->resetTransform();
+
     setFocus();
 }
 
@@ -105,6 +111,9 @@ void main_window::switch_to_settings_scene() {
     }
 
     graphics_view_->setScene(settings_scene_);
+    graphics_view_->setTransform(QTransform());
+    graphics_view_->resetTransform();
+
     setFocus();
 }
 
