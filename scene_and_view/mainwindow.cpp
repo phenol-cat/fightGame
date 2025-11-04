@@ -125,19 +125,13 @@ void main_window::initialize_scene() {
     game_scene_ = new QGraphicsScene(this);
     game_scene_->setSceneRect(0, 0, GameConstants::SCENE_WIDTH, GameConstants::SCENE_HEIGHT);
 
-    QPixmap bg(":/assets/background2.png");
+    QPixmap bg(":/assets/background1.png");
     if (!bg.isNull()) {
-        // 调整背景图大小以匹配场景（可选）
-        if (bg.width() < GameConstants::SCENE_WIDTH ||
-            bg.height() < GameConstants::SCENE_HEIGHT) {
-            bg = bg.scaled(GameConstants::SCENE_WIDTH * 2,
-                          GameConstants::SCENE_HEIGHT,
-                          Qt::IgnoreAspectRatio,
-                          Qt::SmoothTransformation);
-            }
-
+        QSize sceneSize(GameConstants::SCENE_WIDTH, GameConstants::SCENE_HEIGHT);
+        //保持比例，居中裁剪
+        bg = bg.scaled(sceneSize, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
         background_item_ = game_scene_->addPixmap(bg);
-        background_item_->setPos(0, 0);
+        background_item_->setPos(-200, -200);
         background_item_->setZValue(-1000);
     } else {
         // 回退到纯色背景

@@ -32,10 +32,13 @@ add_executable(fight_game WIN32 main.cpp
         scene_and_view/character_select_scene.h
         player/player_manager.cpp
         player/player_manager.h
+        player/attack_manager.cpp
+        player/attack_manager.h
         config_manager.cpp
         config_manager.h
         game_constants.h
-        resources.qrc)
+        resources.qrc
+        )
 
 qt_add_resources(fight_game RESOURCES
     FILES
