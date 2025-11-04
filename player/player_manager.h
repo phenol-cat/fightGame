@@ -30,7 +30,7 @@ public:
     void updatePhysics(qreal delta_time);
 
     // 处理玩家输入
-    void processInput(const QSet<int> &pressed_keys, bool player1_attack, bool player2_attack);
+    void processInput(const QSet<int> &pressed_keys);
 
     // 检查并处理玩家复活逻辑
     void checkRespawn(qreal delta_time);
@@ -62,7 +62,7 @@ public:
 
 private:
     // 处理单个玩家的输入
-    void processSinglePlayerInput(player *player, const QSet<int> &player_keys, const QSet<int> &pressed_keys, bool attack_pressed);
+    void processSinglePlayerInput(player *player, const QSet<int> &player_keys, const QSet<int> &pressed_keys);
 
     // 更新单个玩家的复活计时器
     void updateSinglePlayerRespawn(player *player, qreal delta_time, qreal &respawn_timer);

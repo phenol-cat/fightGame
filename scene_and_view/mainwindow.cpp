@@ -34,7 +34,7 @@ main_window::main_window(QWidget *parent)
     connect(start_scene_, &start_scene::start_game, this, &main_window::switch_to_character_select_scene);
     connect(start_scene_, &start_scene::exit_game, this, &main_window::exit_application);
     connect(start_scene_, &start_scene::settings_game, this, &main_window::switch_to_settings_scene);
-    
+
     connect(character_select_scene_, &character_select_scene::start_game, this, &main_window::switch_to_game_scene);
     connect(character_select_scene_, &character_select_scene::back_to_menu, this, &main_window::switch_to_start_scene);
 
@@ -64,12 +64,12 @@ void main_window::switch_to_game_scene() {
 
     if (!game_initialized) {
         if (character_select_scene_) {
-            player_manager_->setPlayerCharacter(PlayerManager::PlayerId::Player1, 
+            player_manager_->setPlayerCharacter(PlayerManager::PlayerId::Player1,
                                               character_select_scene_->getSelectedCharacter(0));
-            player_manager_->setPlayerCharacter(PlayerManager::PlayerId::Player2, 
+            player_manager_->setPlayerCharacter(PlayerManager::PlayerId::Player2,
                                               character_select_scene_->getSelectedCharacter(1));
         }
-        
+
         initialize_game_environment();
         game_initialized = true;
     }
@@ -273,47 +273,37 @@ void main_window::keyPressEvent(QKeyEvent *event) {
         event->accept();
         return;
     }
-    
+
     if (is_paused_) {
         QMainWindow::keyPressEvent(event);
         return;
     }
 
     if (key == Qt::Key_W || key == Qt::Key_A || key == Qt::Key_S || key == Qt::Key_D ||
-        key == Qt::Key_Up || key == Qt::Key_Down || key == Qt::Key_Left || key == Qt::Key_Right) {
+        key == Qt::Key_Up || key == Qt::Key_Down || key == Qt::Key_Left || key == Qt::Key_Right ||
+        Qt::Key_N || Qt::Key_J || Qt::Key_K || Qt::Key_0 || Qt::Key_1 || Qt::Key_2) {
         pressed_keys_.insert(key);
         event->accept();
-    } else if (key == Qt::Key_J) {
-        player1_attack_pressed_ = true;
-        event->accept();
-    } else if (key == Qt::Key_0) {
-        player2_attack_pressed_ = true;
-        event->accept();
-    } else {
-        QMainWindow::keyPressEvent(event);
-    }
+        } else {
+            QMainWindow::keyPressEvent(event);
+        }
 }
 
 void main_window::keyReleaseEvent(QKeyEvent *event) {
     int key = event->key();
     if (key == Qt::Key_W || key == Qt::Key_A || key == Qt::Key_S || key == Qt::Key_D ||
-        key == Qt::Key_Up || key == Qt::Key_Down || key == Qt::Key_Left || key == Qt::Key_Right) {
+        key == Qt::Key_Up || key == Qt::Key_Down || key == Qt::Key_Left || key == Qt::Key_Right ||
+        Qt::Key_N || Qt::Key_J || Qt::Key_K || Qt::Key_0 || Qt::Key_1 || Qt::Key_2) {
         pressed_keys_.remove(key);
         event->accept();
-    } else if (key == Qt::Key_J) {
-        player1_attack_pressed_ = false;
-        event->accept();
-    } else if (key == Qt::Key_0) {
-        player2_attack_pressed_ = false;
-        event->accept();
-    } else {
-        QMainWindow::keyReleaseEvent(event);
-    }
+        } else {
+            QMainWindow::keyReleaseEvent(event);
+        }
 }
 
 void main_window::process_player_input() {
     if (!player_manager_) return;
-    player_manager_->processInput(pressed_keys_, player1_attack_pressed_, player2_attack_pressed_);
+    player_manager_->processInput(pressed_keys_);
 }
 
 void main_window::update_camera() {
