@@ -3,14 +3,11 @@
 #include <QGraphicsScene>
 #include <QObject>
 #include <QPainterPath>
-#include "character.h"
-
-#include <QPainterPath>
 #include <QRectF>
-
+#include "character.h"
 #include "player.h"
-//攻击管理类，负责管理攻击的实际实现和攻击范围划定
 
+//攻击管理类，负责管理攻击的实际实现和攻击范围划定
 enum class ShapeType {
     Circle,
     Rectangle

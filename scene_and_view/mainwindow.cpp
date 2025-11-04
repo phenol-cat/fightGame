@@ -283,7 +283,8 @@ void main_window::keyPressEvent(QKeyEvent *event) {
 
     if (key == Qt::Key_W || key == Qt::Key_A || key == Qt::Key_S || key == Qt::Key_D ||
         key == Qt::Key_Up || key == Qt::Key_Down || key == Qt::Key_Left || key == Qt::Key_Right ||
-        Qt::Key_N || Qt::Key_J || Qt::Key_K || Qt::Key_0 || Qt::Key_1 || Qt::Key_2) {
+        key == Qt::Key_N || key == Qt::Key_J || key == Qt::Key_K || key == Qt::Key_0 ||
+        key == Qt::Key_1 || key == Qt::Key_2 || key == Qt::Key_L || key == Qt::Key_3) {
         pressed_keys_.insert(key);
         event->accept();
         } else {
@@ -295,7 +296,8 @@ void main_window::keyReleaseEvent(QKeyEvent *event) {
     int key = event->key();
     if (key == Qt::Key_W || key == Qt::Key_A || key == Qt::Key_S || key == Qt::Key_D ||
         key == Qt::Key_Up || key == Qt::Key_Down || key == Qt::Key_Left || key == Qt::Key_Right ||
-        Qt::Key_N || Qt::Key_J || Qt::Key_K || Qt::Key_0 || Qt::Key_1 || Qt::Key_2) {
+        key == Qt::Key_N || key == Qt::Key_J || key == Qt::Key_K || key == Qt::Key_0 ||
+        key == Qt::Key_1 || key == Qt::Key_2 || key == Qt::Key_L || key == Qt::Key_3) {
         pressed_keys_.remove(key);
         event->accept();
         } else {

@@ -9,11 +9,11 @@ PlayerManager::PlayerManager(QObject *parent)
     : QObject(parent) {
     // 初始化玩家控制键映射
     QSet<int> player1_keys;
-    player1_keys << Qt::Key_W << Qt::Key_A << Qt::Key_S << Qt::Key_D << Qt::Key_J << Qt::Key_K << Qt::Key_N;
+    player1_keys << Qt::Key_W << Qt::Key_A << Qt::Key_S << Qt::Key_D << Qt::Key_J << Qt::Key_K << Qt::Key_N << Qt::Key_L << Qt::Key_S;
     player_control_keys_[PlayerId::Player1] = player1_keys;
 
     QSet<int> player2_keys;
-    player2_keys << Qt::Key_Up << Qt::Key_Down << Qt::Key_Left << Qt::Key_Right << Qt::Key_1 << Qt::Key_2 << Qt::Key_0;
+    player2_keys << Qt::Key_Up << Qt::Key_Down << Qt::Key_Left << Qt::Key_Right << Qt::Key_1 << Qt::Key_2 << Qt::Key_0 << Qt::Key_3 << Qt::Key_Down;
     player_control_keys_[PlayerId::Player2] = player2_keys;
 }
 
@@ -36,6 +36,10 @@ void PlayerManager::initializePlayers(QGraphicsScene *scene) {
                           player2_character_);
     player_2_->set_initial_position(GameConstants::PLAYER2_START_X - GameConstants::PLAYER_WIDTH / 2,
                                    GameConstants::PLAYER2_START_Y - GameConstants::PLAYER_HEIGHT / 2);
+
+    // 设置玩家2初始朝向为左侧
+    player_2_->set_facing(false);
+
     scene->addItem(player_2_);
 }
 
@@ -55,7 +59,10 @@ void PlayerManager::processInput(const QSet<int> &pressed_keys) {
 void PlayerManager::processSinglePlayerInput(player *player, const QSet<int> &player_keys, const QSet<int> &pressed_keys) {
     if (!player || player->is_dead()) return;
 
-    // 处理输入
+    // 处理防御按键释放（先处理释放）
+    bool defend_pressed = false;
+
+    // 处理按键按下
     for (int key : player_keys) {
         if (pressed_keys.contains(key)) {
             switch (key) {
@@ -79,11 +86,22 @@ void PlayerManager::processSinglePlayerInput(player *player, const QSet<int> &pl
                 case Qt::Key_1:
                     player->set_attack_key(true);
                     break;
+                case Qt::Key_L:      // 玩家1冲刺
+                case Qt::Key_3:      // 玩家2冲刺
+                    player->set_dash_key(true);
+                    break;
+                case Qt::Key_S:      // 玩家1防御
+                case Qt::Key_Down:   // 玩家2防御
+                    defend_pressed = true;
+                    break;
                 default:
                     break;
             }
         }
     }
+
+    // 设置防御状态
+    player->set_defend(defend_pressed);
 }
 
 // 检查并处理玩家复活逻辑

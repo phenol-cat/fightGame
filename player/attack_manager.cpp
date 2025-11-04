@@ -1,5 +1,4 @@
 #include "attack_manager.h"
-
 #include "player.h"
 
 QPainterPath createShape(ShapeType type, const QPointF &center, qreal width , qreal height) {

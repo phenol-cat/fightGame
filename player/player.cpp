@@ -19,15 +19,29 @@ player::player(qreal x, qreal y, int characterId, QGraphicsItem *parent)
     max_health_ = stats.maxHealth;
     health_ = max_health_;
     attack_damage_ = stats.attackDamage;
-    
+
     init_player();
 }
 
 // 初始化玩家外观
 void player::init_player() {
     QColor color = character_.getColor();
+    original_color_ = color;  // 保存原始颜色
     setBrush(QBrush(color));
     setPen(QPen(Qt::white, 2));
+}
+
+// 更新防御状态颜色
+void player::update_defend_color() {
+    if (is_defending_ && !color_changed_) {
+        // 进入防御状态，改变颜色
+        setBrush(QBrush(defend_color_));
+        color_changed_ = true;
+    } else if (!is_defending_ && color_changed_) {
+        // 退出防御状态，恢复原始颜色
+        setBrush(QBrush(original_color_));
+        color_changed_ = false;
+    }
 }
 
 // 设定不同颜色类型
@@ -60,16 +74,29 @@ void player::accelerate_y(qreal acc) {
     acceleration_y += acc;
 }
 
-// 向左移动
+// 修改移动函数，在防御状态下也允许移动但会减速
 void player::move_left() {
     Character::Stats stats = character_.getStats();
-    acceleration_x = -stats.acceleration;
+    qreal current_acceleration = stats.acceleration;
+
+    // 防御状态下降低加速度
+    if (is_defending_) {
+        current_acceleration *= DEFEND_MOVE_SPEED_FACTOR;
+    }
+
+    acceleration_x = -current_acceleration;
 }
 
-// 向右移动
 void player::move_right() {
     Character::Stats stats = character_.getStats();
-    acceleration_x = stats.acceleration;
+    qreal current_acceleration = stats.acceleration;
+
+    // 防御状态下降低加速度
+    if (is_defending_) {
+        current_acceleration *= DEFEND_MOVE_SPEED_FACTOR;
+    }
+
+    acceleration_x = current_acceleration;
 }
 
 // 向上跳跃
@@ -79,6 +106,11 @@ void player::move_up() {
 
 // 从单向平台下落
 void player::move_down() {
+    // 防御状态下不允许下落
+    if (is_defending_) {
+        return;
+    }
+
     if (is_on_ground) {
         trigger_drop_ = true;
         is_on_ground = false; // 强制脱离地面，下一帧开始应用重力
@@ -196,8 +228,15 @@ bool player::check_horizontal_collision(qreal new_x, qreal& corrected_x) const {
 void player::update_physics(qreal delta_time) {
     Character::Stats stats = character_.getStats();
 
+    // 更新空中时间
+    if (is_on_ground) {
+        air_time_ = 0.0; // 在地面上时重置空中时间
+    } else {
+        air_time_ += delta_time; // 在空中时增加空中时间
+    }
+
     // 应用重力
-    if (!is_on_ground) {
+    if (!is_on_ground && !is_dashing_) {
         acceleration_y = stats.gravity;
     } else {
         acceleration_y = 0.0;
@@ -218,8 +257,17 @@ void player::update_physics(qreal delta_time) {
     // 更新攻击状态
     update_attack(delta_time);
 
-    // 施加摩擦和限速
-    if (acceleration_x == 0.0) {
+    // 更新冲刺状态
+    update_dash(delta_time);
+
+    // 更新受击硬直状态
+    if (hit_stun_timer_ > 0.0) {
+        hit_stun_timer_ -= delta_time;
+        if (hit_stun_timer_ < 0.0) hit_stun_timer_ = 0.0;
+    }
+
+    // 施加摩擦和限速（不在冲刺状态下）
+    if (acceleration_x == 0.0 && !is_dashing_) {
         qreal friction_amount = stats.friction * delta_time;
 
         if (velocity_x > 0) {
@@ -231,13 +279,22 @@ void player::update_physics(qreal delta_time) {
         }
     }
 
-    // 限制最大速度
-    if (velocity_x > stats.maxSpeed) velocity_x = stats.maxSpeed;
-    if (velocity_x < -stats.maxSpeed) velocity_x = -stats.maxSpeed;
+    // 限制最大速度（不在冲刺状态下）
+    if (!is_dashing_) {
+        qreal current_max_speed = stats.maxSpeed;
+
+        // 防御状态下降低最大移动速度
+        if (is_defending_) {
+            current_max_speed *= DEFEND_MOVE_SPEED_FACTOR;
+        }
+
+        if (velocity_x > current_max_speed) velocity_x = current_max_speed;
+        if (velocity_x < -current_max_speed) velocity_x = -current_max_speed;
+    }
 
     // 跳跃逻辑
     if (is_jump_key_held && !jump_key_was_held_last_frame) {
-        if (jumps_available > 0) {
+        if (jumps_available > 0 && !is_dashing_ && !is_defending_) {
             velocity_y = 0.0;
             velocity_y = stats.jumpVelocity;
             jumps_available--;
@@ -288,7 +345,7 @@ void player::update_physics(qreal delta_time) {
 
 // 执行攻击动作
 void player::attack() {
-    if (is_dead()) return;
+    if (is_dead() || is_dashing_ || is_defending_) return;
 
     if (attack_cooldown_timer_ <= 0.0 && !is_attacking_) {
         Character::Stats stats = character_.getStats();
@@ -305,20 +362,87 @@ void player::set_attack_key(bool pressed) {
     }
 }
 
+// 执行冲刺动作
+void player::dash() {
+    // 防御状态下不能冲刺
+    if (is_defending_) {
+        return;
+    }
+
+    if (is_dead() || is_dashing_ || is_in_hit_stun()) return;
+
+    if (dash_cooldown_timer_ <= 0.0) {
+        is_dashing_ = true;
+        dash_timer_ = DASH_DURATION;
+        dash_cooldown_timer_ = DASH_COOLDOWN;
+
+        // 计算冲刺速度（瞬移效果）
+        qreal dash_velocity = DASH_DISTANCE / DASH_DURATION;
+        velocity_x = facing_right_ ? dash_velocity : -dash_velocity;
+
+        // 重置垂直速度，确保冲刺是水平的
+        velocity_y = 0.0;
+    }
+}
+
+// 设置冲刺按键状态
+void player::set_dash_key(bool pressed) {
+    if (pressed) {
+        dash();
+    }
+}
+
+// 设置防御状态
+void player::set_defend(bool defending) {
+    // 检查是否允许防御
+    bool can_defend = (is_on_ground || air_time_ <= DEFEND_AIR_ALLOWANCE) &&
+                      !is_dead() &&
+                      !is_dashing_ &&
+                      !is_in_hit_stun();
+
+    if (!can_defend) {
+        // 不允许防御，强制取消防御状态
+        if (is_defending_) {
+            is_defending_ = false;
+            update_defend_color();
+        }
+        return;
+    }
+
+    // 如果防御状态没有改变，则不做任何事
+    if (is_defending_ == defending) {
+        return;
+    }
+
+    is_defending_ = defending;
+    update_defend_color(); // 更新颜色状态
+}
+
 // 玩家受到伤害
 void player::take_damage(int damage) {
     if (is_dead()) return;
 
-    health_ -= damage;
+    int final_damage = damage;
+
+    // 防御状态下伤害减免
+    if (is_defending_) {
+        final_damage = static_cast<int>(damage * DEFEND_DAMAGE_REDUCTION);
+        // 防御状态下不产生受击效果
+        health_ -= final_damage;
+        if (health_ < 0) health_ = 0;
+        return;
+    }
+
+    health_ -= final_damage;
     if (health_ < 0) health_ = 0;
 
-    // 击退效果
-    if (!is_dead()) {
+    // 击退效果（不在防御状态下）
+    if (!is_dead() && !is_defending_) {
         velocity_x = facing_right_ ? -100.0 : 100.0;
         velocity_y = -50.0;
+        hit_stun_timer_ = HIT_STUN_DURATION;
     }
 }
-
 
 // 更新攻击状态
 void player::update_attack(qreal delta_time) {
@@ -331,6 +455,24 @@ void player::update_attack(qreal delta_time) {
 
     if (attack_cooldown_timer_ > 0.0) {
         attack_cooldown_timer_ -= delta_time;
+    }
+}
+
+// 更新冲刺状态
+void player::update_dash(qreal delta_time) {
+    if (is_dashing_) {
+        dash_timer_ -= delta_time;
+        if (dash_timer_ <= 0.0) {
+            is_dashing_ = false;
+            // 冲刺结束后恢复正常速度限制
+            Character::Stats stats = character_.getStats();
+            if (velocity_x > stats.maxSpeed) velocity_x = stats.maxSpeed;
+            if (velocity_x < -stats.maxSpeed) velocity_x = -stats.maxSpeed;
+        }
+    }
+
+    if (dash_cooldown_timer_ > 0.0) {
+        dash_cooldown_timer_ -= delta_time;
     }
 }
 
@@ -351,4 +493,22 @@ void player::respawn() {
     is_attacking_ = false;
     attack_timer_ = 0.0;
     attack_cooldown_timer_ = 0.0;
+
+    // 重置冲刺状态
+    is_dashing_ = false;
+    dash_timer_ = 0.0;
+    dash_cooldown_timer_ = 0.0;
+
+    // 重置防御状态和颜色
+    is_defending_ = false;
+    if (color_changed_) {
+        setBrush(QBrush(original_color_));
+        color_changed_ = false;
+    }
+
+    // 重置空中时间
+    air_time_ = 0.0;
+
+    // 重置受击硬直
+    hit_stun_timer_ = 0.0;
 }
