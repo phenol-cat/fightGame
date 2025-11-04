@@ -8,11 +8,11 @@ PlayerManager::PlayerManager(QObject *parent)
     : QObject(parent) {
     // 初始化玩家控制键映射
     QSet<int> player1_keys;
-    player1_keys << Qt::Key_W << Qt::Key_A << Qt::Key_S << Qt::Key_D;
+    player1_keys << Qt::Key_W << Qt::Key_A << Qt::Key_S << Qt::Key_D << Qt::Key_J << Qt::Key_K << Qt::Key_N;
     player_control_keys_[PlayerId::Player1] = player1_keys;
-    
+
     QSet<int> player2_keys;
-    player2_keys << Qt::Key_Up << Qt::Key_Down << Qt::Key_Left << Qt::Key_Right;
+    player2_keys << Qt::Key_Up << Qt::Key_Down << Qt::Key_Left << Qt::Key_Right << Qt::Key_1 << Qt::Key_2 << Qt::Key_0;
     player_control_keys_[PlayerId::Player2] = player2_keys;
 }
 
@@ -44,22 +44,26 @@ void PlayerManager::updatePhysics(qreal delta_time) {
 }
 
 // 处理玩家输入
-void PlayerManager::processInput(const QSet<int> &pressed_keys, bool player1_attack, bool player2_attack) {
-    processSinglePlayerInput(player_1_, player_control_keys_[PlayerId::Player1], pressed_keys, player1_attack);
-    processSinglePlayerInput(player_2_, player_control_keys_[PlayerId::Player2], pressed_keys, player2_attack);
+void PlayerManager::processInput(const QSet<int> &pressed_keys) {
+    processSinglePlayerInput(player_1_, player_control_keys_[PlayerId::Player1], pressed_keys);
+    processSinglePlayerInput(player_2_, player_control_keys_[PlayerId::Player2], pressed_keys);
 }
 
 // 处理单个玩家的输入
-void PlayerManager::processSinglePlayerInput(player *player, const QSet<int> &player_keys, const QSet<int> &pressed_keys, bool attack_pressed) {
+void PlayerManager::processSinglePlayerInput(player *player, const QSet<int> &player_keys, const QSet<int> &pressed_keys) {
     if (!player || player->is_dead()) return;
 
-    // 处理移动输入
+    // 处理输入
     for (int key : player_keys) {
         if (pressed_keys.contains(key)) {
             switch (key) {
-                case Qt::Key_W:
-                case Qt::Key_Up:
+                case Qt::Key_K:
+                case Qt::Key_2:
                     player->move_up();
+                    break;
+                case Qt::Key_N:
+                case Qt::Key_0:
+                    player->move_down();
                     break;
                 case Qt::Key_A:
                 case Qt::Key_Left:
@@ -69,15 +73,14 @@ void PlayerManager::processSinglePlayerInput(player *player, const QSet<int> &pl
                 case Qt::Key_Right:
                     player->move_right();
                     break;
+                case Qt::Key_J:
+                case Qt::Key_1:
+                    player->set_attack_key(true);
+                    break;
                 default:
                     break;
             }
         }
-    }
-
-    // 处理攻击输入
-    if (attack_pressed) {
-        player->set_attack_key(true);
     }
 }
 

@@ -77,6 +77,14 @@ void player::move_up() {
     is_jump_key_held = true;
 }
 
+// 从单向平台下落
+void player::move_down() {
+    if (is_on_ground) {
+        trigger_drop_ = true;
+        is_on_ground = false; // 强制脱离地面，下一帧开始应用重力
+    }
+}
+
 // 设置碰撞框
 void player::set_collision_rect(const QRectF& rect) {
     collision_rect_ = rect;
@@ -87,15 +95,10 @@ QRectF player::get_collision_rect() const {
     return collision_rect_;
 }
 
-// 下蹲或特殊动作
-void player::move_down() {
-    // TODO
-}
-
 // 获取玩家下一帧的位置矩形
 QRectF player::get_next_entity_rect(qreal new_x, qreal new_y) const {
     QRectF collision_rect = get_collision_rect();
-    return QRectF(new_x + collision_rect.x(), new_y + collision_rect.y(), 
+    return QRectF(new_x + collision_rect.x(), new_y + collision_rect.y(),
                   collision_rect.width(), collision_rect.height());
 }
 
@@ -108,7 +111,7 @@ bool player::check_vertical_collision(qreal new_y, qreal& corrected_y) const {
 
     QRectF collision_rect = get_collision_rect();
     Character::Stats stats = character_.getStats();
-    
+
     for (QGraphicsItem *item: items_at_new_y) {
         Platform *platform = dynamic_cast<Platform *>(item);
         if (!platform) continue;
@@ -120,6 +123,11 @@ bool player::check_vertical_collision(qreal new_y, qreal& corrected_y) const {
             if (platform->getType() == Platform::TerrainType::Ground ||
                 platform->getType() == Platform::TerrainType::OneWayPlatform) {
 
+                // 忽略单向平台的碰撞以实现下落
+                if (platform->getType() == Platform::TerrainType::OneWayPlatform && trigger_drop_) {
+                    continue;
+                }
+
                 // 检查玩家底部是否接触到平台顶部
                 qreal player_bottom = new_y + collision_rect.y() + collision_rect.height();
                 qreal platform_top = platform_rect.y();
@@ -128,13 +136,13 @@ bool player::check_vertical_collision(qreal new_y, qreal& corrected_y) const {
                 if (platform->getType() == Platform::TerrainType::OneWayPlatform) {
                     qreal player_top = new_y + collision_rect.y();  // 玩家顶部位置
                     qreal previous_player_bottom = y() + collision_rect.y() + collision_rect.height();  // 玩家之前的底部位置
-                    
+
                     // 只有当玩家从上方穿过平台时才站在平台上
                     if (player_bottom >= platform_top && previous_player_bottom <= platform_top) {
                         corrected_y = platform_top - (collision_rect.y() + collision_rect.height()) + collision_rect.y();
                         return true;
                     }
-                } 
+                }
                 // 对于地面平台，始终检测碰撞
                 else if (platform->getType() == Platform::TerrainType::Ground) {
                     if (player_bottom >= platform_top && y() + collision_rect.y() + collision_rect.height() <= platform_top) {
@@ -144,14 +152,14 @@ bool player::check_vertical_collision(qreal new_y, qreal& corrected_y) const {
                 }
             }
         }
-        // 向上跳跃时碰到平台底部
+        // 向上跳跃时碰到平台底部y
         else if (velocity_y < 0) {
-            if (platform->getType() == Platform::TerrainType::Ground ||
-                platform->getType() == Platform::TerrainType::OneWayPlatform) {
-                
+            // 只检测地面平台，忽略单向平台
+            if (platform->getType() == Platform::TerrainType::Ground) {
+
                 qreal player_top = new_y + collision_rect.y();
                 qreal platform_bottom = platform_rect.y() + platform_rect.height();
-                
+
                 if (player_top <= platform_bottom && y() + collision_rect.y() >= platform_bottom) {
                     corrected_y = platform_bottom - collision_rect.y();
                     return true;
@@ -187,7 +195,7 @@ bool player::check_horizontal_collision(qreal new_x, qreal& corrected_x) const {
 // 更新玩家物理状态
 void player::update_physics(qreal delta_time) {
     Character::Stats stats = character_.getStats();
-    
+
     // 应用重力
     if (!is_on_ground) {
         acceleration_y = stats.gravity;
@@ -260,6 +268,9 @@ void player::update_physics(qreal delta_time) {
         new_x = corrected_x;
         velocity_x = 0.0;
     }
+
+    // 重置下落标志
+    reset_drop_trigger();
 
     // 重置跳跃次数
     if (landed_this_frame) {

@@ -58,6 +58,12 @@ public:
     // 攻击冷却时间获取
     qreal get_attack_cooldown() const { return attack_cooldown_timer_; }
 
+    // 获取下落触发状态，供碰撞检测使用
+    bool get_trigger_drop() const { return trigger_drop_; }
+
+    // 重置下落触发状态（在物理更新结束时调用）
+    void reset_drop_trigger() { trigger_drop_ = false; }
+
     // 生命值系统
     int get_health() const { return health_; }
     int get_max_health() const { return max_health_; }
@@ -71,11 +77,11 @@ public:
 
     // 获取朝向
     bool is_facing_right() const { return facing_right_; }
-    
+
     // 碰撞框设置和获取
     void set_collision_rect(const QRectF& rect);
     QRectF get_collision_rect() const;
-    
+
     // 角色相关
     int get_character_id() const { return character_.getId(); }
     QString get_character_name() const { return character_.getName(); }
@@ -102,6 +108,9 @@ protected:
     qreal attack_cooldown_timer_ = 0.0;
     int attack_damage_ = 10;
     bool facing_right_ = true;
+
+    // 下落瞬时标志：仅在按键按下的那一帧设置为 true，并在物理更新后重置
+    bool trigger_drop_ = false;
 
     // 生命值属性
     int health_ = 1000;
