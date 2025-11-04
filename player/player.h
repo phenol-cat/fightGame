@@ -9,6 +9,7 @@
 #include <QKeyEvent>
 #include <QColor>
 #include "character.h"
+#include "game_constants.h"
 
 class player : public QGraphicsRectItem {
 public:

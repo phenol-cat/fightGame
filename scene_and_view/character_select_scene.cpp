@@ -6,7 +6,7 @@
 
 character_select_scene::character_select_scene(QObject *parent)
     : QGraphicsScene(parent) {
-    setSceneRect(0, 0, 1200, 700);
+    setSceneRect(0, 0, GameConstants::UI_SCENE_WIDTH, GameConstants::UI_SCENE_HEIGHT);
     setBackgroundBrush(QBrush(Qt::black));
 
     init_ui();
@@ -28,7 +28,7 @@ void character_select_scene::create_title() {
     title_text_->setDefaultTextColor(Qt::white);
 
     qreal title_x = (sceneRect().width() - title_text_->boundingRect().width()) / 2;
-    qreal title_y = 50;
+    qreal title_y = GameConstants::UI_TITLE_Y;
     title_text_->setPos(title_x, title_y);
 
     addItem(title_text_);
@@ -36,18 +36,18 @@ void character_select_scene::create_title() {
 
 void character_select_scene::create_character_selection() {
     QFont label_font("Arial", 20, QFont::Bold);
-    
+
     player_labels_[0] = new QGraphicsTextItem("Player 1: Select Character");
     player_labels_[0]->setFont(label_font);
     player_labels_[0]->setDefaultTextColor(Qt::white);
-    
+
     player_labels_[1] = new QGraphicsTextItem("Player 2: Select Character");
     player_labels_[1]->setFont(label_font);
     player_labels_[1]->setDefaultTextColor(Qt::white);
-    
+
     qreal label_x = (sceneRect().width() - player_labels_[0]->boundingRect().width()) / 2;
-    player_labels_[0]->setPos(label_x, 150);
-    player_labels_[1]->setPos(label_x, 150);
+    player_labels_[0]->setPos(label_x, GameConstants::UI_CHARACTER_LABEL_Y);
+    player_labels_[1]->setPos(label_x, GameConstants::UI_CHARACTER_LABEL_Y);
 
     addItem(player_labels_[0]);
     addItem(player_labels_[1]);
@@ -57,8 +57,8 @@ void character_select_scene::create_character_selection() {
 
     qreal total_width = CHARACTER_COUNT * CHARACTER_BOX_SIZE + (CHARACTER_COUNT - 1) * CHARACTER_SPACING;
     qreal start_x = (sceneRect().width() - total_width) / 2;
-    qreal start_y = 200;
-    
+    qreal start_y = GameConstants::UI_CHARACTER_BOXES_Y;
+
     for (int player = 0; player < 2; player++) {
         for (int i = 0; i < CHARACTER_COUNT; i++) {
             character_boxes_[player][i] = new QGraphicsRectItem(0, 0, CHARACTER_BOX_SIZE, CHARACTER_BOX_SIZE);
@@ -77,8 +77,8 @@ void character_select_scene::create_character_selection() {
             QFont name_font("Arial", 10);
             character_names_[player][i]->setFont(name_font);
             character_names_[player][i]->setDefaultTextColor(Qt::white);
-            
-            qreal text_x = start_x + i * (CHARACTER_BOX_SIZE + CHARACTER_SPACING) + 
+
+            qreal text_x = start_x + i * (CHARACTER_BOX_SIZE + CHARACTER_SPACING) +
                           (CHARACTER_BOX_SIZE - character_names_[player][i]->boundingRect().width()) / 2;
             qreal text_y = start_y + CHARACTER_BOX_SIZE + 5;
             character_names_[player][i]->setPos(text_x, text_y);
@@ -90,7 +90,6 @@ void character_select_scene::create_character_selection() {
                 character_boxes_[player][i]->setVisible(false);
                 character_names_[player][i]->setVisible(false);
             }
-
         }
     }
 }
@@ -101,7 +100,7 @@ void character_select_scene::create_buttons() {
     QColor buttonColor = config.getButtonColor();
     QColor buttonHoverColor = config.getButtonHoverColor();
     QColor textColor = config.getTextColor();
-    
+
     qreal button_width = buttonSize.width();
     qreal button_height = buttonSize.height();
 
@@ -118,7 +117,7 @@ void character_select_scene::create_buttons() {
     confirm_text_->setVisible(false);
 
     qreal buttons_x = (sceneRect().width() - button_width) / 2;
-    qreal confirm_y = 350;
+    qreal confirm_y = GameConstants::UI_CHARACTER_CONFIRM_Y;
 
     confirm_button_->setPos(buttons_x, confirm_y);
     qreal text_x = buttons_x + (button_width - confirm_text_->boundingRect().width()) / 2;
@@ -234,7 +233,7 @@ void character_select_scene::keyPressEvent(QKeyEvent *event) {
             }
         }
     } else if (event->key() == Qt::Key_Left) {
-        selected_characters_[current_player_selecting_] = 
+        selected_characters_[current_player_selecting_] =
             (selected_characters_[current_player_selecting_] + CHARACTER_COUNT - 1) % CHARACTER_COUNT;
 
         for (int i = 0; i < CHARACTER_COUNT; i++) {
@@ -257,7 +256,7 @@ void character_select_scene::keyPressEvent(QKeyEvent *event) {
         qreal text_y = confirm_button_->y() + (button_height - confirm_text_->boundingRect().height()) / 2;
         confirm_text_->setPos(text_x, text_y);
     } else if (event->key() == Qt::Key_Right) {
-        selected_characters_[current_player_selecting_] = 
+        selected_characters_[current_player_selecting_] =
             (selected_characters_[current_player_selecting_] + 1) % CHARACTER_COUNT;
 
         for (int i = 0; i < CHARACTER_COUNT; i++) {
@@ -287,7 +286,7 @@ void character_select_scene::mousePressEvent(QGraphicsSceneMouseEvent *event) {
     QPointF scene_pos = event->scenePos();
 
     for (int i = 0; i < CHARACTER_COUNT; i++) {
-        if (character_boxes_[current_player_selecting_][i] && 
+        if (character_boxes_[current_player_selecting_][i] &&
             character_boxes_[current_player_selecting_][i]->contains(
                 character_boxes_[current_player_selecting_][i]->mapFromScene(scene_pos))) {
             selected_characters_[current_player_selecting_] = i;
@@ -310,14 +309,14 @@ void character_select_scene::mousePressEvent(QGraphicsSceneMouseEvent *event) {
             qreal text_x = confirm_button_->x() + (button_width - confirm_text_->boundingRect().width()) / 2;
             qreal text_y = confirm_button_->y() + (button_height - confirm_text_->boundingRect().height()) / 2;
             confirm_text_->setPos(text_x, text_y);
-            
+
             event->accept();
             return;
         }
     }
 
     // 检查确认按钮点击事件
-    if (confirm_button_ && confirm_button_->isVisible() && 
+    if (confirm_button_ && confirm_button_->isVisible() &&
         confirm_button_->contains(confirm_button_->mapFromScene(scene_pos))) {
         if (current_player_selecting_ == 0) {
             // 玩家1确认后切换到玩家2选择界面
@@ -347,7 +346,7 @@ void character_select_scene::mousePressEvent(QGraphicsSceneMouseEvent *event) {
     }
 
     // 检查开始游戏按钮点击事件
-    if (start_button_ && start_button_->isVisible() && 
+    if (start_button_ && start_button_->isVisible() &&
         start_button_->contains(start_button_->mapFromScene(scene_pos))) {
         emit start_game();
         event->accept();
@@ -367,7 +366,7 @@ void character_select_scene::mouseMoveEvent(QGraphicsSceneMouseEvent *event) {
     ConfigManager& config = ConfigManager::getInstance();
     QColor buttonHoverColor = config.getButtonHoverColor();
     QColor buttonColor = config.getButtonColor();
-    
+
     QPointF scene_pos = event->scenePos();
 
     if (start_button_) {

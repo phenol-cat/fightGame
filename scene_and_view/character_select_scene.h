@@ -6,6 +6,7 @@
 #include <QGraphicsRectItem>
 #include <QKeyEvent>
 #include <QGraphicsSceneMouseEvent>
+#include "game_constants.h"
 
 class character_select_scene : public QGraphicsScene {
     Q_OBJECT
@@ -45,13 +46,13 @@ private:
         {1, "Speedster", QColor(220, 20, 60)},
         {2, "Tank", QColor(34, 139, 34)}
     };
-    
+
     QGraphicsRectItem *character_boxes_[2][CHARACTER_COUNT];
     QGraphicsTextItem *character_names_[2][CHARACTER_COUNT];
     int selected_characters_[2] = {0, 0};
     int current_player_selecting_ = 0;
     QGraphicsTextItem *player_labels_[2];
-    
+
     QGraphicsRectItem *start_button_ = nullptr;
     QGraphicsTextItem *start_text_ = nullptr;
     QGraphicsRectItem *back_button_ = nullptr;
@@ -59,11 +60,11 @@ private:
     QGraphicsRectItem *confirm_button_ = nullptr;  // 新增确认按钮
     QGraphicsTextItem *confirm_text_ = nullptr;    // 新增确认按钮文本
 
-    static constexpr qreal BUTTON_WIDTH = 200.0;
-    static constexpr qreal BUTTON_HEIGHT = 60.0;
-    static constexpr qreal BUTTON_SPACING = 30.0;
-    static constexpr qreal CHARACTER_BOX_SIZE = 80.0;
-    static constexpr qreal CHARACTER_SPACING = 20.0;
+    static constexpr qreal BUTTON_WIDTH = GameConstants::UI_BUTTON_WIDTH;
+    static constexpr qreal BUTTON_HEIGHT = GameConstants::UI_BUTTON_HEIGHT;
+    static constexpr qreal BUTTON_SPACING = GameConstants::UI_BUTTON_SPACING;
+    static constexpr qreal CHARACTER_BOX_SIZE = GameConstants::CHARACTER_BOX_SIZE;
+    static constexpr qreal CHARACTER_SPACING = GameConstants::CHARACTER_SPACING;
 };
 
 #endif

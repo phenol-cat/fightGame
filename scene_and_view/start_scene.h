@@ -1,7 +1,3 @@
-//
-// Created by shu18 on 25-10-21.
-//
-
 #ifndef START_SCENE_H
 #define START_SCENE_H
 
@@ -10,6 +6,7 @@
 #include <QGraphicsRectItem>
 #include <QKeyEvent>
 #include <QGraphicsSceneMouseEvent>
+#include "game_constants.h"
 
 class start_scene : public QGraphicsScene {
     Q_OBJECT
@@ -18,8 +15,8 @@ public:
     start_scene(QObject *parent = nullptr);
     ~start_scene() override;
 
-signals:
-    void start_game();
+    signals:
+        void start_game();
     void exit_game();
     void settings_game();
 
@@ -41,9 +38,9 @@ private:
     QGraphicsRectItem *exit_button_ = nullptr;
     QGraphicsTextItem *exit_text_ = nullptr;
 
-    static constexpr qreal BUTTON_WIDTH = 200.0;
-    static constexpr qreal BUTTON_HEIGHT = 60.0;
-    static constexpr qreal BUTTON_SPACING = 30.0;
+    static constexpr qreal BUTTON_WIDTH = GameConstants::UI_BUTTON_WIDTH;
+    static constexpr qreal BUTTON_HEIGHT = GameConstants::UI_BUTTON_HEIGHT;
+    static constexpr qreal BUTTON_SPACING = GameConstants::UI_BUTTON_SPACING;
 };
 
 #endif

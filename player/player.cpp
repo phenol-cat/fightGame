@@ -9,11 +9,11 @@
 #include <QGraphicsScene>
 
 player::player(qreal x, qreal y, int characterId, QGraphicsItem *parent)
-    : QGraphicsRectItem(0, 0, 50, 50, parent), character_(Character::getCharacterById(characterId)){
+    : QGraphicsRectItem(0, 0, GameConstants::PLAYER_WIDTH, GameConstants::PLAYER_HEIGHT, parent), character_(Character::getCharacterById(characterId)){
     setPos(x, y);
     initial_x_ = x;
     initial_y_ = y;
-    collision_rect_ = QRectF(0, 0, 50, 50);
+    collision_rect_ = QRectF(0, 0, GameConstants::PLAYER_WIDTH, GameConstants::PLAYER_HEIGHT);
 
     Character::Stats stats = character_.getStats();
     max_health_ = stats.maxHealth;

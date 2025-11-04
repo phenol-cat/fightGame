@@ -22,19 +22,20 @@ void PlayerManager::initializePlayers(QGraphicsScene *scene) {
     if (!scene) return;
 
     // 创建玩家1（使用选定的角色）
-    player_1_ = new player(GameConstants::PLAYER1_START_X,
-                          GameConstants::PLAYER1_START_Y,
+    // 将中心坐标转换为左上角坐标
+    player_1_ = new player(GameConstants::PLAYER1_START_X - GameConstants::PLAYER_WIDTH / 2,
+                          GameConstants::PLAYER1_START_Y - GameConstants::PLAYER_HEIGHT / 2,
                           player1_character_);
-    player_1_->set_initial_position(GameConstants::PLAYER1_START_X,
-                                   GameConstants::PLAYER1_START_Y);
+    player_1_->set_initial_position(GameConstants::PLAYER1_START_X - GameConstants::PLAYER_WIDTH / 2,
+                                   GameConstants::PLAYER1_START_Y - GameConstants::PLAYER_HEIGHT / 2);
     scene->addItem(player_1_);
 
     // 创建玩家2（使用选定的角色）
-    player_2_ = new player(GameConstants::PLAYER2_START_X,
-                          GameConstants::PLAYER2_START_Y,
+    player_2_ = new player(GameConstants::PLAYER2_START_X - GameConstants::PLAYER_WIDTH / 2,
+                          GameConstants::PLAYER2_START_Y - GameConstants::PLAYER_HEIGHT / 2,
                           player2_character_);
-    player_2_->set_initial_position(GameConstants::PLAYER2_START_X,
-                                   GameConstants::PLAYER2_START_Y);
+    player_2_->set_initial_position(GameConstants::PLAYER2_START_X - GameConstants::PLAYER_WIDTH / 2,
+                                   GameConstants::PLAYER2_START_Y - GameConstants::PLAYER_HEIGHT / 2);
     scene->addItem(player_2_);
 }
 

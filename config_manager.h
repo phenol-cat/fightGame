@@ -34,4 +34,4 @@ private:
     ConfigManager() = default;
 };
 
-#endif // CONFIG_MANAGER_H
+#endif

@@ -130,15 +130,17 @@ void main_window::initialize_scene() {
 
     QPixmap bg(":/assets/background1.png");
     if (!bg.isNull()) {
-        QSize sceneSize(GameConstants::SCENE_WIDTH, GameConstants::SCENE_HEIGHT);
-        //保持比例，居中裁剪
-        bg = bg.scaled(sceneSize, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
+        // 直接缩放图片到场景大小（16:9比例保持不变）
+        bg = bg.scaled(GameConstants::SCENE_WIDTH, GameConstants::SCENE_HEIGHT,
+                      Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+
         background_item_ = game_scene_->addPixmap(bg);
-        background_item_->setPos(400, -200);
+        background_item_->setPos(0, 0); // 完全覆盖场景
         background_item_->setZValue(-1000);
     } else {
         // 回退到纯色背景
         game_scene_->setBackgroundBrush(Qt::black);
+        qDebug() << "Background image not found, using fallback color";
     }
 }
 
@@ -166,7 +168,7 @@ void main_window::create_game_platforms() {
     using namespace GameConstants;
 
     Platform *floating_platform = new Platform(
-        (SCENE_WIDTH - FLOATING_PLATFORM_WIDTH) / 2.0,
+        FLOATING_PLATFORM_X,
         FLOATING_PLATFORM_Y,
         FLOATING_PLATFORM_WIDTH,
         20.0,
@@ -339,15 +341,23 @@ void main_window::update_camera() {
     transform.scale(target_scale, target_scale);
     graphics_view_->setTransform(transform);
 
+    // 统一计算水平和竖直方向上的中心点
     qreal center_x = (p1_x + p2_x) / 2.0;
-    qreal ideal_center_y = scene_rect.height() / 2.0;
-    graphics_view_->centerOn(QPointF(center_x, ideal_center_y));
+    qreal center_y = (p1_y + p2_y) / 2.0;
 
-    if (background_item_) {
-        // 背景滚动速度是摄像机的 0.3 倍（视差效果）
-        qreal bg_x = -graphics_view_->horizontalScrollBar()->value() * 0.3;
-        background_item_->setX(bg_x);
-    }
+    // 确保摄像机不会超出场景边界
+    qreal scaled_view_width = view_size.width() / target_scale;
+    qreal scaled_view_height = view_size.height() / target_scale;
+
+    qreal min_center_x = scaled_view_width / 2.0;
+    qreal max_center_x = scene_rect.width() - scaled_view_width / 2.0;
+    qreal min_center_y = scaled_view_height / 2.0;
+    qreal max_center_y = scene_rect.height() - scaled_view_height / 2.0;
+
+    center_x = qBound(min_center_x, center_x, max_center_x);
+    center_y = qBound(min_center_y, center_y, max_center_y);
+
+    graphics_view_->centerOn(QPointF(center_x, center_y));
 }
 
 void main_window::focusInEvent(QFocusEvent *event) {
@@ -365,7 +375,7 @@ void main_window::resizeEvent(QResizeEvent *event) {
     if (health_overlay_) {
         health_overlay_->setGeometry(0, 0, width(), GameConstants::HEALTH_BAR_HEIGHT);
     }
-    
+
     if (pause_overlay_) {
         pause_overlay_->setGeometry(0, 0, width(), height());
     }
@@ -406,7 +416,7 @@ void main_window::remove_old_debug_items() {
 
     for (QGraphicsItem *item : debug_items) {
         game_scene_->removeItem(item);
-        delete item;  // Manually delete debug items
+        delete item;
     }
 }
 
@@ -452,7 +462,7 @@ void main_window::game_loop() {
     if (is_paused_) {
         return;
     }
-    
+
     const qreal DELTA_TIME = GameConstants::FRAME_RATE_MS / 1000.0;
 
     process_player_input();
@@ -474,15 +484,15 @@ void main_window::create_pause_overlay() {
     pause_overlay_ = new QWidget(this);
     pause_overlay_->setStyleSheet("background-color: rgba(0, 0, 0, 150);"); // 半透明黑色背景
     pause_overlay_->setAttribute(Qt::WA_TransparentForMouseEvents, false);
-    
+
     QVBoxLayout *main_layout = new QVBoxLayout(pause_overlay_);
     main_layout->setContentsMargins(0, 0, 0, 0);
     main_layout->setAlignment(Qt::AlignCenter);
-    
+
     QLabel *pause_label = new QLabel("Paused");
     pause_label->setStyleSheet("color: white; font-size: 48px; font-weight: bold;");
     pause_label->setAlignment(Qt::AlignCenter);
-    
+
     return_to_menu_button_ = new QPushButton("Menu");
     return_to_menu_button_->setStyleSheet(
         "QPushButton {"
@@ -502,18 +512,18 @@ void main_window::create_pause_overlay() {
         "}"
     );
     return_to_menu_button_->setFixedSize(200, 50);
-    
+
     connect(return_to_menu_button_, &QPushButton::clicked, this, &main_window::on_return_to_menu_clicked);
-    
+
     main_layout->addWidget(pause_label);
     main_layout->addWidget(return_to_menu_button_, 0, Qt::AlignCenter);
-    
+
     pause_overlay_->hide();
 }
 
 void main_window::toggle_pause() {
     is_paused_ = !is_paused_;
-    
+
     if (is_paused_) {
         show_pause_overlay();
         stop_game_loop();

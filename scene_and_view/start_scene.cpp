@@ -1,7 +1,3 @@
-//
-// Created by shu18 on 25-10-21.
-//
-
 #include "start_scene.h"
 #include "config_manager.h"
 #include <QGraphicsSceneMouseEvent>
@@ -10,7 +6,7 @@
 
 start_scene::start_scene(QObject *parent)
     : QGraphicsScene(parent) {
-    setSceneRect(0, 0, 1200, 700);
+    setSceneRect(0, 0, GameConstants::UI_SCENE_WIDTH, GameConstants::UI_SCENE_HEIGHT);
     setBackgroundBrush(QBrush(Qt::black));
 
     init_ui();
@@ -31,7 +27,7 @@ void start_scene::create_title() {
     title_text_->setDefaultTextColor(Qt::white);
 
     qreal title_x = (sceneRect().width() - title_text_->boundingRect().width()) / 2;
-    qreal title_y = 50;
+    qreal title_y = GameConstants::UI_TITLE_Y;
     title_text_->setPos(title_x, title_y);
 
     addItem(title_text_);
@@ -43,7 +39,7 @@ void start_scene::create_buttons() {
     QColor buttonColor = config.getButtonColor();
     QColor buttonHoverColor = config.getButtonHoverColor();
     QColor textColor = config.getTextColor();
-    
+
     qreal button_width = buttonSize.width();
     qreal button_height = buttonSize.height();
 
@@ -57,7 +53,7 @@ void start_scene::create_buttons() {
     start_text_->setDefaultTextColor(textColor);
 
     qreal buttons_x = (sceneRect().width() - button_width) / 2;
-    qreal start_y = 350;
+    qreal start_y = GameConstants::UI_BUTTON_START_Y;
 
     start_button_->setPos(buttons_x, start_y);
     qreal text_x = buttons_x + (button_width - start_text_->boundingRect().width()) / 2;
@@ -148,7 +144,7 @@ void start_scene::mouseMoveEvent(QGraphicsSceneMouseEvent *event) {
     ConfigManager& config = ConfigManager::getInstance();
     QColor buttonHoverColor = config.getButtonHoverColor();
     QColor buttonColor = config.getButtonColor();
-    
+
     QPointF scene_pos = event->scenePos();
 
     if (start_button_) {

@@ -1,7 +1,3 @@
-//
-// Created by AI Assistant on 2025-10-22.
-//
-
 #ifndef SETTINGS_SCENE_H
 #define SETTINGS_SCENE_H
 
@@ -10,6 +6,7 @@
 #include <QGraphicsRectItem>
 #include <QKeyEvent>
 #include <QGraphicsSceneMouseEvent>
+#include "game_constants.h"
 
 class settings_scene : public QGraphicsScene {
     Q_OBJECT
@@ -18,8 +15,8 @@ public:
     settings_scene(QObject *parent = nullptr);
     ~settings_scene() override;
 
-signals:
-    void back_to_menu();
+    signals:
+        void back_to_menu();
 
 protected:
     void keyPressEvent(QKeyEvent *event) override;
@@ -35,9 +32,9 @@ private:
     QGraphicsRectItem *back_button_ = nullptr;
     QGraphicsTextItem *back_text_ = nullptr;
 
-    static constexpr qreal BUTTON_WIDTH = 200.0;
-    static constexpr qreal BUTTON_HEIGHT = 60.0;
-    static constexpr qreal BUTTON_SPACING = 30.0;
+    static constexpr qreal BUTTON_WIDTH = GameConstants::UI_BUTTON_WIDTH;
+    static constexpr qreal BUTTON_HEIGHT = GameConstants::UI_BUTTON_HEIGHT;
+    static constexpr qreal BUTTON_SPACING = GameConstants::UI_BUTTON_SPACING;
 };
 
 #endif

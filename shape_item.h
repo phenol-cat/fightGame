@@ -5,7 +5,6 @@
 #ifndef SHAPE_ITEM_H
 #define SHAPE_ITEM_H
 
-// shape_item.h
 #include <QGraphicsItem>
 #include <QPainterPath>
 
