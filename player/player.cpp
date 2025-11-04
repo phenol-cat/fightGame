@@ -9,7 +9,7 @@
 #include <QGraphicsScene>
 
 player::player(qreal x, qreal y, int characterId, QGraphicsItem *parent)
-    : QGraphicsRectItem(0, 0, 50, 50, parent), character_(Character::getCharacterById(characterId)) {
+    : QGraphicsRectItem(0, 0, 50, 50, parent), character_(Character::getCharacterById(characterId)){
     setPos(x, y);
     initial_x_ = x;
     initial_y_ = y;
@@ -308,24 +308,6 @@ void player::take_damage(int damage) {
     }
 }
 
-// 获取攻击判定区域
-QRectF player::get_attack_hitbox() const {
-    if (!is_attacking_) return QRectF();
-
-    QRectF collision_rect = get_collision_rect();
-    Character::Stats stats = character_.getStats();
-    qreal attack_x;
-
-    if (facing_right_) {
-        attack_x = x() + collision_rect.x() + collision_rect.width();
-    } else {
-        attack_x = x() + collision_rect.x() - stats.attackWidth;
-    }
-
-    qreal attack_y = y() + collision_rect.y() + collision_rect.height() / 2 - stats.attackHeight / 2;
-
-    return QRectF(attack_x, attack_y, stats.attackWidth, stats.attackHeight);
-}
 
 // 更新攻击状态
 void player::update_attack(qreal delta_time) {

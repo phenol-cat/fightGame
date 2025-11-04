@@ -1,5 +1,6 @@
 #include "player_manager.h"
 #include "game_constants.h"
+#include "attack_manager.h"
 #include <QSet>
 #include <QGraphicsScene>
 

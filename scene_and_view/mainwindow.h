@@ -18,6 +18,7 @@
 #include "character_select_scene.h"
 #include "player_manager.h"
 #include "game_constants.h"
+#include "attack_manager.h"
 
 class Platform;
 
@@ -81,6 +82,8 @@ private:
     settings_scene *settings_scene_ = nullptr;
     character_select_scene *character_select_scene_ = nullptr;
     PlayerManager *player_manager_ = nullptr;
+    attack_manager *attack_manager_ = nullptr;
+
     QTimer *game_timer_ = nullptr;
 
     QWidget *health_overlay_ = nullptr;

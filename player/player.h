@@ -48,7 +48,6 @@ public:
     void attack();
     void take_damage(int damage);
     bool is_attacking() const { return is_attacking_; }
-    QRectF get_attack_hitbox() const;
     void update_attack(qreal delta_time); // 使用精确的delta_time
     void set_attack_key(bool pressed); // 新增统一攻击方法
 
@@ -79,6 +78,7 @@ public:
     // 角色相关
     int get_character_id() const { return character_.getId(); }
     QString get_character_name() const { return character_.getName(); }
+    Character::Stats get_stats() const { return character_.getStats(); }
 
 protected:
     bool is_on_ground = false;

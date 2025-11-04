@@ -37,6 +37,7 @@ add_executable(fight_game WIN32 main.cpp
         config_manager.cpp
         config_manager.h
         game_constants.h
+        shape_item.h
         resources.qrc
         )
 

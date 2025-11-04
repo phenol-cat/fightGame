@@ -15,6 +15,8 @@
 #include <QTimer>
 
 #include "platform.h"
+#include "attack_manager.h"
+#include "shape_item.h"
 
 main_window::main_window(QWidget *parent)
     : QMainWindow(parent) {
@@ -48,6 +50,7 @@ main_window::main_window(QWidget *parent)
     connect(game_timer_, &QTimer::timeout, this, &main_window::game_loop);
 
     player_manager_ = new PlayerManager(this);
+    attack_manager_ = new attack_manager(this);
 
     create_pause_overlay();
 }
@@ -131,7 +134,7 @@ void main_window::initialize_scene() {
         //保持比例，居中裁剪
         bg = bg.scaled(sceneSize, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
         background_item_ = game_scene_->addPixmap(bg);
-        background_item_->setPos(-200, -200);
+        background_item_->setPos(400, -200);
         background_item_->setZValue(-1000);
     } else {
         // 回退到纯色背景
@@ -381,21 +384,22 @@ void main_window::resizeEvent(QResizeEvent *event) {
 void main_window::check_attack_collisions() {
     if (!player_manager_) return;
 
-    auto check_collision = [](player *attacker, player *target) {
+    auto check_collision = [](player *attacker, player *target , main_window* myWindow) {
         if (!attacker || !target || !attacker->is_attacking() || target->is_dead()) {
             return;
         }
 
-        QRectF attack_hitbox = attacker->get_attack_hitbox();
-        QRectF target_collision_rect = target->mapToScene(target->get_collision_rect()).boundingRect();
+        QPainterPath attack_hitbox = myWindow->attack_manager_->getAttackRange(attacker);
+        QPainterPath target_collision_rect;
+        target_collision_rect.addRect(target->mapToScene(target->get_collision_rect()).boundingRect());
 
         if (attack_hitbox.intersects(target_collision_rect)) {
             target->take_damage(attacker->get_attack_damage());
         }
     };
 
-    check_collision(player_manager_->player1(), player_manager_->player2());
-    check_collision(player_manager_->player2(), player_manager_->player1());
+    check_collision(player_manager_->player1(), player_manager_->player2(),this);
+    check_collision(player_manager_->player2(), player_manager_->player1(),this);
 }
 
 void main_window::remove_old_debug_items() {
@@ -419,14 +423,10 @@ void main_window::remove_old_debug_items() {
 void main_window::draw_player_attack_hitbox(player *player) {
     if (!player || !player->is_attacking()) return;
 
-    QRectF hitbox = player->get_attack_hitbox();
-    QGraphicsRectItem *debug_rect = new QGraphicsRectItem(hitbox);
-    debug_rect->setPen(QPen(Qt::yellow, 2));
-    debug_rect->setBrush(QBrush(QColor(255, 255, 0, 50)));
-    debug_rect->setData(0, "debug_attack_hitbox");
-
-    // Add to scene, scene will manage its lifecycle
-    game_scene_->addItem(debug_rect);
+    QPainterPath hitbox = attack_manager_->getAttackRange(player);
+    ShapeItem* toPaint = new ShapeItem(hitbox , QColorConstants::Yellow);
+    toPaint->setData(0,"debug_attack_hitbox");
+    game_scene_->addItem(toPaint);
 }
 
 void main_window::draw_debug_attack_hitboxes() {
