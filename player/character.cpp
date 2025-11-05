@@ -3,70 +3,92 @@
 //
 
 #include "character.h"
+#include "game_constants.h"
 
 Character::Character(int id, const QString& name, const QColor& color, const Stats& stats)
     : id_(id), name_(name), color_(color), stats_(stats) {
 }
 
-// Get default character (character 0)
+// 获取默认角色（角色0）
 Character Character::getDefaultCharacter() {
     Stats defaultStats = {
-        300.0,  // maxSpeed
-        2400.0, // acceleration
-        -500.0, // jumpVelocity
-        300.0,  // friction
-        1000.0, // gravity
-        1000,   // maxHealth
-        10,     // attackDamage
-        60.0,   // attackWidth
-        30.0,   // attackHeight
-        0.3,    // attackDuration
-        0.5     // attackCooldown
+        300.0,   // 最大速度
+        2400.0,  // 加速度
+        -700.0,  // 跳跃速度
+        1000,    // 最大生命值
+        10,      // 攻击伤害
+        60.0,    // 攻击宽度
+        30.0,    // 攻击高度
+        0.2,     // 攻击持续时间
+        1.0,     // 攻击冷却时间
+
+        // 战士的防御属性
+        0.8,     // 防御伤害减免
+        0.2,     // 防御移动速度因子
+
+        // 战士的冲刺属性
+        0.15,     // 冲刺持续时间
+        0.7,     // 冲刺冷却时间
+        200.0    // 冲刺距离
     };
-    
-    return Character(0, "Default Fighter", QColor(65, 105, 225), defaultStats); // Blue color
+
+    return Character(0, "战士", QColor(65, 105, 225), defaultStats);
 }
 
-// Get character by ID
+// 根据ID获取角色
 Character Character::getCharacterById(int id) {
     switch (id) {
         case 0:
             return getDefaultCharacter();
-            
+
         case 1: {
             Stats stats = {
-                350.0,  // maxSpeed (faster)
-                2600.0, // acceleration
-                -550.0, // jumpVelocity (higher jump)
-                250.0,  // friction (less friction)
-                1000.0, // gravity
-                800,    // maxHealth (less health)
-                15,     // attackDamage (higher damage)
-                55.0,   // attackWidth
-                35.0,   // attackHeight
-                0.25,   // attackDuration (faster attack)
-                0.4     // attackCooldown (shorter cooldown)
+                400.0,   // 最大速度
+                3200.0,  // 加速度
+                -800.0,  // 跳跃速度
+                600,     // 最大生命值
+                20,      // 攻击伤害
+                30.0,    // 攻击宽度
+                15.0,    // 攻击高度
+                0.1,    // 攻击持续时间
+                0.5,     // 攻击冷却时间
+
+                // 刺客的防御属性
+                0.5,     // 防御伤害减免
+                0.4,     // 防御移动速度因子
+
+                // 刺客的冲刺属性
+                0.1,    // 冲刺持续时间
+                0.5,     // 冲刺冷却时间
+                200.0    // 冲刺距离
             };
-            return Character(1, "Speedster", QColor(220, 20, 60), stats); // Red color
+            return Character(1, "刺客", QColor(220, 20, 60), stats);
         }
-        
+
         case 2: {
             Stats stats = {
-                250.0,  // maxSpeed (slower)
-                2000.0, // acceleration
-                -450.0, // jumpVelocity
-                350.0,  // friction
-                1000.0, // gravity
-                1500,   // maxHealth (more health)
-                30,     // attackDamage (much higher damage)
-                70.0,   // attackWidth (wider attack)
-                40.0,   // attackHeight (taller attack)
-                0.5,    // attackDuration (slower attack)
-                0.8     // attackCooldown (longer cooldown)
+                200.0,   // 最大速度
+                2000.0,  // 加速度
+                -600.0,  // 跳跃速度
+                2000,    // 最大生命值
+                10,      // 攻击伤害
+                120.0,    // 攻击宽度
+                30.0,    // 攻击高度
+                0.5,     // 攻击持续时间
+                2.0,     // 攻击冷却时间
+
+                // 坦克的防御属性
+                0.9,     // 防御伤害减免
+                0.05,    // 防御移动速度因子
+
+                // 坦克的冲刺属性
+                0.15,    // 冲刺持续时间
+                1.5,     // 冲刺冷却时间
+                150.0    // 冲刺距离
             };
-            return Character(2, "Tank", QColor(34, 139, 34), stats); // Green color
+            return Character(2, "坦克", QColor(34, 139, 34), stats);
         }
-        
+
         default:
             return getDefaultCharacter();
     }

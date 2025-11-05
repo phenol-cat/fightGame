@@ -50,6 +50,7 @@ private:
     void initialize_scene();
     void initialize_view();
     void initialize_game_environment();
+    void cleanup_game_environment();  // 添加清理函数
     void initialize_health_bars();
 
     void process_player_input();

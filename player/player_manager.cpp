@@ -21,8 +21,10 @@ PlayerManager::PlayerManager(QObject *parent)
 void PlayerManager::initializePlayers(QGraphicsScene *scene) {
     if (!scene) return;
 
+    // 如果玩家已经存在，先清理
+    clearPlayers(scene);
+
     // 创建玩家1（使用选定的角色）
-    // 将中心坐标转换为左上角坐标
     player_1_ = new player(GameConstants::PLAYER1_START_X - GameConstants::PLAYER_WIDTH / 2,
                           GameConstants::PLAYER1_START_Y - GameConstants::PLAYER_HEIGHT / 2,
                           player1_character_);
@@ -43,6 +45,25 @@ void PlayerManager::initializePlayers(QGraphicsScene *scene) {
     scene->addItem(player_2_);
 }
 
+// 清理玩家对象
+void PlayerManager::clearPlayers(QGraphicsScene *scene) {
+    if (scene) {
+        if (player_1_) {
+            scene->removeItem(player_1_);
+            delete player_1_;
+            player_1_ = nullptr;
+        }
+        if (player_2_) {
+            scene->removeItem(player_2_);
+            delete player_2_;
+            player_2_ = nullptr;
+        }
+    }
+
+    respawn_timer_1_ = 0.0;
+    respawn_timer_2_ = 0.0;
+}
+
 // 更新所有玩家的物理状态
 void PlayerManager::updatePhysics(qreal delta_time) {
     if (player_1_) player_1_->update_physics(delta_time);
@@ -51,8 +72,8 @@ void PlayerManager::updatePhysics(qreal delta_time) {
 
 // 处理玩家输入
 void PlayerManager::processInput(const QSet<int> &pressed_keys) {
-    processSinglePlayerInput(player_1_, player_control_keys_[PlayerId::Player1], pressed_keys);
-    processSinglePlayerInput(player_2_, player_control_keys_[PlayerId::Player2], pressed_keys);
+    if (player_1_) processSinglePlayerInput(player_1_, player_control_keys_[PlayerId::Player1], pressed_keys);
+    if (player_2_) processSinglePlayerInput(player_2_, player_control_keys_[PlayerId::Player2], pressed_keys);
 }
 
 // 处理单个玩家的输入
@@ -108,8 +129,8 @@ void PlayerManager::processSinglePlayerInput(player *player, const QSet<int> &pl
 void PlayerManager::checkRespawn(qreal delta_time) {
     if (!auto_respawn_) return;
 
-    updateSinglePlayerRespawn(player_1_, delta_time, respawn_timer_1_);
-    updateSinglePlayerRespawn(player_2_, delta_time, respawn_timer_2_);
+    if (player_1_) updateSinglePlayerRespawn(player_1_, delta_time, respawn_timer_1_);
+    if (player_2_) updateSinglePlayerRespawn(player_2_, delta_time, respawn_timer_2_);
 }
 
 // 更新单个玩家的复活计时器

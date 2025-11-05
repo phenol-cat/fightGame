@@ -104,17 +104,17 @@ void character_select_scene::create_buttons() {
     qreal button_width = buttonSize.width();
     qreal button_height = buttonSize.height();
 
-    // 创建确认按钮（用于玩家选择后确认）
+    // 创建确认按钮
     confirm_button_ = new QGraphicsRectItem(0, 0, button_width, button_height);
     confirm_button_->setBrush(QBrush(buttonColor));
     confirm_button_->setPen(QPen(Qt::white, 2));
-    confirm_button_->setVisible(false);
+    confirm_button_->setVisible(true);  // 初始可见
 
     confirm_text_ = new QGraphicsTextItem("Confirm");
     QFont button_font("Arial", 20, QFont::Bold);
     confirm_text_->setFont(button_font);
     confirm_text_->setDefaultTextColor(textColor);
-    confirm_text_->setVisible(false);
+    confirm_text_->setVisible(true);
 
     qreal buttons_x = (sceneRect().width() - button_width) / 2;
     qreal confirm_y = GameConstants::UI_CHARACTER_CONFIRM_Y;
@@ -129,16 +129,38 @@ void character_select_scene::create_buttons() {
     addItem(confirm_button_);
     addItem(confirm_text_);
 
-    // 创建开始游戏按钮，初始时隐藏
+    // 创建修改选择按钮（与确认按钮同一位置）
+    change_button_ = new QGraphicsRectItem(0, 0, button_width, button_height);
+    change_button_->setBrush(QBrush(buttonColor));
+    change_button_->setPen(QPen(Qt::white, 2));
+    change_button_->setVisible(false);  // 初始隐藏
+
+    change_text_ = new QGraphicsTextItem("Change Selection");
+    change_text_->setFont(button_font);
+    change_text_->setDefaultTextColor(textColor);
+    change_text_->setVisible(false);
+
+    // 与确认按钮同一位置
+    change_button_->setPos(buttons_x, confirm_y);
+    text_x = buttons_x + (button_width - change_text_->boundingRect().width()) / 2;
+    text_y = confirm_y + (button_height - change_text_->boundingRect().height()) / 2;
+    change_text_->setPos(text_x, text_y);
+
+    change_button_->setFlag(QGraphicsItem::ItemIsSelectable, true);
+
+    addItem(change_button_);
+    addItem(change_text_);
+
+    // 创建开始游戏按钮
     start_button_ = new QGraphicsRectItem(0, 0, button_width, button_height);
     start_button_->setBrush(QBrush(buttonColor));
     start_button_->setPen(QPen(Qt::white, 2));
-    start_button_->setVisible(false); // 初始时隐藏
+    start_button_->setVisible(false);
 
     start_text_ = new QGraphicsTextItem("Start Game");
     start_text_->setFont(button_font);
     start_text_->setDefaultTextColor(textColor);
-    start_text_->setVisible(false); // 初始时隐藏
+    start_text_->setVisible(false);
 
     qreal start_y = confirm_y + button_height + BUTTON_SPACING;
 
@@ -152,6 +174,7 @@ void character_select_scene::create_buttons() {
     addItem(start_button_);
     addItem(start_text_);
 
+    // 创建返回按钮
     back_button_ = new QGraphicsRectItem(0, 0, button_width, button_height);
     back_button_->setBrush(QBrush(buttonColor));
     back_button_->setPen(QPen(Qt::white, 2));
@@ -175,108 +198,51 @@ void character_select_scene::create_buttons() {
 
 void character_select_scene::keyPressEvent(QKeyEvent *event) {
     if (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter) {
-        if (current_player_selecting_ == 0 && confirm_button_->isVisible()) {
-            // 玩家1确认选择，切换到玩家2
-            current_player_selecting_ = 1;
-            player_labels_[0]->setVisible(false);
-            player_labels_[1]->setVisible(true);
+        if (!player_confirmed_[current_player_selecting_]) {
+            // 确认当前玩家选择
+            player_confirmed_[current_player_selecting_] = true;
 
-            for (int i = 0; i < CHARACTER_COUNT; i++) {
-                character_boxes_[0][i]->setVisible(false);
-                character_names_[0][i]->setVisible(false);
-                character_boxes_[1][i]->setVisible(true);
-                character_names_[1][i]->setVisible(true);
+            if (player_confirmed_[0] && player_confirmed_[1]) {
+                // 两个玩家都确认了，将Confirm按钮替换为Change Selection按钮，并显示开始游戏按钮
+                confirm_button_->setVisible(false);
+                confirm_text_->setVisible(false);
+                change_button_->setVisible(true);
+                change_text_->setVisible(true);
+                start_button_->setVisible(true);
+                start_text_->setVisible(true);
+            } else {
+                // 切换到另一个玩家
+                current_player_selecting_ = 1 - current_player_selecting_;
+                update_player_display();
             }
-
-            // 隐藏确认按钮
-            confirm_button_->setVisible(false);
-            confirm_text_->setVisible(false);
-            return;
-        } else if (current_player_selecting_ == 1 && confirm_button_->isVisible()) {
-            // 玩家2确认选择，显示开始游戏按钮
-            confirm_button_->setVisible(false);
-            confirm_text_->setVisible(false);
-            start_button_->setVisible(true);
-            start_text_->setVisible(true);
-            return;
+        } else {
+            // 如果已经确认，按Enter键开始游戏（当开始按钮可见时）
+            if (start_button_->isVisible()) {
+                emit start_game();
+            }
         }
-        // 如果开始按钮可见，则触发开始游戏
-        if (start_button_->isVisible()) {
-            emit start_game();
-        }
+        return;
     } else if (event->key() == Qt::Key_Escape) {
         emit back_to_menu();
     } else if (event->key() == Qt::Key_Tab) {
-        if (!confirm_button_->isVisible() && !start_button_->isVisible()) {
+        // 只在未确认状态下允许切换玩家
+        if (!player_confirmed_[0] || !player_confirmed_[1]) {
             current_player_selecting_ = 1 - current_player_selecting_;
-
-            if (current_player_selecting_ == 0) {
-                player_labels_[1]->setVisible(false);
-                player_labels_[0]->setVisible(true);
-
-                for (int i = 0; i < CHARACTER_COUNT; i++) {
-                    character_boxes_[0][i]->setVisible(true);
-                    character_names_[0][i]->setVisible(true);
-                    character_boxes_[1][i]->setVisible(false);
-                    character_names_[1][i]->setVisible(false);
-                }
-            } else {
-                player_labels_[0]->setVisible(false);
-                player_labels_[1]->setVisible(true);
-
-                for (int i = 0; i < CHARACTER_COUNT; i++) {
-                    character_boxes_[1][i]->setVisible(true);
-                    character_names_[1][i]->setVisible(true);
-                    character_boxes_[0][i]->setVisible(false);
-                    character_names_[0][i]->setVisible(false);
-                }
-            }
+            update_player_display();
         }
+        return;
     } else if (event->key() == Qt::Key_Left) {
-        selected_characters_[current_player_selecting_] =
-            (selected_characters_[current_player_selecting_] + CHARACTER_COUNT - 1) % CHARACTER_COUNT;
-
-        for (int i = 0; i < CHARACTER_COUNT; i++) {
-            if (i == selected_characters_[current_player_selecting_]) {
-                character_boxes_[current_player_selecting_][i]->setBrush(
-                    QBrush(characters_[i].color.lighter(150)));
-            } else {
-                character_boxes_[current_player_selecting_][i]->setBrush(
-                    QBrush(characters_[i].color));
-            }
+        if (!player_confirmed_[current_player_selecting_]) {
+            selected_characters_[current_player_selecting_] =
+                (selected_characters_[current_player_selecting_] + CHARACTER_COUNT - 1) % CHARACTER_COUNT;
+            update_character_display();
         }
-
-        // 玩家选择角色后显示确认按钮
-        confirm_button_->setVisible(true);
-        confirm_text_->setVisible(true);
-
-        qreal button_width = ConfigManager::getInstance().getButtonSize().width();
-        qreal button_height = ConfigManager::getInstance().getButtonSize().height();
-        qreal text_x = confirm_button_->x() + (button_width - confirm_text_->boundingRect().width()) / 2;
-        qreal text_y = confirm_button_->y() + (button_height - confirm_text_->boundingRect().height()) / 2;
-        confirm_text_->setPos(text_x, text_y);
     } else if (event->key() == Qt::Key_Right) {
-        selected_characters_[current_player_selecting_] =
-            (selected_characters_[current_player_selecting_] + 1) % CHARACTER_COUNT;
-
-        for (int i = 0; i < CHARACTER_COUNT; i++) {
-            if (i == selected_characters_[current_player_selecting_]) {
-                character_boxes_[current_player_selecting_][i]->setBrush(
-                    QBrush(characters_[i].color.lighter(150)));
-            } else {
-                character_boxes_[current_player_selecting_][i]->setBrush(
-                    QBrush(characters_[i].color));
-            }
+        if (!player_confirmed_[current_player_selecting_]) {
+            selected_characters_[current_player_selecting_] =
+                (selected_characters_[current_player_selecting_] + 1) % CHARACTER_COUNT;
+            update_character_display();
         }
-
-        // 玩家选择角色后显示确认按钮
-        confirm_button_->setVisible(true);
-        confirm_text_->setVisible(true);
-        qreal button_width = ConfigManager::getInstance().getButtonSize().width();
-        qreal button_height = ConfigManager::getInstance().getButtonSize().height();
-        qreal text_x = confirm_button_->x() + (button_width - confirm_text_->boundingRect().width()) / 2;
-        qreal text_y = confirm_button_->y() + (button_height - confirm_text_->boundingRect().height()) / 2;
-        confirm_text_->setPos(text_x, text_y);
     } else {
         QGraphicsScene::keyPressEvent(event);
     }
@@ -285,67 +251,91 @@ void character_select_scene::keyPressEvent(QKeyEvent *event) {
 void character_select_scene::mousePressEvent(QGraphicsSceneMouseEvent *event) {
     QPointF scene_pos = event->scenePos();
 
+    // 检查角色选择框点击
     for (int i = 0; i < CHARACTER_COUNT; i++) {
         if (character_boxes_[current_player_selecting_][i] &&
             character_boxes_[current_player_selecting_][i]->contains(
                 character_boxes_[current_player_selecting_][i]->mapFromScene(scene_pos))) {
-            selected_characters_[current_player_selecting_] = i;
 
-            for (int j = 0; j < CHARACTER_COUNT; j++) {
-                if (j == selected_characters_[current_player_selecting_]) {
-                    character_boxes_[current_player_selecting_][j]->setBrush(
-                        QBrush(characters_[j].color.lighter(150)));
-                } else {
-                    character_boxes_[current_player_selecting_][j]->setBrush(
-                        QBrush(characters_[j].color));
-                }
+            if (!player_confirmed_[current_player_selecting_]) {
+                selected_characters_[current_player_selecting_] = i;
+                update_character_display();
             }
-
-            // 玩家选择角色后显示确认按钮
-            confirm_button_->setVisible(true);
-            confirm_text_->setVisible(true);
-            qreal button_width = ConfigManager::getInstance().getButtonSize().width();
-            qreal button_height = ConfigManager::getInstance().getButtonSize().height();
-            qreal text_x = confirm_button_->x() + (button_width - confirm_text_->boundingRect().width()) / 2;
-            qreal text_y = confirm_button_->y() + (button_height - confirm_text_->boundingRect().height()) / 2;
-            confirm_text_->setPos(text_x, text_y);
-
             event->accept();
             return;
         }
     }
 
-    // 检查确认按钮点击事件
+    // 检查确认按钮点击
     if (confirm_button_ && confirm_button_->isVisible() &&
         confirm_button_->contains(confirm_button_->mapFromScene(scene_pos))) {
-        if (current_player_selecting_ == 0) {
-            // 玩家1确认后切换到玩家2选择界面
-            current_player_selecting_ = 1;
-            player_labels_[0]->setVisible(false);
-            player_labels_[1]->setVisible(true);
 
-            for (int i = 0; i < CHARACTER_COUNT; i++) {
-                character_boxes_[0][i]->setVisible(false);
-                character_names_[0][i]->setVisible(false);
-                character_boxes_[1][i]->setVisible(true);
-                character_names_[1][i]->setVisible(true);
-            }
+        player_confirmed_[current_player_selecting_] = true;
 
-            // 隐藏确认按钮，让玩家2重新选择
+        if (player_confirmed_[0] && player_confirmed_[1]) {
+            // 两个玩家都确认了，将Confirm按钮替换为Change Selection按钮
             confirm_button_->setVisible(false);
             confirm_text_->setVisible(false);
-        } else {
-            // 玩家2确认后隐藏确认按钮并显示开始游戏按钮
-            confirm_button_->setVisible(false);
-            confirm_text_->setVisible(false);
+            change_button_->setVisible(true);
+            change_text_->setVisible(true);
             start_button_->setVisible(true);
             start_text_->setVisible(true);
+        } else {
+            // 切换到另一个玩家
+            current_player_selecting_ = 1 - current_player_selecting_;
+            update_player_display();
         }
         event->accept();
         return;
     }
 
-    // 检查开始游戏按钮点击事件
+    // 检查修改选择按钮点击
+    if (change_button_ && change_button_->isVisible() &&
+        change_button_->contains(change_button_->mapFromScene(scene_pos))) {
+
+        // 完全重置选择流程
+        player_confirmed_[0] = false;
+        player_confirmed_[1] = false;
+        current_player_selecting_ = 0;
+
+        // 重置为初始状态
+        confirm_button_->setVisible(true);
+        confirm_text_->setVisible(true);
+        change_button_->setVisible(false);
+        change_text_->setVisible(false);
+        start_button_->setVisible(false);
+        start_text_->setVisible(false);
+
+        // 重置玩家标签显示
+        player_labels_[0]->setVisible(true);
+        player_labels_[1]->setVisible(false);
+
+        // 重置角色选择框显示
+        for (int i = 0; i < CHARACTER_COUNT; i++) {
+            character_boxes_[0][i]->setVisible(true);
+            character_names_[0][i]->setVisible(true);
+            character_boxes_[1][i]->setVisible(false);
+            character_names_[1][i]->setVisible(false);
+
+            // 更新选择框样式
+            QColor boxColor1 = characters_[i].color;
+            if (i == selected_characters_[0]) {
+                boxColor1 = boxColor1.lighter(150);
+            }
+            character_boxes_[0][i]->setBrush(QBrush(boxColor1));
+
+            QColor boxColor2 = characters_[i].color;
+            if (i == selected_characters_[1]) {
+                boxColor2 = boxColor2.lighter(150);
+            }
+            character_boxes_[1][i]->setBrush(QBrush(boxColor2));
+        }
+
+        event->accept();
+        return;
+    }
+
+    // 检查开始游戏按钮点击
     if (start_button_ && start_button_->isVisible() &&
         start_button_->contains(start_button_->mapFromScene(scene_pos))) {
         emit start_game();
@@ -353,6 +343,7 @@ void character_select_scene::mousePressEvent(QGraphicsSceneMouseEvent *event) {
         return;
     }
 
+    // 检查返回按钮点击
     if (back_button_ && back_button_->contains(back_button_->mapFromScene(scene_pos))) {
         emit back_to_menu();
         event->accept();
@@ -362,6 +353,47 @@ void character_select_scene::mousePressEvent(QGraphicsSceneMouseEvent *event) {
     QGraphicsScene::mousePressEvent(event);
 }
 
+// 更新玩家显示
+void character_select_scene::update_player_display() {
+    // 更新玩家标签显示
+    player_labels_[0]->setVisible(current_player_selecting_ == 0);
+    player_labels_[1]->setVisible(current_player_selecting_ == 1);
+
+    // 更新角色选择框显示
+    for (int i = 0; i < CHARACTER_COUNT; i++) {
+        character_boxes_[0][i]->setVisible(current_player_selecting_ == 0);
+        character_names_[0][i]->setVisible(current_player_selecting_ == 0);
+        character_boxes_[1][i]->setVisible(current_player_selecting_ == 1);
+        character_names_[1][i]->setVisible(current_player_selecting_ == 1);
+
+        // 更新选择框样式
+        QColor boxColor = characters_[i].color;
+        if (i == selected_characters_[current_player_selecting_]) {
+            boxColor = boxColor.lighter(150);
+        }
+        character_boxes_[current_player_selecting_][i]->setBrush(QBrush(boxColor));
+    }
+}
+
+// 更新角色显示
+void character_select_scene::update_character_display() {
+    for (int i = 0; i < CHARACTER_COUNT; i++) {
+        QColor boxColor = characters_[i].color;
+        if (i == selected_characters_[current_player_selecting_]) {
+            boxColor = boxColor.lighter(150);
+        }
+        character_boxes_[current_player_selecting_][i]->setBrush(QBrush(boxColor));
+    }
+}
+
+// 切换到指定玩家
+void character_select_scene::switch_to_player(int player) {
+    if (player < 0 || player > 1) return;
+
+    current_player_selecting_ = player;
+    update_player_display();
+}
+
 void character_select_scene::mouseMoveEvent(QGraphicsSceneMouseEvent *event) {
     ConfigManager& config = ConfigManager::getInstance();
     QColor buttonHoverColor = config.getButtonHoverColor();
@@ -369,21 +401,21 @@ void character_select_scene::mouseMoveEvent(QGraphicsSceneMouseEvent *event) {
 
     QPointF scene_pos = event->scenePos();
 
-    if (start_button_) {
-        if (start_button_->contains(start_button_->mapFromScene(scene_pos))) {
-            start_button_->setBrush(QBrush(buttonHoverColor));
-        } else {
-            start_button_->setBrush(QBrush(buttonColor));
+    // 更新所有按钮的悬停效果
+    auto updateButtonHover = [&](QGraphicsRectItem* button) {
+        if (button) {
+            if (button->contains(button->mapFromScene(scene_pos))) {
+                button->setBrush(QBrush(buttonHoverColor));
+            } else {
+                button->setBrush(QBrush(buttonColor));
+            }
         }
-    }
+    };
 
-    if (back_button_) {
-        if (back_button_->contains(back_button_->mapFromScene(scene_pos))) {
-            back_button_->setBrush(QBrush(buttonHoverColor));
-        } else {
-            back_button_->setBrush(QBrush(buttonColor));
-        }
-    }
+    updateButtonHover(confirm_button_);
+    updateButtonHover(change_button_);
+    updateButtonHover(start_button_);
+    updateButtonHover(back_button_);
 
     QGraphicsScene::mouseMoveEvent(event);
 }

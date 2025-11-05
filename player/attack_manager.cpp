@@ -43,7 +43,8 @@ QPainterPath attack_manager::getAttackRange(player* attacker) {
                 stats.attackWidth,stats.attackHeight);
             break;
         case 1:
-            path = createShape(ShapeType::Circle,QPoint(attacker->x()+25 , attack_y+25),
+            path = createShape(ShapeType::Circle,
+                QPoint(attack_x+stats.attackWidth/2 , attack_y+stats.attackHeight/2),
                 2*stats.attackWidth,2*stats.attackHeight);
             break;
         case 2:

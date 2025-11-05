@@ -60,19 +60,19 @@ main_window::~main_window() {
 }
 
 void main_window::switch_to_game_scene() {
-    static bool game_initialized = false;
+    // 先清理之前的游戏环境
+    cleanup_game_environment();
 
-    if (!game_initialized) {
-        if (character_select_scene_) {
-            player_manager_->setPlayerCharacter(PlayerManager::PlayerId::Player1,
-                                              character_select_scene_->getSelectedCharacter(0));
-            player_manager_->setPlayerCharacter(PlayerManager::PlayerId::Player2,
-                                              character_select_scene_->getSelectedCharacter(1));
-        }
-
-        initialize_game_environment();
-        game_initialized = true;
+    // 设置玩家角色
+    if (character_select_scene_) {
+        player_manager_->setPlayerCharacter(PlayerManager::PlayerId::Player1,
+                                          character_select_scene_->getSelectedCharacter(0));
+        player_manager_->setPlayerCharacter(PlayerManager::PlayerId::Player2,
+                                          character_select_scene_->getSelectedCharacter(1));
     }
+
+    // 初始化游戏环境
+    initialize_game_environment();
 
     show_game_scene();
     start_game_loop();
@@ -94,6 +94,9 @@ void main_window::switch_to_character_select_scene() {
 
 void main_window::switch_to_start_scene() {
     stop_game_loop();
+
+    // 清理游戏环境
+    cleanup_game_environment();
 
     if (health_overlay_) {
         health_overlay_->hide();
@@ -137,6 +140,7 @@ void main_window::initialize_scene() {
         background_item_ = game_scene_->addPixmap(bg);
         background_item_->setPos(0, 0); // 完全覆盖场景
         background_item_->setZValue(-1000);
+        background_item_->setData(0, "background"); // 标记为背景
     } else {
         // 回退到纯色背景
         game_scene_->setBackgroundBrush(Qt::black);
@@ -155,12 +159,50 @@ void main_window::initialize_view() {
     graphics_view_->setFocusPolicy(Qt::StrongFocus);
 }
 
+// 清理游戏环境
+void main_window::cleanup_game_environment() {
+    // 停止游戏循环
+    stop_game_loop();
+
+    // 先清理玩家
+    if (player_manager_ && game_scene_) {
+        player_manager_->clearPlayers(game_scene_);
+    }
+
+    // 然后清理其他游戏对象
+    if (game_scene_) {
+        // 获取所有项目
+        QList<QGraphicsItem*> items = game_scene_->items();
+
+        // 删除除背景外的所有项目
+        for (QGraphicsItem* item : items) {
+            if (item != background_item_ && item->data(0).toString() != "background") {
+                game_scene_->removeItem(item);
+                delete item;
+            }
+        }
+    }
+
+    // 重置血条
+    if (health_bar_1_) health_bar_1_->setValue(100);
+    if (health_bar_2_) health_bar_2_->setValue(100);
+}
+
 // 初始化游戏环境
 void main_window::initialize_game_environment() {
-    player_manager_->initializePlayers(game_scene_);
-    create_game_platforms();
-    initialize_health_bars();
+    // 确保场景是干净的
+    cleanup_game_environment();
 
+    // 初始化玩家
+    player_manager_->initializePlayers(game_scene_);
+
+    // 创建平台
+    create_game_platforms();
+
+    // 初始化血条（如果还没有的话）
+    if (!health_overlay_) {
+        initialize_health_bars();
+    }
 }
 
 
@@ -386,6 +428,11 @@ void main_window::resizeEvent(QResizeEvent *event) {
 void main_window::check_attack_collisions() {
     if (!player_manager_) return;
 
+    player* player1 = player_manager_->player1();
+    player* player2 = player_manager_->player2();
+
+    if (!player1 || !player2) return;
+
     auto check_collision = [](player *attacker, player *target , main_window* myWindow) {
         if (!attacker || !target || !attacker->is_attacking() || target->is_dead()) {
             return;
@@ -400,8 +447,8 @@ void main_window::check_attack_collisions() {
         }
     };
 
-    check_collision(player_manager_->player1(), player_manager_->player2(),this);
-    check_collision(player_manager_->player2(), player_manager_->player1(),this);
+    check_collision(player1, player2, this);
+    check_collision(player2, player1, this);
 }
 
 void main_window::remove_old_debug_items() {
@@ -469,11 +516,13 @@ void main_window::game_loop() {
 
     process_player_input();
 
-    player_manager_->updatePhysics(DELTA_TIME);
+    if (player_manager_) {
+        player_manager_->updatePhysics(DELTA_TIME);
+        check_attack_collisions();
+        player_manager_->checkRespawn(DELTA_TIME);
+    }
 
-    check_attack_collisions();
     update_health_bars();
-    player_manager_->checkRespawn(DELTA_TIME);
     draw_debug_attack_hitboxes();
     update_camera();
 

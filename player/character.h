@@ -15,14 +15,21 @@ public:
         qreal maxSpeed;
         qreal acceleration;
         qreal jumpVelocity;
-        qreal friction;
-        qreal gravity;
         int maxHealth;
         int attackDamage;
         qreal attackWidth;
         qreal attackHeight;
         qreal attackDuration;
         qreal attackCooldown;
+
+        // 防御属性
+        qreal defendDamageReduction;      // 防御伤害减免比例
+        qreal defendMoveSpeedFactor;      // 防御时移动速度因子
+
+        // 冲刺属性
+        qreal dashDuration;               // 冲刺持续时间
+        qreal dashCooldown;               // 冲刺冷却时间
+        qreal dashDistance;               // 冲刺距离
     };
 
     Character(int id, const QString& name, const QColor& color, const Stats& stats);
@@ -44,4 +51,4 @@ private:
     Stats stats_;
 };
 
-#endif // CHARACTER_H
+#endif

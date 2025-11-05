@@ -74,26 +74,35 @@ void player::accelerate_y(qreal acc) {
     acceleration_y += acc;
 }
 
-// 修改移动函数，在防御状态下也允许移动但会减速
 void player::move_left() {
+    // 冲刺期间不能改变移动方向
+    if (is_dashing_) {
+        return;
+    }
+
     Character::Stats stats = character_.getStats();
     qreal current_acceleration = stats.acceleration;
 
     // 防御状态下降低加速度
     if (is_defending_) {
-        current_acceleration *= DEFEND_MOVE_SPEED_FACTOR;
+        current_acceleration *= stats.defendMoveSpeedFactor;
     }
 
     acceleration_x = -current_acceleration;
 }
 
 void player::move_right() {
+    // 冲刺期间不能改变移动方向
+    if (is_dashing_) {
+        return;
+    }
+
     Character::Stats stats = character_.getStats();
     qreal current_acceleration = stats.acceleration;
 
     // 防御状态下降低加速度
     if (is_defending_) {
-        current_acceleration *= DEFEND_MOVE_SPEED_FACTOR;
+        current_acceleration *= stats.defendMoveSpeedFactor;
     }
 
     acceleration_x = current_acceleration;
@@ -142,7 +151,6 @@ bool player::check_vertical_collision(qreal new_y, qreal& corrected_y) const {
     QList<QGraphicsItem *> items_at_new_y = scene()->items(vertical_test_rect);
 
     QRectF collision_rect = get_collision_rect();
-    Character::Stats stats = character_.getStats();
 
     for (QGraphicsItem *item: items_at_new_y) {
         Platform *platform = dynamic_cast<Platform *>(item);
@@ -235,9 +243,9 @@ void player::update_physics(qreal delta_time) {
         air_time_ += delta_time; // 在空中时增加空中时间
     }
 
-    // 应用重力
+    // 应用重力（使用共享常量）
     if (!is_on_ground && !is_dashing_) {
-        acceleration_y = stats.gravity;
+        acceleration_y = GameConstants::SHARED_GRAVITY;
     } else {
         acceleration_y = 0.0;
         velocity_y = 0.0;
@@ -266,9 +274,9 @@ void player::update_physics(qreal delta_time) {
         if (hit_stun_timer_ < 0.0) hit_stun_timer_ = 0.0;
     }
 
-    // 施加摩擦和限速（不在冲刺状态下）
-    if (acceleration_x == 0.0 && !is_dashing_) {
-        qreal friction_amount = stats.friction * delta_time;
+    // 施加摩擦和限速（不在冲刺状态下，使用共享摩擦力）
+    if (acceleration_x == 0.0 && !is_dashing_) {  // ← 冲刺期间不受摩擦力影响
+        qreal friction_amount = GameConstants::SHARED_FRICTION * delta_time;
 
         if (velocity_x > 0) {
             velocity_x -= friction_amount;
@@ -280,12 +288,12 @@ void player::update_physics(qreal delta_time) {
     }
 
     // 限制最大速度（不在冲刺状态下）
-    if (!is_dashing_) {
+    if (!is_dashing_) {  // ← 冲刺期间不受最大速度限制
         qreal current_max_speed = stats.maxSpeed;
 
         // 防御状态下降低最大移动速度
         if (is_defending_) {
-            current_max_speed *= DEFEND_MOVE_SPEED_FACTOR;
+            current_max_speed *= stats.defendMoveSpeedFactor;
         }
 
         if (velocity_x > current_max_speed) velocity_x = current_max_speed;
@@ -371,17 +379,22 @@ void player::dash() {
 
     if (is_dead() || is_dashing_ || is_in_hit_stun()) return;
 
+    Character::Stats stats = character_.getStats();
+
     if (dash_cooldown_timer_ <= 0.0) {
         is_dashing_ = true;
-        dash_timer_ = DASH_DURATION;
-        dash_cooldown_timer_ = DASH_COOLDOWN;
+        dash_timer_ = stats.dashDuration;
+        dash_cooldown_timer_ = stats.dashCooldown;
 
-        // 计算冲刺速度（瞬移效果）
-        qreal dash_velocity = DASH_DISTANCE / DASH_DURATION;
+        // 计算冲刺速度：冲刺距离 / 冲刺持续时间
+        qreal dash_velocity = stats.dashDistance / stats.dashDuration;
         velocity_x = facing_right_ ? dash_velocity : -dash_velocity;
 
         // 重置垂直速度，确保冲刺是水平的
         velocity_y = 0.0;
+
+        // 冲刺期间重置其他可能影响速度的物理量
+        acceleration_x = 0.0;  // 清除任何现有的水平加速度
     }
 }
 
@@ -394,8 +407,10 @@ void player::set_dash_key(bool pressed) {
 
 // 设置防御状态
 void player::set_defend(bool defending) {
-    // 检查是否允许防御
-    bool can_defend = (is_on_ground || air_time_ <= DEFEND_AIR_ALLOWANCE) &&
+    Character::Stats stats = character_.getStats();
+
+    // 检查是否允许防御（使用共享的空中防御时间窗口）
+    bool can_defend = (is_on_ground || air_time_ <= GameConstants::SHARED_DEFEND_AIR_ALLOWANCE) &&
                       !is_dead() &&
                       !is_dashing_ &&
                       !is_in_hit_stun();
@@ -422,11 +437,12 @@ void player::set_defend(bool defending) {
 void player::take_damage(int damage) {
     if (is_dead()) return;
 
+    Character::Stats stats = character_.getStats();
     int final_damage = damage;
 
     // 防御状态下伤害减免
     if (is_defending_) {
-        final_damage = static_cast<int>(damage * DEFEND_DAMAGE_REDUCTION);
+        final_damage = static_cast<int>(damage * stats.defendDamageReduction);
         // 防御状态下不产生受击效果
         health_ -= final_damage;
         if (health_ < 0) health_ = 0;
@@ -468,6 +484,8 @@ void player::update_dash(qreal delta_time) {
             Character::Stats stats = character_.getStats();
             if (velocity_x > stats.maxSpeed) velocity_x = stats.maxSpeed;
             if (velocity_x < -stats.maxSpeed) velocity_x = -stats.maxSpeed;
+        } else {
+            // 冲刺期间保持固定速度
         }
     }
 

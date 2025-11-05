@@ -37,14 +37,17 @@ private:
     void create_title();
     void create_character_selection();
     void create_buttons();
+    void update_player_display();  // 更新玩家显示
+    void update_character_display(); // 更新角色显示
+    void switch_to_player(int player); // 切换到指定玩家
 
     QGraphicsTextItem *title_text_ = nullptr;
 
     static const int CHARACTER_COUNT = 3;
     CharacterInfo characters_[CHARACTER_COUNT] = {
-        {0, "Default Fighter", QColor(65, 105, 225)},
-        {1, "Speedster", QColor(220, 20, 60)},
-        {2, "Tank", QColor(34, 139, 34)}
+        {0, "战士", QColor(65, 105, 225)},
+        {1, "刺客", QColor(220, 20, 60)},
+        {2, "坦克", QColor(34, 139, 34)}
     };
 
     QGraphicsRectItem *character_boxes_[2][CHARACTER_COUNT];
@@ -52,13 +55,16 @@ private:
     int selected_characters_[2] = {0, 0};
     int current_player_selecting_ = 0;
     QGraphicsTextItem *player_labels_[2];
+    bool player_confirmed_[2] = {false, false};  // 记录玩家确认状态
 
     QGraphicsRectItem *start_button_ = nullptr;
     QGraphicsTextItem *start_text_ = nullptr;
     QGraphicsRectItem *back_button_ = nullptr;
     QGraphicsTextItem *back_text_ = nullptr;
-    QGraphicsRectItem *confirm_button_ = nullptr;  // 新增确认按钮
-    QGraphicsTextItem *confirm_text_ = nullptr;    // 新增确认按钮文本
+    QGraphicsRectItem *confirm_button_ = nullptr;  // 确认按钮
+    QGraphicsTextItem *confirm_text_ = nullptr;    // 确认按钮文本
+    QGraphicsRectItem *change_button_ = nullptr;   // 修改选择按钮
+    QGraphicsTextItem *change_text_ = nullptr;     // 修改选择按钮文本
 
     static constexpr qreal BUTTON_WIDTH = GameConstants::UI_BUTTON_WIDTH;
     static constexpr qreal BUTTON_HEIGHT = GameConstants::UI_BUTTON_HEIGHT;

@@ -127,16 +127,10 @@ protected:
     bool is_dashing_ = false;
     qreal dash_timer_ = 0.0;
     qreal dash_cooldown_timer_ = 0.0;
-    const qreal DASH_DURATION = 0.1;      // 冲刺持续时间
-    const qreal DASH_COOLDOWN = 1.0;       // 冲刺冷却时间
-    const qreal DASH_DISTANCE = 200.0;     // 冲刺距离
 
     // 防御属性
     bool is_defending_ = false;
-    const qreal DEFEND_DAMAGE_REDUCTION = 0.2;   // 伤害减免
-    const qreal DEFEND_MOVE_SPEED_FACTOR = 0.1;  // 防御时移动速度因子
     qreal air_time_ = 0.0;                       // 离开地面的时间
-    const qreal DEFEND_AIR_ALLOWANCE = 0.1;      // 允许空中防御的时间窗口
 
     // 受击硬直
     qreal hit_stun_timer_ = 0.0;

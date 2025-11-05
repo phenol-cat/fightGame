@@ -63,6 +63,11 @@ namespace GameConstants {
     // 角色选择界面常量
     constexpr qreal CHARACTER_BOX_SIZE = 80.0;                 // 角色选择框大小
     constexpr qreal CHARACTER_SPACING = 20.0;                  // 角色选择框间距
+
+    // 所有角色共享的物理常量
+    constexpr qreal SHARED_GRAVITY = 2000.0;                   // 重力
+    constexpr qreal SHARED_FRICTION = 300.0;                   // 摩擦力
+    constexpr qreal SHARED_DEFEND_AIR_ALLOWANCE = 0.1;         // 空中防御时间窗口
 }
 
 #endif

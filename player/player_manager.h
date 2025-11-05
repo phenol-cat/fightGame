@@ -26,6 +26,9 @@ public:
     // 初始化玩家并在场景中添加玩家
     void initializePlayers(QGraphicsScene *scene);
 
+    // 清理玩家对象
+    void clearPlayers(QGraphicsScene *scene);
+
     // 更新所有玩家的物理状态
     void updatePhysics(qreal delta_time);
 
@@ -73,11 +76,11 @@ private:
     qreal respawn_timer_1_ = 0.0;
     qreal respawn_timer_2_ = 0.0;
     bool auto_respawn_ = true;
-    
+
     // 玩家角色选择
     int player1_character_ = 0; // 默认角色
     int player2_character_ = 0; // 默认角色
-    
+
     // 玩家控制键映射
     QMap<PlayerId, QSet<int>> player_control_keys_;
 };
