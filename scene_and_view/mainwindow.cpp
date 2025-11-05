@@ -433,8 +433,13 @@ void main_window::check_attack_collisions() {
 
     if (!player1 || !player2) return;
 
-    auto check_collision = [](player *attacker, player *target , main_window* myWindow) {
+    auto check_collision = [](player *attacker, player *target, main_window* myWindow) {
         if (!attacker || !target || !attacker->is_attacking() || target->is_dead()) {
+            return;
+        }
+
+        // 检查本次攻击是否还可以造成伤害
+        if (!attacker->can_deal_damage_this_attack()) {
             return;
         }
 
@@ -444,6 +449,8 @@ void main_window::check_attack_collisions() {
 
         if (attack_hitbox.intersects(target_collision_rect)) {
             target->take_damage(attacker->get_attack_damage());
+            // 标记本次攻击已造成伤害
+            attacker->mark_damage_dealt_this_attack();
         }
     };
 

@@ -360,7 +360,20 @@ void player::attack() {
         is_attacking_ = true;
         attack_timer_ = stats.attackDuration;
         attack_cooldown_timer_ = stats.attackCooldown;
+
+        // 重置伤害判定标记
+        has_dealt_damage_this_attack_ = false;
     }
+}
+
+// 获取是否可以在本次攻击中造成伤害
+bool player::can_deal_damage_this_attack() const {
+    return is_attacking_ && !has_dealt_damage_this_attack_;
+}
+
+// 标记本次攻击已造成伤害
+void player::mark_damage_dealt_this_attack() {
+    has_dealt_damage_this_attack_ = true;
 }
 
 // 设置攻击按键状态
@@ -466,6 +479,8 @@ void player::update_attack(qreal delta_time) {
         attack_timer_ -= delta_time;
         if (attack_timer_ <= 0.0) {
             is_attacking_ = false;
+            // 攻击结束时重置伤害判定标记
+            has_dealt_damage_this_attack_ = false;
         }
     }
 
@@ -511,6 +526,7 @@ void player::respawn() {
     is_attacking_ = false;
     attack_timer_ = 0.0;
     attack_cooldown_timer_ = 0.0;
+    has_dealt_damage_this_attack_ = false;  // 新增：重置伤害判定标记
 
     // 重置冲刺状态
     is_dashing_ = false;

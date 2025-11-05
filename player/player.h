@@ -52,6 +52,10 @@ public:
     void update_attack(qreal delta_time);
     void set_attack_key(bool pressed); // 统一攻击方法
 
+    // 攻击伤害判定相关方法
+    bool can_deal_damage_this_attack() const;
+    void mark_damage_dealt_this_attack();
+
     // 冲刺系统
     void dash();
     bool is_dashing() const { return is_dashing_; }
@@ -122,6 +126,7 @@ protected:
     qreal attack_cooldown_timer_ = 0.0;
     int attack_damage_ = 10;
     bool facing_right_ = true;
+    bool has_dealt_damage_this_attack_ = false;  // 新增：标记本次攻击是否已造成伤害
 
     // 冲刺属性
     bool is_dashing_ = false;
