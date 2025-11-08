@@ -1,11 +1,15 @@
+//
+// Created by 22232 on 2025/10/21.
+//
+
 #ifndef GAME_CONSTANTS_H
 #define GAME_CONSTANTS_H
 
 // 游戏常量定义命名空间
 namespace GameConstants {
     // 场景尺寸相关常量
-    constexpr qreal SCENE_WIDTH = 1520.0;        // 场景宽度
-    constexpr qreal SCENE_HEIGHT = 855.0;        // 场景高度
+    constexpr qreal SCENE_WIDTH = 1520.0;       // 场景宽度
+    constexpr qreal SCENE_HEIGHT = 855.0;       // 场景高度
     constexpr qreal WALL_THICKNESS = 5.0;       // 墙壁厚度
 
     // 玩家尺寸相关常量
@@ -18,7 +22,7 @@ namespace GameConstants {
 
     // 界面场景尺寸
     constexpr qreal UI_SCENE_WIDTH = WINDOW_WIDTH;     // 界面场景宽度
-    constexpr qreal UI_SCENE_HEIGHT = WINDOW_HEIGHT;     // 界面场景高度
+    constexpr qreal UI_SCENE_HEIGHT = WINDOW_HEIGHT;   // 界面场景高度
 
     // 游戏循环相关常量
     constexpr qreal FRAME_RATE_MS = 16.0;        // 帧率（毫秒），约60FPS
@@ -38,17 +42,18 @@ namespace GameConstants {
     constexpr qreal FLOATING_PLATFORM_Y = GROUND_Y_TOP - 150.0;                          // 浮动平台Y坐标
 
     // 相机参数常量
-    constexpr qreal CAMERA_MARGIN = 100.0;       // 相机边距
-    constexpr qreal MAX_CAMERA_SCALE = 1.0;      // 最大相机缩放比例
+    constexpr qreal CAMERA_MARGIN = 100.0;      // 相机边距
+    constexpr qreal MAX_CAMERA_SCALE = 1.0;     // 最大相机缩放比例
     constexpr qreal MIN_CAMERA_SCALE = 0.8;     // 最小相机缩放比例
 
     // UI界面参数常量
-    constexpr int HEALTH_BAR_HEIGHT = 60;                      // 血条高度
-    constexpr int HEALTH_BAR_WIDTH = WINDOW_WIDTH * 0.2;        // 血条宽度
-    constexpr int HEALTH_BAR_MARGIN = 30;                      // 血条边距
+    constexpr int HEALTH_BAR_HEIGHT = 50;                      // 血条高度
+    constexpr int HEALTH_BAR_WIDTH = WINDOW_WIDTH * 0.4;       // 血条宽度
+    constexpr int HEALTH_BAR_VERTICAL_MARGIN = 30;             // 血条垂直边距
+    constexpr int HEALTH_BAR_HORIZONTAL_MARGIN = 30;           // 血条水平边距
 
     // 界面布局常量
-    constexpr qreal UI_TITLE_Y = 100.0;                         // 标题Y坐标
+    constexpr qreal UI_TITLE_Y = 100.0;                        // 标题Y坐标
     constexpr qreal UI_SETTINGS_TITLE_Y = 100.0;               // 设置界面标题Y坐标
     constexpr qreal UI_BUTTON_START_Y = 350.0;                 // 按钮起始Y坐标
     constexpr qreal UI_BUTTON_SPACING = 30.0;                  // 按钮间距

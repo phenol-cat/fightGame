@@ -75,7 +75,7 @@ public:
     // 获取下落触发状态，供碰撞检测使用
     bool get_trigger_drop() const { return trigger_drop_; }
 
-    // 重置下落触发状态（在物理更新结束时调用）
+    // 重置下落触发状态
     void reset_drop_trigger() { trigger_drop_ = false; }
 
     // 生命值系统
@@ -83,6 +83,13 @@ public:
     int get_max_health() const { return max_health_; }
     bool is_dead() const { return health_ <= 0; }
     bool is_in_hit_stun() const { return hit_stun_timer_ > 0.0; }
+
+    // 精力值系统
+    int get_energy() const { return static_cast<int>(energy_); }
+    int get_max_energy() const { return static_cast<int>(max_energy_); }
+    void consume_energy(int amount);
+    void update_energy(qreal delta_time);
+    bool has_enough_energy(int cost) const { return energy_ >= static_cast<float>(cost); }
 
     void respawn();
     void set_initial_position(qreal x, qreal y) {
@@ -126,7 +133,7 @@ protected:
     qreal attack_cooldown_timer_ = 0.0;
     int attack_damage_ = 10;
     bool facing_right_ = true;
-    bool has_dealt_damage_this_attack_ = false;  // 新增：标记本次攻击是否已造成伤害
+    bool has_dealt_damage_this_attack_ = false;  // 标记本次攻击是否已造成伤害
 
     // 冲刺属性
     bool is_dashing_ = false;
@@ -135,11 +142,11 @@ protected:
 
     // 防御属性
     bool is_defending_ = false;
-    qreal air_time_ = 0.0;                       // 离开地面的时间
+    qreal air_time_ = 0.0;                      // 离开地面的时间
 
     // 受击硬直
     qreal hit_stun_timer_ = 0.0;
-    const qreal HIT_STUN_DURATION = 0.2;   // 受击硬直时间
+    const qreal HIT_STUN_DURATION = 0.2;        // 受击硬直时间
 
     // 下落瞬时标志
     bool trigger_drop_ = false;
@@ -147,6 +154,17 @@ protected:
     // 生命值属性
     int health_ = 1000;
     int max_health_ = 1000;
+
+    // 精力值属性
+    float energy_ = 100.0f;
+    float max_energy_ = 100.0f;
+    float energy_recovery_rate_ = 25.0f;
+    float energy_accumulator_ = 0.0f;           // 累积器用于避免精度损失
+
+    // 精力恢复限制
+    bool can_recover_energy_ = true;
+    qreal energy_recovery_delay_timer_ = 0.0;
+    const qreal ENERGY_RECOVERY_DELAY = 3.0;    // 精力耗尽惩罚
 
     // 初始位置
     qreal initial_x_ = 0.0;
@@ -157,16 +175,16 @@ protected:
 
 private:
     void init_player();
-    void update_defend_color(); // 更新防御状态颜色
+    void update_defend_color();                 // 更新防御状态颜色
 
     // 碰撞检测辅助方法
     bool check_vertical_collision(qreal new_y, qreal& corrected_y) const;
     bool check_horizontal_collision(qreal new_x, qreal& corrected_x) const;
 
     // 防御状态颜色相关
-    QColor original_color_;           // 原始颜色
-    QColor defend_color_ = Qt::gray;  // 防御状态颜色
-    bool color_changed_ = false;      // 标记颜色是否已改变
+    QColor original_color_;                     // 原始颜色
+    QColor defend_color_ = Qt::gray;            // 防御状态颜色
+    bool color_changed_ = false;                // 标记颜色是否已改变
 };
 
-#endif // PLAYER_H
+#endif

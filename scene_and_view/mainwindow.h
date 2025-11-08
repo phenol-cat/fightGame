@@ -12,6 +12,7 @@
 #include <QLabel>
 #include <QPushButton>
 #include <QVBoxLayout>
+#include <QPropertyAnimation>
 #include "player.h"
 #include "start_scene.h"
 #include "settings_scene.h"
@@ -19,6 +20,7 @@
 #include "player_manager.h"
 #include "game_constants.h"
 #include "attack_manager.h"
+#include "health_energy_widget.h"
 
 class Platform;
 
@@ -50,7 +52,7 @@ private:
     void initialize_scene();
     void initialize_view();
     void initialize_game_environment();
-    void cleanup_game_environment();  // 添加清理函数
+    void cleanup_game_environment();
     void initialize_health_bars();
 
     void process_player_input();
@@ -61,6 +63,7 @@ private:
     void create_game_platforms();
     void add_platforms_to_scene(const QVector<Platform*> &platforms);
     QString create_health_bar_style(const QColor& main_color, bool is_low_health = false);
+    QString create_energy_bar_style(bool is_recovery_delayed = false);
 
     void draw_debug_attack_hitboxes();
     void draw_player_attack_hitbox(player *player);
@@ -69,7 +72,7 @@ private:
     void show_game_scene();
     void start_game_loop();
     void stop_game_loop();
-    void update_single_health_bar(PlayerManager::PlayerId player_id, QProgressBar *health_bar, const QColor &color);
+    void update_single_health_bar(PlayerManager::PlayerId player_id, HealthEnergyWidget *widget);
 
     void toggle_pause();
     void create_pause_overlay();
@@ -88,8 +91,9 @@ private:
     QTimer *game_timer_ = nullptr;
 
     QWidget *health_overlay_ = nullptr;
-    QProgressBar *health_bar_1_ = nullptr;
-    QProgressBar *health_bar_2_ = nullptr;
+
+    HealthEnergyWidget *health_energy_1_ = nullptr;
+    HealthEnergyWidget *health_energy_2_ = nullptr;
 
     QWidget *pause_overlay_ = nullptr;
     QPushButton *return_to_menu_button_ = nullptr;

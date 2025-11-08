@@ -1,5 +1,4 @@
 #include "mainwindow.h"
-
 #include <QApplication>
 #include <QFile>
 #include <QGraphicsLineItem>
@@ -13,7 +12,6 @@
 #include <QScreen>
 #include <QScrollBar>
 #include <QTimer>
-
 #include "platform.h"
 #include "attack_manager.h"
 #include "shape_item.h"
@@ -133,14 +131,14 @@ void main_window::initialize_scene() {
 
     QPixmap bg(":/assets/background1.png");
     if (!bg.isNull()) {
-        // 直接缩放图片到场景大小（16:9比例保持不变）
+        // 直接缩放图片到场景大小（16:9）
         bg = bg.scaled(GameConstants::SCENE_WIDTH, GameConstants::SCENE_HEIGHT,
                       Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
 
         background_item_ = game_scene_->addPixmap(bg);
-        background_item_->setPos(0, 0); // 完全覆盖场景
+        background_item_->setPos(0, 0);
         background_item_->setZValue(-1000);
-        background_item_->setData(0, "background"); // 标记为背景
+        background_item_->setData(0, "background");
     } else {
         // 回退到纯色背景
         game_scene_->setBackgroundBrush(Qt::black);
@@ -183,9 +181,19 @@ void main_window::cleanup_game_environment() {
         }
     }
 
-    // 重置血条
-    if (health_bar_1_) health_bar_1_->setValue(100);
-    if (health_bar_2_) health_bar_2_->setValue(100);
+    // 重置血条和精力条
+    if (health_energy_1_) {
+        health_energy_1_->setHealth(100);
+        health_energy_1_->setEnergy(100);
+        health_energy_1_->setTargetHealth(100);
+        health_energy_1_->setTargetEnergy(100);
+    }
+    if (health_energy_2_) {
+        health_energy_2_->setHealth(100);
+        health_energy_2_->setEnergy(100);
+        health_energy_2_->setTargetHealth(100);
+        health_energy_2_->setTargetEnergy(100);
+    }
 }
 
 // 初始化游戏环境
@@ -199,7 +207,7 @@ void main_window::initialize_game_environment() {
     // 创建平台
     create_game_platforms();
 
-    // 初始化血条（如果还没有的话）
+    // 初始化血条
     if (!health_overlay_) {
         initialize_health_bars();
     }
@@ -238,71 +246,166 @@ void main_window::initialize_health_bars() {
     health_overlay_->setAttribute(Qt::WA_TransparentForMouseEvents);
     health_overlay_->setStyleSheet("background: transparent;");
 
-    QHBoxLayout *layout = new QHBoxLayout(health_overlay_);
-    layout->setContentsMargins(GameConstants::HEALTH_BAR_MARGIN,
-                              GameConstants::HEALTH_BAR_MARGIN,
-                              GameConstants::HEALTH_BAR_MARGIN, 0);
-    layout->setSpacing(0);
+    QHBoxLayout *main_layout = new QHBoxLayout(health_overlay_);
+    main_layout->setContentsMargins(GameConstants::HEALTH_BAR_HORIZONTAL_MARGIN,
+                                  GameConstants::HEALTH_BAR_VERTICAL_MARGIN,
+                                  GameConstants::HEALTH_BAR_HORIZONTAL_MARGIN, 0);
+    main_layout->setSpacing(0);
 
-    health_bar_1_ = new QProgressBar();
-    health_bar_1_->setRange(0, 100);
-    health_bar_1_->setValue(100);
-    health_bar_1_->setFixedSize(GameConstants::HEALTH_BAR_WIDTH, 20);
-    health_bar_1_->setStyleSheet(create_health_bar_style(Qt::green));
+    // 创建玩家1的复合控件
+    health_energy_1_ = new HealthEnergyWidget(false, this);
 
-    health_bar_2_ = new QProgressBar();
-    health_bar_2_->setRange(0, 100);
-    health_bar_2_->setValue(100);
-    health_bar_2_->setFixedSize(GameConstants::HEALTH_BAR_WIDTH, 20);
-    health_bar_2_->setStyleSheet(create_health_bar_style(Qt::green));
+    // 创建玩家2的复合控件
+    health_energy_2_ = new HealthEnergyWidget(true, this);
 
-    layout->addWidget(health_bar_1_);
-    layout->addStretch();
-    layout->addWidget(health_bar_2_);
+    // 设置初始样式
+    health_energy_1_->updateHealthBarStyle(create_health_bar_style(QColor(0, 200, 80)));
+    health_energy_1_->updateEnergyBarStyle(create_energy_bar_style(false));
 
-    health_overlay_->setGeometry(0, 0, width(), GameConstants::HEALTH_BAR_HEIGHT);
-    health_overlay_->hide(); // Initially hidden, shown when entering game
+    health_energy_2_->updateHealthBarStyle(create_health_bar_style(QColor(0, 200, 80)));
+    health_energy_2_->updateEnergyBarStyle(create_energy_bar_style(false));
+
+    main_layout->addWidget(health_energy_1_);
+    main_layout->addStretch();
+    main_layout->addWidget(health_energy_2_);
+
+    health_overlay_->setGeometry(0, 0, width(), GameConstants::HEALTH_BAR_HEIGHT + 30);
+    health_overlay_->hide();
 }
 
 void main_window::update_health_bars() {
     if (!player_manager_) return;
 
-    update_single_health_bar(PlayerManager::PlayerId::Player1, health_bar_1_, Qt::green);
-    update_single_health_bar(PlayerManager::PlayerId::Player2, health_bar_2_, Qt::green);
+    update_single_health_bar(PlayerManager::PlayerId::Player1, health_energy_1_);
+    update_single_health_bar(PlayerManager::PlayerId::Player2, health_energy_2_);
 }
 
-void main_window::update_single_health_bar(PlayerManager::PlayerId player_id, QProgressBar *health_bar, const QColor &color) {
-    if (!health_bar) return;
+void main_window::update_single_health_bar(PlayerManager::PlayerId player_id, HealthEnergyWidget *widget) {
+    if (!widget) return;
 
     player *player = player_manager_->getPlayer(player_id);
     if (!player) return;
 
+    // 更新血条
     float health_percent = static_cast<float>(player->get_health()) / player->get_max_health();
     health_percent = qMax(0.0f, health_percent);
-    health_bar->setValue(health_percent * 100);
+    int target_health = health_percent * 100;
+    widget->setTargetHealth(target_health);
 
     bool is_low_health = health_percent < 0.3f;
-    health_bar->setStyleSheet(create_health_bar_style(color, is_low_health));
+    widget->updateHealthBarStyle(create_health_bar_style(Qt::green, is_low_health));
+
+    // 更新精力条
+    float energy_percent = static_cast<float>(player->get_energy()) / player->get_max_energy();
+    energy_percent = qMax(0.0f, energy_percent);
+    int target_energy = energy_percent * 100;
+    widget->setTargetEnergy(target_energy);
+
+    // 检查是否处于恢复延迟状态
+    static int previous_energy_1 = 100;
+    static int previous_energy_2 = 100;
+    static qreal zero_energy_timer_1 = 0.0;
+    static qreal zero_energy_timer_2 = 0.0;
+
+    bool is_recovery_delayed = false;
+
+    if (player_id == PlayerManager::PlayerId::Player1) {
+        if (player->get_energy() == 0 && previous_energy_1 == 0) {
+            zero_energy_timer_1 += GameConstants::FRAME_RATE_MS / 1000.0;
+            if (zero_energy_timer_1 > 0.1f) {
+                is_recovery_delayed = true;
+            }
+        } else {
+            zero_energy_timer_1 = 0.0;
+        }
+        previous_energy_1 = player->get_energy();
+    } else {
+        if (player->get_energy() == 0 && previous_energy_2 == 0) {
+            zero_energy_timer_2 += GameConstants::FRAME_RATE_MS / 1000.0;
+            if (zero_energy_timer_2 > 0.1f) {
+                is_recovery_delayed = true;
+            }
+        } else {
+            zero_energy_timer_2 = 0.0;
+        }
+        previous_energy_2 = player->get_energy();
+    }
+
+    widget->updateEnergyBarStyle(create_energy_bar_style(is_recovery_delayed));
 }
 
 QString main_window::create_health_bar_style(const QColor& main_color, bool is_low_health) {
-    const QColor chunk_color = is_low_health ? QColor(255, 165, 0) : main_color;
+    const QColor chunk_color = is_low_health ? QColor(255, 180, 0) : main_color;
+    QColor glow_color = chunk_color.lighter(150);
     QColor dark_color = chunk_color.darker(120);
 
     return QString(
         "QProgressBar {"
-        "    border: 2px solid #333333;"
-        "    border-radius: 5px;"
-        "    background: #444444;"
+        "    border: 2px solid #1A1A1A;"
+        "    border-top-left-radius: 10px;"
+        "    border-top-right-radius: 10px;"
+        "    border-bottom-left-radius: 0px;"
+        "    border-bottom-right-radius: 0px;"
+        "    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,"
+        "                               stop:0 #333333, stop:1 #1A1A1A);"
         "    text-align: center;"
         "    color: white;"
         "    font-weight: bold;"
+        "    font-size: 12px;"
+        "    padding: 3px;"
         "}"
         "QProgressBar::chunk {"
-        "    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 %1, stop:1 %2);"
-        "    border-radius: 3px;"
+        "    border-top-left-radius: 6px;"
+        "    border-top-right-radius: 6px;"
+        "    border-bottom-left-radius: 0px;"
+        "    border-bottom-right-radius: 0px;"
+        "    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,"
+        "                               stop:0 %1, stop:0.5 %2, stop:1 %3);"
+        "    border: 1px solid %4;"
+        "    box-shadow: 0 0 8px %4, 0 0 12px %4;"
         "}"
-    ).arg(chunk_color.lighter(110).name(), dark_color.name());
+    ).arg(glow_color.name(), chunk_color.name(), dark_color.name(), chunk_color.name());
+}
+
+QString main_window::create_energy_bar_style(bool is_recovery_delayed) {
+    QColor main_color;
+
+    if (is_recovery_delayed) {
+        main_color = QColor(150, 150, 150);
+    } else {
+        main_color = QColor(70, 130, 255);
+    }
+
+    QColor glow_color = main_color.lighter(150);
+    QColor dark_color = main_color.darker(120);
+
+    return QString(
+        "QProgressBar {"
+        "    border: 2px solid #1A1A1A;"
+        "    border-top-left-radius: 0px;"
+        "    border-top-right-radius: 0px;"
+        "    border-bottom-left-radius: 10px;"
+        "    border-bottom-right-radius: 10px;"
+        "    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,"
+        "                               stop:0 #333333, stop:1 #1A1A1A);"
+        "    text-align: center;"
+        "    color: white;"
+        "    font-weight: bold;"
+        "    font-size: 10px;"
+        "    padding: 3px;"
+        "    margin-top: -10px;"
+        "}"
+        "QProgressBar::chunk {"
+        "    border-top-left-radius: 0px;"
+        "    border-top-right-radius: 0px;"
+        "    border-bottom-left-radius: 6px;"
+        "    border-bottom-right-radius: 6px;"
+        "    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,"
+        "                               stop:0 %1, stop:0.5 %2, stop:1 %3);"
+        "    border: 1px solid %4;"
+        "    box-shadow: 0 0 6px %4, 0 0 10px %4;"
+        "}"
+    ).arg(glow_color.name(), main_color.name(), dark_color.name(), main_color.name());
 }
 
 void main_window::keyPressEvent(QKeyEvent *event) {
@@ -417,7 +520,7 @@ void main_window::focusOutEvent(QFocusEvent *event) {
 void main_window::resizeEvent(QResizeEvent *event) {
     QMainWindow::resizeEvent(event);
     if (health_overlay_) {
-        health_overlay_->setGeometry(0, 0, width(), GameConstants::HEALTH_BAR_HEIGHT);
+        health_overlay_->setGeometry(0, 0, width(), GameConstants::HEALTH_BAR_HEIGHT + 30);
     }
 
     if (pause_overlay_) {

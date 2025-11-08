@@ -8,7 +8,6 @@
 #include <QString>
 #include <QColor>
 
-// Character class to encapsulate character properties and skills
 class Character {
 public:
     struct Stats {
@@ -30,6 +29,13 @@ public:
         qreal dashDuration;               // 冲刺持续时间
         qreal dashCooldown;               // 冲刺冷却时间
         qreal dashDistance;               // 冲刺距离
+
+        // 精力属性
+        int maxEnergy;                    // 最大精力值
+        int attackEnergyCost;             // 攻击精力消耗
+        int dashEnergyCost;               // 冲刺精力消耗
+        qreal defendEnergyCostFactor;     // 防御精力消耗因子
+        qreal energyRecoveryRate;         // 精力恢复速度
     };
 
     Character(int id, const QString& name, const QColor& color, const Stats& stats);
@@ -40,8 +46,7 @@ public:
     QColor getColor() const { return color_; }
     Stats getStats() const { return stats_; }
 
-    // Preset characters
-    static Character getDefaultCharacter(); // Character 0 - default
+    static Character getDefaultCharacter();
     static Character getCharacterById(int id);
 
 private:

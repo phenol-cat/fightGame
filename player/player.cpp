@@ -20,6 +20,11 @@ player::player(qreal x, qreal y, int characterId, QGraphicsItem *parent)
     health_ = max_health_;
     attack_damage_ = stats.attackDamage;
 
+    // 初始化精力
+    max_energy_ = static_cast<float>(stats.maxEnergy);
+    energy_ = max_energy_;
+    energy_recovery_rate_ = static_cast<float>(stats.energyRecoveryRate);
+
     init_player();
 }
 
@@ -274,8 +279,11 @@ void player::update_physics(qreal delta_time) {
         if (hit_stun_timer_ < 0.0) hit_stun_timer_ = 0.0;
     }
 
-    // 施加摩擦和限速（不在冲刺状态下，使用共享摩擦力）
-    if (acceleration_x == 0.0 && !is_dashing_) {  // ← 冲刺期间不受摩擦力影响
+    // 更新精力值
+    update_energy(delta_time);
+
+    // 施加摩擦和限速
+    if (acceleration_x == 0.0 && !is_dashing_) {  // 冲刺期间不受摩擦力影响
         qreal friction_amount = GameConstants::SHARED_FRICTION * delta_time;
 
         if (velocity_x > 0) {
@@ -287,8 +295,8 @@ void player::update_physics(qreal delta_time) {
         }
     }
 
-    // 限制最大速度（不在冲刺状态下）
-    if (!is_dashing_) {  // ← 冲刺期间不受最大速度限制
+    // 限制最大速度
+    if (!is_dashing_) {  // 冲刺期间不受最大速度限制
         qreal current_max_speed = stats.maxSpeed;
 
         // 防御状态下降低最大移动速度
@@ -351,15 +359,74 @@ void player::update_physics(qreal delta_time) {
     acceleration_x = 0.0;
 }
 
+// 消耗精力
+void player::consume_energy(int amount) {
+    if (amount <= 0) return;
+
+    energy_ -= static_cast<float>(amount);
+    if (energy_ <= 0.0f) {
+        energy_ = 0.0f;
+        // 精力耗尽，启动恢复延迟
+        can_recover_energy_ = false;
+        energy_recovery_delay_timer_ = ENERGY_RECOVERY_DELAY;
+    }
+}
+
+// 恢复精力
+void player::update_energy(qreal delta_time) {
+    // 防御状态下不能恢复精力
+    if (is_defending_) {
+        return;
+    }
+
+    // 检查恢复延迟
+    if (!can_recover_energy_) {
+        energy_recovery_delay_timer_ -= delta_time;
+        if (energy_recovery_delay_timer_ <= 0.0) {
+            can_recover_energy_ = true;
+            energy_recovery_delay_timer_ = 0.0;
+        } else {
+            return; // 还在延迟期内，不恢复精力
+        }
+    }
+
+    // 正常恢复精力
+    if (energy_ < max_energy_) {
+        energy_accumulator_ += energy_recovery_rate_ * delta_time;
+
+        // 当累积器达到1时，增加1点精力
+        if (energy_accumulator_ >= 1.0f) {
+            int increment = static_cast<int>(energy_accumulator_);
+            energy_ += static_cast<float>(increment);
+            energy_accumulator_ -= static_cast<float>(increment);
+
+            if (energy_ > max_energy_) {
+                energy_ = max_energy_;
+            }
+        }
+    } else {
+        energy_accumulator_ = 0.0f; // 精力已满时重置累积器
+    }
+}
+
 // 执行攻击动作
 void player::attack() {
     if (is_dead() || is_dashing_ || is_defending_) return;
 
+    Character::Stats stats = character_.getStats();
+
+    // 检查精力是否足够
+    if (!has_enough_energy(stats.attackEnergyCost)) {
+        return;
+    }
+
     if (attack_cooldown_timer_ <= 0.0 && !is_attacking_) {
-        Character::Stats stats = character_.getStats();
         is_attacking_ = true;
         attack_timer_ = stats.attackDuration;
         attack_cooldown_timer_ = stats.attackCooldown;
+
+        // 消耗精力
+        consume_energy(stats.attackEnergyCost);
 
         // 重置伤害判定标记
         has_dealt_damage_this_attack_ = false;
@@ -394,10 +461,18 @@ void player::dash() {
 
     Character::Stats stats = character_.getStats();
 
+    // 检查精力是否足够
+    if (!has_enough_energy(stats.dashEnergyCost)) {
+        return;
+    }
+
     if (dash_cooldown_timer_ <= 0.0) {
         is_dashing_ = true;
         dash_timer_ = stats.dashDuration;
         dash_cooldown_timer_ = stats.dashCooldown;
+
+        // 消耗精力
+        consume_energy(stats.dashEnergyCost);
 
         // 计算冲刺速度：冲刺距离 / 冲刺持续时间
         qreal dash_velocity = stats.dashDistance / stats.dashDuration;
@@ -407,7 +482,7 @@ void player::dash() {
         velocity_y = 0.0;
 
         // 冲刺期间重置其他可能影响速度的物理量
-        acceleration_x = 0.0;  // 清除任何现有的水平加速度
+        acceleration_x = 0.0;
     }
 }
 
@@ -442,6 +517,11 @@ void player::set_defend(bool defending) {
         return;
     }
 
+    // 如果要进入防御状态但精力为0，则不允许
+    if (defending && energy_ <= 0.0f) {
+        return;
+    }
+
     is_defending_ = defending;
     update_defend_color(); // 更新颜色状态
 }
@@ -453,10 +533,22 @@ void player::take_damage(int damage) {
     Character::Stats stats = character_.getStats();
     int final_damage = damage;
 
-    // 防御状态下伤害减免
+    // 防御状态下伤害减免和精力消耗
     if (is_defending_) {
         final_damage = static_cast<int>(damage * stats.defendDamageReduction);
-        // 防御状态下不产生受击效果
+
+        // 防御状态下消耗精力（基于受到的伤害）
+        int energy_cost = static_cast<int>(damage * stats.defendEnergyCostFactor);
+        if (energy_cost > 0) {
+            consume_energy(energy_cost);
+        }
+
+        // 如果精力不足，取消防御状态
+        if (energy_ <= 0.0f) {
+            is_defending_ = false;
+            update_defend_color();
+        }
+
         health_ -= final_damage;
         if (health_ < 0) health_ = 0;
         return;
@@ -512,7 +604,13 @@ void player::update_dash(qreal delta_time) {
 // 玩家复活
 void player::respawn() {
     health_ = max_health_;
+    energy_ = max_energy_; // 重置精力值
     setPos(initial_x_, initial_y_);
+
+    // 重置精力恢复状态
+    can_recover_energy_ = true;
+    energy_recovery_delay_timer_ = 0.0;
+    energy_accumulator_ = 0.0f; // 重置累积器
 
     // 重置物理状态
     velocity_x = 0.0;
@@ -526,7 +624,7 @@ void player::respawn() {
     is_attacking_ = false;
     attack_timer_ = 0.0;
     attack_cooldown_timer_ = 0.0;
-    has_dealt_damage_this_attack_ = false;  // 新增：重置伤害判定标记
+    has_dealt_damage_this_attack_ = false;
 
     // 重置冲刺状态
     is_dashing_ = false;

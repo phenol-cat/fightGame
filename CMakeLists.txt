@@ -39,6 +39,8 @@ add_executable(fight_game WIN32 main.cpp
         game_constants.h
         shape_item.h
         resources.qrc
+        scene_and_view/health_energy_widget.cpp
+        scene_and_view/health_energy_widget.h
         )
 
 qt_add_resources(fight_game RESOURCES
