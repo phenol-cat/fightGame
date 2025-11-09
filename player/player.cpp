@@ -294,99 +294,96 @@ void player::update_physics(qreal delta_time) {
     // 更新精力值
     update_energy(delta_time);
 
-    // 施加摩擦和限速
-    if (acceleration_x == 0.0 && !is_dashing_) {  // 冲刺期间不受摩擦力影响
-        //更新朝向时镜像PNG
-        if (sprite_item_) {
-            const QPixmap& px = sprite_item_->pixmap();
-            // 以底边中点为原点，左右翻不会把脚抬起来
-            sprite_item_->setTransformOriginPoint(px.width() / 2.0, px.height());
+    // 更新朝向时镜像PNG
+    if (sprite_item_) {
+        const QPixmap& px = sprite_item_->pixmap();
+        // 以底边中点为原点，左右翻不会把脚抬起来
+        sprite_item_->setTransformOriginPoint(px.width() / 2.0, px.height());
 
-            // 仅左右镜像：X 轴 ±1，Y 轴固定 1
-            QTransform t;
-            t.scale(facing_right_ ? 1.0 : -1.0, 1.0);
-            sprite_item_->setTransform(t);              // 替代 setScale(...)
-        }
-
-        // 施加摩擦和限速（不在冲刺状态下，使用共享摩擦力）
-        if (acceleration_x == 0.0 && !is_dashing_) {  // ← 冲刺期间不受摩擦力影响
-            qreal friction_amount = GameConstants::SHARED_FRICTION * delta_time;
-
-            if (velocity_x > 0) {
-                velocity_x -= friction_amount;
-                if (velocity_x < 0) velocity_x = 0;
-            } else if (velocity_x < 0) {
-                velocity_x += friction_amount;
-                if (velocity_x > 0) velocity_x = 0;
-            }
-        }
-
-        // 限制最大速度
-        if (!is_dashing_) {  // 冲刺期间不受最大速度限制
-            qreal current_max_speed = stats.maxSpeed;
-
-            // 防御状态下降低最大移动速度
-            if (is_defending_) {
-                current_max_speed *= stats.defendMoveSpeedFactor;
-            }
-
-            if (velocity_x > current_max_speed) velocity_x = current_max_speed;
-            if (velocity_x < -current_max_speed) velocity_x = -current_max_speed;
-        }
-
-        // 跳跃逻辑
-        if (is_jump_key_held && !jump_key_was_held_last_frame) {
-            if (jumps_available > 0 && !is_dashing_ && !is_defending_) {
-                velocity_y = 0.0;
-                velocity_y = stats.jumpVelocity;
-                jumps_available--;
-            }
-        }
-
-        // 更新位置
-        qreal new_x = x() + velocity_x * delta_time;
-        qreal new_y = y() + velocity_y * delta_time;
-
-        // 碰撞检测和修正
-        is_on_ground = false;
-        bool landed_this_frame = false;
-
-        // 垂直碰撞检测
-        qreal corrected_y = new_y;
-        if (check_vertical_collision(new_y, corrected_y)) {
-            new_y = corrected_y;
-            velocity_y = 0.0;
-            acceleration_y = 0.0;
-            is_on_ground = true;
-            landed_this_frame = true;
-        }
-
-        // 水平碰撞检测
-        qreal corrected_x = new_x;
-        if (check_horizontal_collision(new_x, corrected_x)) {
-            new_x = corrected_x;
-            velocity_x = 0.0;
-        }
-
-        // 重置下落标志
-        reset_drop_trigger();
-
-        // 重置跳跃次数
-        if (landed_this_frame) {
-            jumps_available = max_jumps;
-        }
-
-        // 应用新位置
-        setPos(new_x, new_y);
-
-        // 推进角色序列帧动画
-        update_animation(delta_time);
-
-        // 重置状态
-        jump_key_was_held_last_frame = is_jump_key_held;
-        is_jump_key_held = false;
-        acceleration_x = 0.0;
+        // 仅左右镜像：X 轴 ±1，Y 轴固定 1
+        QTransform t;
+        t.scale(facing_right_ ? 1.0 : -1.0, 1.0);
+        sprite_item_->setTransform(t);              // 替代 setScale(...)
     }
+
+    // 施加摩擦和限速（不在冲刺状态下，使用共享摩擦力）
+    if (acceleration_x == 0.0 && !is_dashing_) {  // 冲刺期间不受摩擦力影响
+        qreal friction_amount = GameConstants::SHARED_FRICTION * delta_time;
+
+        if (velocity_x > 0) {
+            velocity_x -= friction_amount;
+            if (velocity_x < 0) velocity_x = 0;
+        } else if (velocity_x < 0) {
+            velocity_x += friction_amount;
+            if (velocity_x > 0) velocity_x = 0;
+        }
+    }
+
+    // 限制最大速度
+    if (!is_dashing_) {  // 冲刺期间不受最大速度限制
+        qreal current_max_speed = stats.maxSpeed;
+
+        // 防御状态下降低最大移动速度
+        if (is_defending_) {
+            current_max_speed *= stats.defendMoveSpeedFactor;
+        }
+
+        if (velocity_x > current_max_speed) velocity_x = current_max_speed;
+        if (velocity_x < -current_max_speed) velocity_x = -current_max_speed;
+    }
+
+    // 跳跃逻辑
+    if (is_jump_key_held && !jump_key_was_held_last_frame) {
+        if (jumps_available > 0 && !is_dashing_ && !is_defending_) {
+            velocity_y = 0.0;
+            velocity_y = stats.jumpVelocity;
+            jumps_available--;
+        }
+    }
+
+    // 更新位置
+    qreal new_x = x() + velocity_x * delta_time;
+    qreal new_y = y() + velocity_y * delta_time;
+
+    // 碰撞检测和修正
+    is_on_ground = false;
+    bool landed_this_frame = false;
+
+    // 垂直碰撞检测
+    qreal corrected_y = new_y;
+    if (check_vertical_collision(new_y, corrected_y)) {
+        new_y = corrected_y;
+        velocity_y = 0.0;
+        acceleration_y = 0.0;
+        is_on_ground = true;
+        landed_this_frame = true;
+    }
+
+    // 水平碰撞检测
+    qreal corrected_x = new_x;
+    if (check_horizontal_collision(new_x, corrected_x)) {
+        new_x = corrected_x;
+        velocity_x = 0.0;
+    }
+
+    // 重置下落标志
+    reset_drop_trigger();
+
+    // 重置跳跃次数
+    if (landed_this_frame) {
+        jumps_available = max_jumps;
+    }
+
+    // 应用新位置
+    setPos(new_x, new_y);
+
+    // 推进角色序列帧动画
+    update_animation(delta_time);
+
+    // 重置状态
+    jump_key_was_held_last_frame = is_jump_key_held;
+    is_jump_key_held = false;
+    acceleration_x = 0.0;
 }
 
 // 消耗精力
