@@ -9,6 +9,51 @@
 #include <QGraphicsScene>
 #include <QGraphicsPixmapItem>
 #include <QPixmap>
+#include <QDir>
+//加载路径套用函数
+static QPixmap loadFirstPngScaled(const QString& dirPath, const QSize& target) {
+    QDir d(dirPath);
+    if (!d.exists()) return QPixmap();
+    // 资源系统(:/...)与磁盘路径都支持
+    const QStringList files = d.entryList({"*.png","*.PNG"}, QDir::Files | QDir::Readable, QDir::Name);
+    if (files.isEmpty()) return QPixmap();
+
+    QPixmap px(d.filePath(files.first()));
+    if (px.isNull()) return QPixmap();
+
+    return px.scaled(target, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+}
+//镜像翻转套用函数
+static inline void applyCenteredFlipAndPos(QGraphicsPixmapItem* item,
+                                           const QPixmap& px,
+                                           bool facingRight,
+                                           const QRectF& collisionRectCenterBox)
+{
+    item->setPixmap(px);
+    const int w = px.width(), h = px.height();
+    item->setOffset(-w/2.0, -h/2.0);
+    item->setTransformOriginPoint(0.0, 0.0);
+    item->setTransform(QTransform().scale(facingRight ? 1.0 : -1.0, 1.0));
+    // 对齐到碰撞框中心
+    const QPointF center(collisionRectCenterBox.x() + collisionRectCenterBox.width()/2.0,
+                         collisionRectCenterBox.y() + collisionRectCenterBox.height()/2.0);
+    item->setPos(center);
+}
+// 小工具：统一设置翻转与居中
+static inline void apply_flip_and_center(QGraphicsPixmapItem* item,
+                                         const QPixmap& px,
+                                         bool facing_right,
+                                         const QRectF& collision_rect) {
+    item->setTransformOriginPoint(px.width()/2.0, px.height()/2.0);
+    QTransform t; t.scale(facing_right ? 1.0 : -1.0, 1.0);
+    item->setTransform(t);
+    const QPointF c = collision_rect.center();
+    item->setPos(c.x() - px.width()/2.0, c.y() - px.height()/2.0);
+}
+
+// 速度阈值（避免抖动）
+static constexpr qreal VX_RUN = 5.0;   // 跑步阈值
+static constexpr qreal VY_EPS = 25.0;  // 上升/下降判定阈值
 
 player::player(qreal x, qreal y, int characterId, QGraphicsItem *parent)
     : QGraphicsRectItem(0, 0, GameConstants::PLAYER_WIDTH, GameConstants::PLAYER_HEIGHT, parent), character_(Character::getCharacterById(characterId)){
@@ -248,7 +293,6 @@ bool player::check_horizontal_collision(qreal new_x, qreal& corrected_x) const {
     }
     return false;
 }
-
 // 更新玩家物理状态
 void player::update_physics(qreal delta_time) {
     Character::Stats stats = character_.getStats();
@@ -294,17 +338,6 @@ void player::update_physics(qreal delta_time) {
     // 更新精力值
     update_energy(delta_time);
 
-    // 更新朝向时镜像PNG
-    if (sprite_item_) {
-        const QPixmap& px = sprite_item_->pixmap();
-        // 以底边中点为原点，左右翻不会把脚抬起来
-        sprite_item_->setTransformOriginPoint(px.width() / 2.0, px.height());
-
-        // 仅左右镜像：X 轴 ±1，Y 轴固定 1
-        QTransform t;
-        t.scale(facing_right_ ? 1.0 : -1.0, 1.0);
-        sprite_item_->setTransform(t);              // 替代 setScale(...)
-    }
 
     // 施加摩擦和限速（不在冲刺状态下，使用共享摩擦力）
     if (acceleration_x == 0.0 && !is_dashing_) {  // 冲刺期间不受摩擦力影响
@@ -385,7 +418,6 @@ void player::update_physics(qreal delta_time) {
     is_jump_key_held = false;
     acceleration_x = 0.0;
 }
-
 // 消耗精力
 void player::consume_energy(int amount) {
     if (amount <= 0) return;
@@ -468,13 +500,23 @@ void player::attack() {
             attack_anim_timer_ = 0.0;
             const QPixmap &px = frames_attack_.first();
             attack_sprite_item_->setPixmap(px);
-            attack_sprite_item_->setTransformOriginPoint(px.width()/2.0, px.height()); // 底边中点
-            {
-                QTransform t; t.scale(facing_right_ ? 1.0 : -1.0, 1.0);
-                attack_sprite_item_->setTransform(t);
-            }
-            attack_sprite_item_->setPos(attack_fx_local_pos());
+            const int w = px.width(), h = px.height();
+
+            // 三件套
+            attack_sprite_item_->setOffset(-w/2.0, -h/2.0);
+            attack_sprite_item_->setTransformOriginPoint(0.0, 0.0);
+            attack_sprite_item_->setTransform(QTransform().scale(
+                facing_right_ ? 1.0 : -1.0, 1.0));
+
+            // 对齐到"攻击判定矩形中心"
+            Character::Stats stats = character_.getStats();
+            QPointF topLeft = attack_fx_local_pos(); // 你已有的左上角
+            QPointF center  = topLeft + QPointF(stats.attackWidth/2.0,
+                                                stats.attackHeight/2.0);
+            attack_sprite_item_->setPos(center);
+
             attack_sprite_item_->setVisible(true);
+
         }
     }
 }
@@ -624,14 +666,18 @@ void player::update_attack(qreal delta_time) {
                     attack_anim_index_ = (attack_anim_index_ + 1) % frames_attack_.size();
                     const QPixmap &px = frames_attack_.at(attack_anim_index_);
                     attack_sprite_item_->setPixmap(px);
-                    attack_sprite_item_->setTransformOriginPoint(px.width()/2.0, px.height());
+                    const int w = px.width(), h = px.height();
+                    attack_sprite_item_->setOffset(-w/2.0, -h/2.0);
+                    attack_sprite_item_->setTransformOriginPoint(0.0, 0.0);
+                    attack_sprite_item_->setTransform(QTransform().scale(
+                        facing_right_ ? 1.0 : -1.0, 1.0));
                 }
             }
-            attack_sprite_item_->setPos(attack_fx_local_pos());
-            {
-                QTransform t; t.scale(facing_right_ ? 1.0 : -1.0, 1.0);
-                attack_sprite_item_->setTransform(t);
-            }
+            Character::Stats stats = character_.getStats();
+            QPointF topLeft = attack_fx_local_pos();
+            QPointF center  = topLeft + QPointF(stats.attackWidth/2.0,
+                                                stats.attackHeight/2.0);
+            attack_sprite_item_->setPos(center);
         }
         if (attack_timer_ <= 0.0) {
             is_attacking_ = false;
@@ -715,6 +761,11 @@ void player::respawn() {
 
     // 重置受击硬直
     hit_stun_timer_ = 0.0;
+
+    // 重置动画状态
+    anim_index_ = 0;
+    anim_timer_ = 0.0;
+    last_anim_state_ = AnimState::None;
 }
 //加载序列帧 & 动画更新 & 攻击特效定位
 void player::load_sprite_sequence(const QStringList &idle, const QStringList &run, const QStringList &attack) {
@@ -725,14 +776,15 @@ void player::load_sprite_sequence(const QStringList &idle, const QStringList &ru
     // 目标显示尺寸：按你的角色宽高常量来（等比缩放）
     const QSize target(GameConstants::PLAYER_WIDTH, GameConstants::PLAYER_HEIGHT);
 
-    // 工具：把文件列表加载为“等比缩小后的”帧序列（平滑）
+    // 工具：把文件列表加载为"等比缩小后的"帧序列（平滑）
     auto loadFrames = [&](const QStringList& paths, QVector<QPixmap>& out){
         out.clear();
         out.reserve(paths.size());
         for (const QString& p : paths) {
             QPixmap px(p);
             if (px.isNull()) continue;
-            out.push_back(px.scaled(target, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+            // 改为 IgnoreAspectRatio 确保贴图完全填充碰撞框
+            out.push_back(px.scaled(target, Qt::IgnoreAspectRatio, Qt::SmoothTransformation));
         }
     };
 
@@ -751,57 +803,138 @@ void player::load_sprite_sequence(const QStringList &idle, const QStringList &ru
 
     if (first) {
         sprite_item_->setPixmap(*first);
+        const int w = first->width();
+        const int h = first->height();
 
-        // 原点放“底边中点”，镜像时脚不抬起
-        sprite_item_->setTransformOriginPoint(first->width() / 2.0, first->height());
+        // 三件套：中心对齐 + 中心镜像
+        sprite_item_->setOffset(-w/2.0, -h/2.0);            // ① 像素中心 = 局部原点
+        sprite_item_->setTransformOriginPoint(0.0, 0.0);    // ② 以原点为轴
+        sprite_item_->setTransform(QTransform().scale(
+            facing_right_ ? 1.0 : -1.0, 1.0));              // ③ 仅左右镜像
 
-        // 仅左右镜像（X 轴 ±1，Y 轴固定 1）
-        QTransform t;
-        t.scale(facing_right_ ? 1.0 : -1.0, 1.0);
-        sprite_item_->setTransform(t);
-
-        sprite_item_->setPos(0, 0);
+        // 局部原点对到"碰撞框中心"
+        const QRectF& cr = collision_rect_;
+        const QPointF center(cr.x() + cr.width()/2.0,
+                             cr.y() + cr.height()/2.0);
+        sprite_item_->setPos(center);
     }
 
     setBrush(Qt::NoBrush);
     setPen(Qt::NoPen);
 }
+void player::load_air_frames(const QString& jumpDir, const QString& fallDir, const QString& airDir) {
+    auto pickScaled = [&](const QString& dirPath) -> QPixmap {
+        QDir d(dirPath);
+        if (!d.exists()) return {};
+        QStringList files = d.entryList({"*.png","*.PNG"}, QDir::Files, QDir::Name);
+        if (files.isEmpty()) return {};
+        QPixmap px(dirPath + "/" + files.first()); // 资源路径 :/...
+        if (px.isNull()) return {};
+        return px.scaled(QSize(GameConstants::PLAYER_WIDTH, GameConstants::PLAYER_HEIGHT),
+                     Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    };
 
+    frame_jump_ = pickScaled(jumpDir);
+    frame_fall_ = pickScaled(fallDir);
+    frame_air_  = pickScaled(airDir);
+}
 
 QPointF player::attack_fx_local_pos() const {
     Character::Stats stats = character_.getStats();
+
+    // 基于碰撞框中心计算攻击位置
     qreal attack_x_local = facing_right_
         ? (collision_rect_.x() + collision_rect_.width())
         : (collision_rect_.x() - stats.attackWidth);
-    qreal attack_y_local = collision_rect_.y()
-        + collision_rect_.height()/2.0 - stats.attackHeight/2.0;
+
+    // 垂直居中于碰撞框
+    qreal attack_y_local = collision_rect_.y() +
+                          (collision_rect_.height() - stats.attackHeight) / 2.0;
+
     return QPointF(attack_x_local, attack_y_local);
 }
 
 void player::update_animation(qreal delta_time) {
-    // 选取序列：攻击 > 跑步(地面且有速度) > 待机
-    const QVector<QPixmap>* frames = nullptr;
+    if (!sprite_item_) return;
+
+    // 小工具：设置像素 + 水平镜像 + 中心对齐到碰撞框中心
+    auto applyPixmap = [&](const QPixmap& px) {
+        if (px.isNull()) return;
+        const int w = px.width(), h = px.height();
+
+        sprite_item_->setPixmap(px);
+
+        // 统一使用与 load_sprite_sequence 相同的方法
+        sprite_item_->setOffset(-w/2.0, -h/2.0);
+        sprite_item_->setTransformOriginPoint(0.0, 0.0);
+        sprite_item_->setTransform(QTransform().scale(facing_right_ ? 1.0 : -1.0, 1.0));
+
+        // 对齐到碰撞框中心
+        const QRectF& cr = collision_rect_;
+        const QPointF center(cr.x() + cr.width()/2.0, cr.y() + cr.height()/2.0);
+        sprite_item_->setPos(center);
+    };
+
+    AnimState state = AnimState::None;
+    const QVector<QPixmap>* seq = nullptr;
+
+    // 1) 攻击（角色主身动画，与你的 attack 特效 attack_sprite_item_ 无冲突）
     if (is_attacking_ && !frames_attack_.isEmpty()) {
-        frames = &frames_attack_;
-    } else if (qAbs(velocity_x) > 5.0 && is_on_ground && !frames_run_.isEmpty()) {
-        frames = &frames_run_;
-    } else if (!frames_idle_.isEmpty()) {
-        frames = &frames_idle_;
-    } else if (!frames_run_.isEmpty()) {
-        frames = &frames_run_;
+        state = AnimState::Attack;
+        seq   = &frames_attack_;
     }
-    if (!sprite_item_ || !frames || frames->isEmpty()) return;
+    else if (!is_on_ground && air_time_ > GameConstants::SHARED_DEFEND_AIR_ALLOWANCE) {
+        // 2) 空中三态（单帧）
+        const qreal eps = 200.0; // 降低速度阈值，让动画更容易触发
+        if (velocity_y < -eps && !frame_jump_.isNull()) {
+            state = AnimState::Jump;
+        } else if (velocity_y >  eps && !frame_fall_.isNull()) {
+            state = AnimState::Fall;
+        } else if (!frame_air_.isNull()) {
+            state = AnimState::Air;
+        }
+    }
+    else {
+        // 3) 地面
+        if (qAbs(velocity_x) >= 100.0) {
+            state = AnimState::Run;
+            seq = &frames_run_;
+        } else{
+            state = AnimState::Idle;
+            seq = &frames_idle_;
+        }
+    }
+
+    // 状态切换时，重置序列计时与索引，避免半帧进入
+    // 使用成员变量 last_anim_state_ 而不是静态变量
+    if (state != last_anim_state_) {
+        anim_index_ = 0;
+        anim_timer_ = 0.0;
+        last_anim_state_ = state;
+    }
+
+    // 空中三态是单帧，直接贴图返回
+    if (state == AnimState::Jump) {
+        applyPixmap(frame_jump_);
+        return;
+    }
+    if (state == AnimState::Fall) {
+        applyPixmap(frame_fall_);
+        return;
+    }
+    if (state == AnimState::Air)  {
+        applyPixmap(frame_air_ );
+        return;
+    }
+
+    // 跑步 / 待机 / 攻击：推进序列
+    if (!seq || seq->isEmpty()) return;
 
     anim_timer_ += delta_time;
     if (anim_timer_ >= anim_interval_) {
-        anim_timer_ -= anim_interval_;
-        anim_index_ = (anim_index_ + 1) % frames->size();
-        const QPixmap &px = frames->at(anim_index_);
-        sprite_item_->setPixmap(px);
-        sprite_item_->setTransformOriginPoint(px.width()/2.0, px.height()); // 底边中点
-        QTransform t;
-        t.scale(facing_right_ ? 1.0 : -1.0, 1.0); // 仅水平翻转
-        sprite_item_->setTransform(t);
-        sprite_item_->setPos(0, 0);
+        anim_timer_ = 0.0;  // 重置计时器，不累积
+        anim_index_ = (anim_index_ + 1) % seq->size();
     }
+
+    applyPixmap(seq->at(anim_index_));
 }

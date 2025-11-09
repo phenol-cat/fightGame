@@ -13,8 +13,8 @@ namespace GameConstants {
     constexpr qreal WALL_THICKNESS = 5.0;       // 墙壁厚度
 
     // 玩家尺寸相关常量
-    constexpr qreal PLAYER_WIDTH = 50.0;         // 玩家宽度
-    constexpr qreal PLAYER_HEIGHT = 50.0;        // 玩家高度
+    constexpr qreal PLAYER_WIDTH = 80.0;         // 玩家宽度
+    constexpr qreal PLAYER_HEIGHT = 80.0;        // 玩家高度
 
     // 窗口尺寸相关常量
     constexpr qreal WINDOW_WIDTH = SCENE_WIDTH * 0.8;      // 窗口宽度

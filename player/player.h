@@ -27,6 +27,12 @@ public:
         orange = 5
     };
 
+    enum class AnimKind { Idle, Run, Jump, Fall, Air };
+    AnimKind anim_kind_ = AnimKind::Idle;
+
+    // 动画状态枚举
+    enum class AnimState { None, Attack, Jump, Fall, Air, Run, Idle };
+
     player(qreal x, qreal y, int characterId, QGraphicsItem *parent = nullptr);
 
     QRectF get_next_entity_rect(qreal new_x, qreal new_y) const;
@@ -114,7 +120,9 @@ public:
     int get_character_id() const { return character_.getId(); }
     QString get_character_name() const { return character_.getName(); }
     Character::Stats get_stats() const { return character_.getStats(); }
-
+    void load_air_frames(const QString& upDir,
+                         const QString& downDir,
+                         const QString& airDir);
     //从外部加载序列帧（待机/跑步/攻击）
     void load_sprite_sequence(const QStringList &idle, const QStringList &run, const QStringList &attack);
 protected:
@@ -193,7 +201,6 @@ private:
     bool color_changed_ = false;                // 标记颜色是否已改变
 
     // 渲染/动画
-    enum class AnimState { Idle, Run, Attack };
     void update_animation(qreal delta_time);
     QPointF attack_fx_local_pos() const;
 
@@ -203,10 +210,15 @@ private:
     QVector<QPixmap> frames_idle_;
     QVector<QPixmap> frames_run_;
     QVector<QPixmap> frames_attack_;
+    QPixmap frame_jump_;     // 上升单帧
+    QPixmap frame_fall_;   // 下降单帧
+    QPixmap frame_air_;   // 空中悬停单帧（顶点/泛用）
 
+    // 动画状态变量 - 每个实例独立
     int    anim_index_    = 0;
     qreal  anim_timer_    = 0.0;
-    qreal  anim_interval_ = 0.08;   // 每帧时长（秒）
+    qreal  anim_interval_ = 0.16;   // 每帧时长（秒）
+    AnimState last_anim_state_ = AnimState::None;  // 上一次动画状态
 
     int    attack_anim_index_ = 0;
     qreal  attack_anim_timer_ = 0.0;

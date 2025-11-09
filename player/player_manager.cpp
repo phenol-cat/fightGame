@@ -14,24 +14,47 @@
 static QStringList listPngs(const QString& folder) {
     QDir dir(folder);
     if (!dir.exists()) return {};
-    QStringList filters; filters << "*.png" << "*.PNG";
-    QFileInfoList infos = dir.entryInfoList(filters, QDir::Files, QDir::Name);
-    QStringList out; out.reserve(infos.size());
-    for (const QFileInfo &fi : infos) out << fi.absoluteFilePath();
-    return out;
+    // 资源系统里也能列出文件名
+    QStringList names = dir.entryList({"*.png","*.PNG"}, QDir::Files, QDir::Name);
+    for (QString &name : names) name = folder + "/" + name; // 拼回成 :/assets/... 路径
+    return names;
 }
 
-static void loadSpritesFor(class player* p, int charId) {
-    const QString base = QStringLiteral(":/characters/%1").arg(charId);
-    const QString idleDir   = base + "/idle";
-    const QString runDir    = base + "/run";
-    const QString attackDir = base + "/attack";
-    p->load_sprite_sequence(
-    listPngs(idleDir),
-    listPngs(runDir),
-    listPngs(attackDir)
-    );
+// 取“目录里的第一张图”
+static QPixmap oneFrame(const QString& dir) {
+    const QStringList files = listPngs(dir);
+    if (!files.isEmpty()) return QPixmap(files.first());
+    return QPixmap(); // 没有就空
 }
+static void loadSpritesFor(class player* p, int charId) {
+    // 和你的 qrc 对应：<qresource prefix="/assets/characters">
+    const QString base = QStringLiteral(":/characters/%1").arg(charId);
+
+    const QString idleDir    = base + "/idle";
+    const QString runDir     = base + "/run";
+    const QString attackDir  = base + "/attack";
+
+    // 兼容两套命名：优先 jump/fall/air；没有就用 up/down/air
+    const QString jumpA = base + "/jump";
+    const QString fallA = base + "/fall";
+    const QString airA  = base + "/air";
+
+    const QString upB   = base + "/up";
+    const QString downB = base + "/down";
+
+    const QString jumpDir = QDir(jumpA).exists() ? jumpA : upB;
+    const QString fallDir = QDir(fallA).exists() ? fallA : downB;
+    const QString airDir  = QDir(airA ).exists() ? airA  : (base + "/air"); // air 就按 air
+
+    p->load_sprite_sequence(
+        listPngs(idleDir),
+        listPngs(runDir),
+        listPngs(attackDir)
+    );
+    // 这里你已经把 load_air_frames 改为 public 了
+    p->load_air_frames(jumpDir, fallDir, airDir);
+}
+
 // 构造函数
 PlayerManager::PlayerManager(QObject *parent)
     : QObject(parent) {
