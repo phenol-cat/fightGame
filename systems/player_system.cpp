@@ -117,8 +117,8 @@ void PlayerManager::initializePlayers(QGraphicsScene *scene) {
     qreal player1_width = player_1_->get_width();
     qreal player1_height = player_1_->get_height();
     
-    player_1_->setPos(GameConstants::PLAYER1_START_X - player1_width / 2,
-                     GameConstants::PLAYER1_START_Y - player1_height / 2);
+    player_1_->setPos(GameConstants::PLAYER1_START_X,
+                     GameConstants::PLAYER1_START_Y);
     player_1_->set_initial_position(GameConstants::PLAYER1_START_X - player1_width / 2,
                                    GameConstants::PLAYER1_START_Y - player1_height / 2);
     scene->addItem(player_1_);

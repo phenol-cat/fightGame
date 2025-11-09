@@ -51,8 +51,6 @@ player_entity::player_entity(qreal x, qreal y, int characterId, QGraphicsItem *p
 // 初始化玩家外观
 void player_entity::init_player() {
     // 矩形仅用于碰撞，默认不绘制
-    QColor color = character_.getColor();
-    original_color_ = color;  // 保存原始颜色（用于无PNG回退）
     setBrush(Qt::NoBrush);
     setPen(Qt::NoPen);
 
@@ -63,37 +61,15 @@ void player_entity::init_player() {
     }
 }
 
-// 颜色系统
-QColor player_entity::get_color_by_type(player_color color_type) {
-    switch (color_type) {
-        case player_color::blue:
-            return QColor(65, 105, 225);
-        case player_color::red:
-            return QColor(220, 20, 60);
-        case player_color::green:
-            return QColor(34, 139, 34);
-        case player_color::yellow:
-            return QColor(255, 215, 0);
-        case player_color::purple:
-            return QColor(147, 112, 219);
-        case player_color::orange:
-            return QColor(255, 140, 0);
-        default:
-            return Qt::white;
-    }
-}
-
-// 更新防御状态颜色
+// 更新防御状态透明度
 void player_entity::update_defend_color() {
     if (is_defending_ && !color_changed_) {
-        // 进入防御状态，改变颜色
+        // 进入防御状态，降低透明度
         if (sprite_item_) sprite_item_->setOpacity(0.7);
-        else setBrush(QBrush(defend_color_));
         color_changed_ = true;
     } else if (!is_defending_ && color_changed_) {
-        // 退出防御状态，恢复原始颜色
+        // 退出防御状态，恢复透明度
         if (sprite_item_) sprite_item_->setOpacity(1.0);
-        else setBrush(QBrush(original_color_));
         color_changed_ = false;
     }
 }
@@ -277,7 +253,7 @@ void player_entity::set_defend(bool defending) {
     }
 
     is_defending_ = defending;
-    update_defend_color(); // 更新颜色状态
+    update_defend_color(); // 更新透明度状态
 }
 
 void player_entity::take_damage(int damage) {
@@ -737,7 +713,7 @@ void player_entity::load_air_frames(const QString& jumpDir, const QString& fallD
 void player_entity::update_animation(qreal delta_time) {
     if (!sprite_item_) return;
 
-    // 小工具：使用统一的变换函数
+    // 变换函数
     auto applyPixmap = [&](const QPixmap& px) {
         applySpriteTransform(sprite_item_, px, facing_right_, collision_rect_);
     };
@@ -745,14 +721,14 @@ void player_entity::update_animation(qreal delta_time) {
     AnimState state = AnimState::None;
     const QVector<QPixmap>* seq = nullptr;
 
-    // 1) 攻击（角色主身动画，与你的 attack 特效 attack_sprite_item_ 无冲突）
+    // 攻击
     if (is_attacking_ && !frames_attack_.isEmpty()) {
         state = AnimState::Attack;
         seq   = &frames_attack_;
     }
+    // 空中
     else if (!is_on_ground && air_time_ > GameConstants::SHARED_DEFEND_AIR_ALLOWANCE) {
-        // 2) 空中三态（单帧）
-        const qreal eps = 200.0; // 降低速度阈值，让动画更容易触发
+        const qreal eps = 200.0;
         if (velocity_y < -eps && !frame_jump_.isNull()) {
             state = AnimState::Jump;
         } else if (velocity_y >  eps && !frame_fall_.isNull()) {
@@ -761,8 +737,8 @@ void player_entity::update_animation(qreal delta_time) {
             state = AnimState::Air;
         }
     }
+    // 地面
     else {
-        // 3) 地面
         if (qAbs(velocity_x) >= 100.0 && !frames_run_.isEmpty()) {
             state = AnimState::Run;
             seq = &frames_run_;
@@ -772,14 +748,14 @@ void player_entity::update_animation(qreal delta_time) {
         }
     }
 
-    // 状态切换时，重置序列计时与索引，避免半帧进入
+    // 状态切换
     if (state != last_anim_state_) {
         anim_index_ = 0;
         anim_timer_ = 0.0;
         last_anim_state_ = state;
     }
 
-    // 空中三态是单帧，直接贴图返回
+    // 空中
     if (state == AnimState::Jump) {
         applyPixmap(frame_jump_);
         return;
@@ -793,12 +769,11 @@ void player_entity::update_animation(qreal delta_time) {
         return;
     }
 
-    // 跑步 / 待机 / 攻击：推进序列
     if (!seq || seq->isEmpty()) return;
 
     anim_timer_ += delta_time;
     if (anim_timer_ >= Character::ANIM_INTERVAL) {
-        anim_timer_ = 0.0;  // 重置计时器，不累积
+        anim_timer_ = 0.0;  // 重置计时器
         anim_index_ = (anim_index_ + 1) % seq->size();
     }
 
@@ -810,10 +785,9 @@ QPointF player_entity::attack_fx_local_pos() const {
 
     // 基于碰撞框中心计算攻击位置
     qreal attack_x_local = facing_right_
-        ? (collision_rect_.x() + collision_rect_.width())
-        : (collision_rect_.x() - stats.attackWidth);
+    ? collision_rect_.width()
+    : -stats.attackWidth;
 
-    // 垂直居中于碰撞框
     qreal attack_y_local = collision_rect_.y() +
                           (collision_rect_.height() - stats.attackHeight) / 2.0;
 
@@ -863,11 +837,10 @@ void player_entity::respawn() {
     dash_timer_ = 0.0;
     dash_cooldown_timer_ = 0.0;
 
-    // 重置防御状态和颜色
+    // 重置防御状态和透明度
     is_defending_ = false;
     if (color_changed_) {
         if (sprite_item_) sprite_item_->setOpacity(1.0);
-        else setBrush(QBrush(original_color_));
         color_changed_ = false;
     }
 

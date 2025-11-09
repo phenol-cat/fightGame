@@ -21,7 +21,7 @@ void settings::init_ui() {
 }
 
 void settings::create_title() {
-    title_text_ = new QGraphicsTextItem("Game Settings");
+    title_text_ = new QGraphicsTextItem("游戏设置");
     QFont title_font("Arial", 48, QFont::Bold);
     title_text_->setFont(title_font);
     title_text_->setDefaultTextColor(Qt::white);
@@ -37,7 +37,6 @@ void settings::create_buttons() {
     ConfigManager& config = ConfigManager::getInstance();
     QSize buttonSize = config.getButtonSize();
     QColor buttonColor = config.getButtonColor();
-    QColor buttonHoverColor = config.getButtonHoverColor();
     QColor textColor = config.getTextColor();
 
     qreal button_width = buttonSize.width();
@@ -47,7 +46,7 @@ void settings::create_buttons() {
     back_button_->setBrush(QBrush(buttonColor));
     back_button_->setPen(QPen(Qt::white, 2));
 
-    back_text_ = new QGraphicsTextItem("Back to Main Menu");
+    back_text_ = new QGraphicsTextItem("返回主菜单");
     QFont button_font("Arial", 20, QFont::Bold);
     back_text_->setFont(button_font);
     back_text_->setDefaultTextColor(textColor);

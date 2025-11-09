@@ -21,7 +21,7 @@ void main_menu::init_ui() {
 }
 
 void main_menu::create_title() {
-    title_text_ = new QGraphicsTextItem("2D Fighting Game");
+    title_text_ = new QGraphicsTextItem("南苏争霸");
     QFont title_font("Arial", 48, QFont::Bold);
     title_text_->setFont(title_font);
     title_text_->setDefaultTextColor(Qt::white);
@@ -47,7 +47,7 @@ void main_menu::create_buttons() {
     start_button_->setBrush(QBrush(buttonColor));
     start_button_->setPen(QPen(Qt::white, 2));
 
-    start_text_ = new QGraphicsTextItem("Start Game");
+    start_text_ = new QGraphicsTextItem("开始游戏");
     QFont button_font("Arial", 20, QFont::Bold);
     start_text_->setFont(button_font);
     start_text_->setDefaultTextColor(textColor);
@@ -69,7 +69,7 @@ void main_menu::create_buttons() {
     settings_button_->setBrush(QBrush(buttonColor));
     settings_button_->setPen(QPen(Qt::white, 2));
 
-    settings_text_ = new QGraphicsTextItem("Settings");
+    settings_text_ = new QGraphicsTextItem("设置");
     settings_text_->setFont(button_font);
     settings_text_->setDefaultTextColor(textColor);
 
@@ -89,7 +89,7 @@ void main_menu::create_buttons() {
     exit_button_->setBrush(QBrush(buttonColor));
     exit_button_->setPen(QPen(Qt::white, 2));
 
-    exit_text_ = new QGraphicsTextItem("Exit Game");
+    exit_text_ = new QGraphicsTextItem("退出游戏");
     exit_text_->setFont(button_font);
     exit_text_->setDefaultTextColor(textColor);
 

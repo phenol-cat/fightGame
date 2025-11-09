@@ -14,7 +14,6 @@
 class player_entity : public QGraphicsRectItem {
 public:
     // 枚举类型定义
-    enum class player_color { blue, red, green, yellow, purple, orange };
     enum class AnimKind { Idle, Run, Jump, Fall, Air };
     enum class AnimState { None, Attack, Jump, Fall, Air, Run, Idle };
 
@@ -77,7 +76,6 @@ public:
     // 动画和外观
     void load_sprite_sequence(const QStringList &idle, const QStringList &run, const QStringList &attack);
     void load_air_frames(const QString& jumpDir, const QString& fallDir, const QString& airDir);
-    static QColor get_color_by_type(player_color color_type);
 
     // 输入处理
     void set_attack_key(bool pressed);
@@ -160,11 +158,11 @@ private:
     bool trigger_drop_ = false;
 
     // 外观和动画
-    QColor original_color_;
-    QColor defend_color_ = Qt::gray;
     bool color_changed_ = false;
 
+    // 角色主身精灵，负责Idle、Run、Jump等常规动画
     QGraphicsPixmapItem* sprite_item_ = nullptr;
+    // 攻击特效精灵，专门显示攻击动作，与主身分离
     QGraphicsPixmapItem* attack_sprite_item_ = nullptr;
 
     // 动画帧

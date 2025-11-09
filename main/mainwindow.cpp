@@ -1,4 +1,6 @@
 #include "mainwindow.h"
+
+#include <iostream>
 #include <QApplication>
 #include <QFile>
 #include <QGraphicsLineItem>
@@ -323,10 +325,13 @@ void main_window::update_camera() {
 
     if (!player1 || !player2) return;
 
-    qreal p1_x = player1->x() + player1->rect().width() / 2.0;
-    qreal p2_x = player2->x() + player2->rect().width() / 2.0;
-    qreal p1_y = player1->y() + player1->rect().height() / 2.0;
-    qreal p2_y = player2->y() + player2->rect().height() / 2.0;
+    QRectF player1_collision = player1->mapToScene(player1->get_collision_rect()).boundingRect();
+    QRectF player2_collision = player2->mapToScene(player2->get_collision_rect()).boundingRect();
+
+    qreal p1_x = player1_collision.center().x();
+    qreal p2_x = player2_collision.center().x();
+    qreal p1_y = player1_collision.center().y();
+    qreal p2_y = player2_collision.center().y();
 
     qreal min_x = qMin(p1_x, p2_x);
     qreal max_x = qMax(p1_x, p2_x);

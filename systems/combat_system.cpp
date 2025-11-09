@@ -32,9 +32,9 @@ QPainterPath combat_system::getAttackRange(player_entity* attacker) {
     // 统一计算攻击位置
     qreal attack_x;
     if (attacker->is_facing_right()) {
-        attack_x = attacker->x() + collision_rect.x() + collision_rect.width();
+        attack_x = attacker->x() + collision_rect.width();  // 从右侧边界开始
     } else {
-        attack_x = attacker->x() + collision_rect.x() - stats.attackWidth;
+        attack_x = attacker->x() - stats.attackWidth;       // 从左侧边界向左延伸
     }
 
     qreal attack_y = attacker->y() +

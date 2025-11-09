@@ -7,9 +7,15 @@
         <file alias="0/run/0.png">assets/characters/0/run/0.png</file>
         <file alias="0/run/1.png">assets/characters/0/run/1.png</file>
         <file alias="0/run/2.png">assets/characters/0/run/2.png</file>
+        <file alias="0/run/3.png">assets/characters/0/run/3.png</file>
+        <file alias="0/run/4.png">assets/characters/0/run/4.png</file>
+        <file alias="0/run/5.png">assets/characters/0/run/5.png</file>
+        <file alias="0/run/6.png">assets/characters/0/run/6.png</file>
+        <file alias="0/run/7.png">assets/characters/0/run/7.png</file>
+        <file alias="0/run/8.png">assets/characters/0/run/8.png</file>
         <file alias="0/idle/0.png">assets/characters/0/idle/0.png</file>
-        <file alias="0/up/0.png">assets/characters/0/jump/0.png</file>
-        <file alias="0/down/0.png">assets/characters/0/fall/0.png</file>
+        <file alias="0/jump/0.png">assets/characters/0/jump/0.png</file>
+        <file alias="0/fall/0.png">assets/characters/0/fall/0.png</file>
         <file alias="0/air/0.png">assets/characters/0/air/0.png</file>
     </qresource>
 </RCC>

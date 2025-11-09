@@ -10,25 +10,11 @@ class ConfigManager {
 public:
     static ConfigManager& getInstance();
 
+    // UI相关配置（保留）
     QSize getButtonSize() const;
-    
     QColor getButtonColor() const;
     QColor getButtonHoverColor() const;
     QColor getTextColor() const;
-    
-    qreal getPlayerMaxSpeed() const;
-    qreal getPlayerFriction() const;
-    qreal getPlayerJumpVelocity() const;
-    qreal getGravity() const;
-    qreal getPlayerAcceleration() const;
-    
-    qreal getAttackWidth() const;
-    qreal getAttackHeight() const;
-    qreal getAttackDuration() const;
-    qreal getAttackCooldown() const;
-    int getAttackDamage() const;
-    
-    int getMaxHealth() const;
 
 private:
     ConfigManager() = default;

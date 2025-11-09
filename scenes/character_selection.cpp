@@ -22,7 +22,7 @@ void character_selection::init_ui() {
 }
 
 void character_selection::create_title() {
-    title_text_ = new QGraphicsTextItem("Select Characters");
+    title_text_ = new QGraphicsTextItem("选择角色");
     QFont title_font("Arial", 48, QFont::Bold);
     title_text_->setFont(title_font);
     title_text_->setDefaultTextColor(Qt::white);
@@ -37,11 +37,11 @@ void character_selection::create_title() {
 void character_selection::create_character_selection() {
     QFont label_font("Arial", 20, QFont::Bold);
 
-    player_labels_[0] = new QGraphicsTextItem("Player 1: Select Character");
+    player_labels_[0] = new QGraphicsTextItem("玩家 1: 选择角色");
     player_labels_[0]->setFont(label_font);
     player_labels_[0]->setDefaultTextColor(Qt::white);
 
-    player_labels_[1] = new QGraphicsTextItem("Player 2: Select Character");
+    player_labels_[1] = new QGraphicsTextItem("玩家 2: 选择角色");
     player_labels_[1]->setFont(label_font);
     player_labels_[1]->setDefaultTextColor(Qt::white);
 
@@ -110,7 +110,7 @@ void character_selection::create_buttons() {
     confirm_button_->setPen(QPen(Qt::white, 2));
     confirm_button_->setVisible(true);  // 初始可见
 
-    confirm_text_ = new QGraphicsTextItem("Confirm");
+    confirm_text_ = new QGraphicsTextItem("确认");
     QFont button_font("Arial", 20, QFont::Bold);
     confirm_text_->setFont(button_font);
     confirm_text_->setDefaultTextColor(textColor);
@@ -135,7 +135,7 @@ void character_selection::create_buttons() {
     change_button_->setPen(QPen(Qt::white, 2));
     change_button_->setVisible(false);  // 初始隐藏
 
-    change_text_ = new QGraphicsTextItem("Change Selection");
+    change_text_ = new QGraphicsTextItem("更换选角");
     change_text_->setFont(button_font);
     change_text_->setDefaultTextColor(textColor);
     change_text_->setVisible(false);
@@ -157,7 +157,7 @@ void character_selection::create_buttons() {
     start_button_->setPen(QPen(Qt::white, 2));
     start_button_->setVisible(false);
 
-    start_text_ = new QGraphicsTextItem("Start Game");
+    start_text_ = new QGraphicsTextItem("开始游戏");
     start_text_->setFont(button_font);
     start_text_->setDefaultTextColor(textColor);
     start_text_->setVisible(false);
@@ -179,7 +179,7 @@ void character_selection::create_buttons() {
     back_button_->setBrush(QBrush(buttonColor));
     back_button_->setPen(QPen(Qt::white, 2));
 
-    back_text_ = new QGraphicsTextItem("Back");
+    back_text_ = new QGraphicsTextItem("返回");
     back_text_->setFont(button_font);
     back_text_->setDefaultTextColor(textColor);
 
