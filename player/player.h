@@ -8,6 +8,10 @@
 #include <QGraphicsRectItem>
 #include <QKeyEvent>
 #include <QColor>
+#include <QGraphicsPixmapItem>
+#include <QVector>
+#include <QStringList>
+#include <QPixmap>
 #include "character.h"
 #include "game_constants.h"
 
@@ -111,6 +115,8 @@ public:
     QString get_character_name() const { return character_.getName(); }
     Character::Stats get_stats() const { return character_.getStats(); }
 
+    //从外部加载序列帧（待机/跑步/攻击）
+    void load_sprite_sequence(const QStringList &idle, const QStringList &run, const QStringList &attack);
 protected:
     bool is_on_ground = false;
     Character character_;
@@ -185,6 +191,25 @@ private:
     QColor original_color_;                     // 原始颜色
     QColor defend_color_ = Qt::gray;            // 防御状态颜色
     bool color_changed_ = false;                // 标记颜色是否已改变
+
+    // 渲染/动画
+    enum class AnimState { Idle, Run, Attack };
+    void update_animation(qreal delta_time);
+    QPointF attack_fx_local_pos() const;
+
+    QGraphicsPixmapItem* sprite_item_ = nullptr;        // 角色序列帧
+    QGraphicsPixmapItem* attack_sprite_item_ = nullptr; // 攻击特效序列帧
+
+    QVector<QPixmap> frames_idle_;
+    QVector<QPixmap> frames_run_;
+    QVector<QPixmap> frames_attack_;
+
+    int    anim_index_    = 0;
+    qreal  anim_timer_    = 0.0;
+    qreal  anim_interval_ = 0.08;   // 每帧时长（秒）
+
+    int    attack_anim_index_ = 0;
+    qreal  attack_anim_timer_ = 0.0;
 };
 
 #endif

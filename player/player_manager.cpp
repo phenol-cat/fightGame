@@ -7,7 +7,31 @@
 #include "attack_manager.h"
 #include <QSet>
 #include <QGraphicsScene>
+#include <QStringList>
+#include <QDir>
+#include <QFileInfo>
+// —— 静态工具：列目录里的 PNG（按文件名排序）——
+static QStringList listPngs(const QString& folder) {
+    QDir dir(folder);
+    if (!dir.exists()) return {};
+    QStringList filters; filters << "*.png" << "*.PNG";
+    QFileInfoList infos = dir.entryInfoList(filters, QDir::Files, QDir::Name);
+    QStringList out; out.reserve(infos.size());
+    for (const QFileInfo &fi : infos) out << fi.absoluteFilePath();
+    return out;
+}
 
+static void loadSpritesFor(class player* p, int charId) {
+    const QString base = QStringLiteral(":/characters/%1").arg(charId);
+    const QString idleDir   = base + "/idle";
+    const QString runDir    = base + "/run";
+    const QString attackDir = base + "/attack";
+    p->load_sprite_sequence(
+    listPngs(idleDir),
+    listPngs(runDir),
+    listPngs(attackDir)
+    );
+}
 // 构造函数
 PlayerManager::PlayerManager(QObject *parent)
     : QObject(parent) {
@@ -47,6 +71,9 @@ void PlayerManager::initializePlayers(QGraphicsScene *scene) {
     player_2_->set_facing(false);
 
     scene->addItem(player_2_);
+    // 自动为两名玩家按角色ID加载 PNG 序列（idle/run/attack）
+    loadSpritesFor(player_1_, player1_character_);
+    loadSpritesFor(player_2_, player2_character_);
 }
 
 // 清理玩家对象

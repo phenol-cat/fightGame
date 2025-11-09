@@ -1,7 +1,13 @@
 <RCC version="1.0">
-    <qresource prefix="/assets">
-        <file>assets/background1.png</file>
-        <file>assets/background2.png</file>
-        <file>assets/background3.png</file>
+    <qresource prefix="/backgrounds">
+        <file alias="1.png">assets/background1.png</file>
+        <file alias="2.png">assets/background2.png</file>
+        <file alias="3.png">assets/background3.png</file>
+    </qresource>
+
+    <qresource prefix="/characters">
+        <file alias="0/run/0.png">assets/characters/0/run/0.png</file>
+        <file alias="0/run/1.png">assets/characters/0/run/1.png</file>
+        <file alias="0/run/2.png">assets/characters/0/run/2.png</file>
     </qresource>
 </RCC>

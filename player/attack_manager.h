@@ -13,8 +13,8 @@ enum class ShapeType {
     Rectangle
 };
 
-// 返回圆形或矩形的 QPainterPath
-QPainterPath createShape(ShapeType type, const QPointF &center, qreal size);
+// 返回圆形或矩形的 QPainterPath（宽高）
+QPainterPath createShape(ShapeType type, const QPointF &center, qreal width, qreal height);
 
 class attack_manager : public QObject{
 public:

@@ -129,7 +129,7 @@ void main_window::initialize_scene() {
     game_scene_ = new QGraphicsScene(this);
     game_scene_->setSceneRect(0, 0, GameConstants::SCENE_WIDTH, GameConstants::SCENE_HEIGHT);
 
-    QPixmap bg(":/assets/background1.png");
+    QPixmap bg(":/backgrounds/1.png");
     if (!bg.isNull()) {
         // 直接缩放图片到场景大小（16:9）
         bg = bg.scaled(GameConstants::SCENE_WIDTH, GameConstants::SCENE_HEIGHT,
