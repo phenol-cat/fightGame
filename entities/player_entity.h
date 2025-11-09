@@ -1,0 +1,186 @@
+#ifndef PLAYER_H
+#define PLAYER_H
+
+#include <QGraphicsRectItem>
+#include <QKeyEvent>
+#include <QColor>
+#include <QGraphicsPixmapItem>
+#include <QVector>
+#include <QStringList>
+#include <QPixmap>
+#include "character_definition.h"
+#include "../common/game_constants.h"
+
+class player_entity : public QGraphicsRectItem {
+public:
+    // 枚举类型定义
+    enum class player_color { blue, red, green, yellow, purple, orange };
+    enum class AnimKind { Idle, Run, Jump, Fall, Air };
+    enum class AnimState { None, Attack, Jump, Fall, Air, Run, Idle };
+
+    // 构造函数
+    player_entity(qreal x, qreal y, int characterId, QGraphicsItem *parent = nullptr);
+
+    // 基本信息获取
+    int get_character_id() const { return character_.getId(); }
+    QString get_character_name() const { return character_.getName(); }
+    Character::Stats get_stats() const { return character_.getStats(); }
+    qreal get_width() const { return character_.getStats().width; }
+    qreal get_height() const { return character_.getStats().height; }
+
+    // 生命值系统
+    int get_health() const { return health_; }
+    int get_max_health() const { return max_health_; }
+    bool is_dead() const { return health_ <= 0; }
+    void take_damage(int damage);
+    void respawn();
+
+    // 精力值系统
+    int get_energy() const { return static_cast<int>(energy_); }
+    int get_max_energy() const { return static_cast<int>(max_energy_); }
+    bool has_enough_energy(int cost) const { return energy_ >= static_cast<float>(cost); }
+    void consume_energy(int amount);
+    void update_energy(qreal delta_time);
+
+    // 移动控制系统
+    void move_left();
+    void move_right();
+    void move_up();
+    void move_down();
+    void accelerate_x(qreal acc);
+    void accelerate_y(qreal acc);
+
+    // 战斗系统
+    void attack();
+    void dash();
+    void set_defend(bool defending);
+    bool is_attacking() const { return is_attacking_; }
+    bool is_dashing() const { return is_dashing_; }
+    bool is_defending() const { return is_defending_; }
+    bool is_in_hit_stun() const { return hit_stun_timer_ > 0.0; }
+
+    // 攻击伤害判定
+    bool can_deal_damage_this_attack() const;
+    void mark_damage_dealt_this_attack();
+    int get_attack_damage() const { return attack_damage_; }
+
+    // 物理和状态更新
+    void update_physics(qreal delta_time);
+    QRectF get_next_entity_rect(qreal new_x, qreal new_y) const;
+
+    // 碰撞系统
+    void set_collision_rect(const QRectF& rect);
+    QRectF get_collision_rect() const;
+    bool get_trigger_drop() const { return trigger_drop_; }
+    void reset_drop_trigger() { trigger_drop_ = false; }
+
+    // 动画和外观
+    void load_sprite_sequence(const QStringList &idle, const QStringList &run, const QStringList &attack);
+    void load_air_frames(const QString& jumpDir, const QString& fallDir, const QString& airDir);
+    static QColor get_color_by_type(player_color color_type);
+
+    // 输入处理
+    void set_attack_key(bool pressed);
+    void set_dash_key(bool pressed);
+    void set_facing(bool facing_right) { facing_right_ = facing_right; }
+    bool is_facing_right() const { return facing_right_; }
+
+    // 初始位置设置
+    void set_initial_position(qreal x, qreal y) {
+        initial_x_ = x;
+        initial_y_ = y;
+    }
+
+    // 冷却时间获取
+    qreal get_attack_cooldown() const { return attack_cooldown_timer_; }
+
+protected:
+    // 物理状态
+    bool is_on_ground = false;
+    int jumps_available = Character::MAX_JUMPS;
+    qreal velocity_x = 0.0;
+    qreal velocity_y = 0.0;
+    qreal acceleration_x = 0.0;
+    qreal acceleration_y = 0.0;
+
+private:
+    // 初始化
+    void init_player();
+    void update_defend_color();
+
+    // 碰撞检测
+    bool check_vertical_collision(qreal new_y, qreal& corrected_y) const;
+    bool check_horizontal_collision(qreal new_x, qreal& corrected_x) const;
+
+    // 状态更新
+    void update_attack(qreal delta_time);
+    void update_dash(qreal delta_time);
+    void update_animation(qreal delta_time);
+
+    // 动画辅助
+    QPointF attack_fx_local_pos() const;
+
+    // 核心数据
+    Character character_;
+    QRectF collision_rect_;
+    qreal initial_x_ = 0.0;
+    qreal initial_y_ = 0.0;
+
+    // 战斗状态
+    bool is_attacking_ = false;
+    bool is_dashing_ = false;
+    bool is_defending_ = false;
+    bool facing_right_ = true;
+    bool has_dealt_damage_this_attack_ = false;
+
+    // 计时器
+    qreal attack_timer_ = 0.0;
+    qreal attack_cooldown_timer_ = 0.0;
+    qreal dash_timer_ = 0.0;
+    qreal dash_cooldown_timer_ = 0.0;
+    qreal hit_stun_timer_ = 0.0;
+    qreal air_time_ = 0.0;
+
+    // 生命值和精力
+    int health_ = 1000;
+    int max_health_ = 1000;
+    int attack_damage_ = 10;
+    float energy_ = 100.0f;
+    float max_energy_ = 100.0f;
+    float energy_recovery_rate_ = 25.0f;
+    float energy_accumulator_ = 0.0f;
+
+    // 精力恢复系统
+    bool can_recover_energy_ = true;
+    qreal energy_recovery_delay_timer_ = 0.0;
+
+    // 输入状态
+    bool is_jump_key_held = false;
+    bool jump_key_was_held_last_frame = false;
+    bool trigger_drop_ = false;
+
+    // 外观和动画
+    QColor original_color_;
+    QColor defend_color_ = Qt::gray;
+    bool color_changed_ = false;
+
+    QGraphicsPixmapItem* sprite_item_ = nullptr;
+    QGraphicsPixmapItem* attack_sprite_item_ = nullptr;
+
+    // 动画帧
+    QVector<QPixmap> frames_idle_;
+    QVector<QPixmap> frames_run_;
+    QVector<QPixmap> frames_attack_;
+    QPixmap frame_jump_;
+    QPixmap frame_fall_;
+    QPixmap frame_air_;
+
+    // 动画状态
+    int anim_index_ = 0;
+    qreal anim_timer_ = 0.0;
+    AnimState last_anim_state_ = AnimState::None;
+    int attack_anim_index_ = 0;
+    qreal attack_anim_timer_ = 0.0;
+};
+
+#endif

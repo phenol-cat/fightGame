@@ -6,7 +6,7 @@
 #include <QGraphicsRectItem>
 #include <QKeyEvent>
 #include <QGraphicsSceneMouseEvent>
-#include "game_constants.h"
+#include "../common/game_constants.h"
 
 class character_select_scene : public QGraphicsScene {
     Q_OBJECT

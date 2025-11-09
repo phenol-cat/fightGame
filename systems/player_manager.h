@@ -5,7 +5,7 @@
 #ifndef PLAYER_MANAGER_H
 #define PLAYER_MANAGER_H
 
-#include "player.h"
+#include "../entities/player_entity.h"
 #include <QSet>
 #include <QObject>
 #include <QMap>
@@ -48,13 +48,13 @@ public:
     // 玩家访问接口
 
     // 获取玩家1对象
-    player* player1() const { return player_1_; }
+    player_entity* player1() const { return player_1_; }
 
     // 获取玩家2对象
-    player* player2() const { return player_2_; }
+    player_entity* player2() const { return player_2_; }
 
     // 获取指定玩家
-    player* getPlayer(PlayerId player_id) const;
+    player_entity* getPlayer(PlayerId player_id) const;
 
     // 状态查询接口
 
@@ -75,14 +75,14 @@ public:
 
 private:
     // 处理单个玩家的输入
-    void processSinglePlayerInput(player *player, const QSet<int> &player_keys, const QSet<int> &pressed_keys);
+    void processSinglePlayerInput(player_entity *player, const QSet<int> &player_keys, const QSet<int> &pressed_keys);
 
     // 更新单个玩家的复活计时器
-    void updateSinglePlayerRespawn(player *player, qreal delta_time, qreal &respawn_timer);
+    void updateSinglePlayerRespawn(player_entity *player, qreal delta_time, qreal &respawn_timer);
 
 private:
-    player *player_1_ = nullptr;
-    player *player_2_ = nullptr;
+    player_entity *player_1_ = nullptr;
+    player_entity *player_2_ = nullptr;
     qreal respawn_timer_1_ = 0.0;
     qreal respawn_timer_2_ = 0.0;
     bool auto_respawn_ = true;

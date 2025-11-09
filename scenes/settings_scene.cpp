@@ -1,5 +1,5 @@
 #include "settings_scene.h"
-#include "config_manager.h"
+#include "../common/config_manager.h"
 #include <QGraphicsSceneMouseEvent>
 #include <QFont>
 #include <QDebug>

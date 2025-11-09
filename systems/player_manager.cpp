@@ -1,6 +1,6 @@
 #include "player_manager.h"
-#include "game_constants.h"
-#include "attack_manager.h"
+#include "../common/game_constants.h"
+#include "combat_system.h"
 #include <QSet>
 #include <QGraphicsScene>
 #include <QStringList>
@@ -65,7 +65,7 @@ static CharacterSprites loadCharacterSprites(int charId) {
 }
 
 // 统一的精灵加载函数
-static void loadSpritesFor(player* p, int charId) {
+static void loadSpritesFor(player_entity* p, int charId) {
     if (!p) return;
 
     CharacterSprites sprites = loadCharacterSprites(charId);
@@ -111,7 +111,7 @@ void PlayerManager::initializePlayers(QGraphicsScene *scene) {
     clearPlayers(scene);
 
     // 创建玩家1（使用选定的角色）
-    player_1_ = new player(0, 0, player1_character_);
+    player_1_ = new player_entity(0, 0, player1_character_);
     
     // 使用玩家实际尺寸计算位置
     qreal player1_width = player_1_->get_width();
@@ -124,7 +124,7 @@ void PlayerManager::initializePlayers(QGraphicsScene *scene) {
     scene->addItem(player_1_);
 
     // 创建玩家2（使用选定的角色）
-    player_2_ = new player(0, 0, player2_character_);
+    player_2_ = new player_entity(0, 0, player2_character_);
     
     // 使用玩家实际尺寸计算位置
     qreal player2_width = player_2_->get_width();
@@ -177,7 +177,7 @@ void PlayerManager::processInput(const QSet<int> &pressed_keys) {
 }
 
 // 处理单个玩家的输入
-void PlayerManager::processSinglePlayerInput(player *player, const QSet<int> &player_keys, const QSet<int> &pressed_keys) {
+void PlayerManager::processSinglePlayerInput(player_entity *player, const QSet<int> &player_keys, const QSet<int> &pressed_keys) {
     if (!player || player->is_dead()) return;
 
     // 处理防御按键释放（先处理释放）
@@ -234,7 +234,7 @@ void PlayerManager::checkRespawn(qreal delta_time) {
 }
 
 // 更新单个玩家的复活计时器
-void PlayerManager::updateSinglePlayerRespawn(player *player, qreal delta_time, qreal &respawn_timer) {
+void PlayerManager::updateSinglePlayerRespawn(player_entity *player, qreal delta_time, qreal &respawn_timer) {
     if (!player) return;
 
     if (player->is_dead()) {
@@ -258,7 +258,7 @@ void PlayerManager::reset() {
 }
 
 // 获取指定玩家
-player* PlayerManager::getPlayer(PlayerId player_id) const {
+player_entity* PlayerManager::getPlayer(PlayerId player_id) const {
     return (player_id == PlayerId::Player1) ? player_1_ : player_2_;
 }
 

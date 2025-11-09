@@ -1,5 +1,5 @@
-#include "attack_manager.h"
-#include "player.h"
+#include "combat_system.h"
+#include "../entities/player_entity.h"
 
 QPainterPath createShape(ShapeType type, const QPointF &center, qreal width , qreal height) {
     QPainterPath path;
@@ -20,9 +20,9 @@ QPainterPath createShape(ShapeType type, const QPointF &center, qreal width , qr
     return path;
 }
 
-attack_manager::attack_manager(QObject * parent): QObject(parent){}
+combat_system::combat_system(QObject * parent): QObject(parent){}
 
-QPainterPath attack_manager::getAttackRange(player* attacker) {
+QPainterPath combat_system::getAttackRange(player_entity* attacker) {
     if (!attacker->is_attacking()) return QPainterPath();
 
     int id = attacker->get_character_id();

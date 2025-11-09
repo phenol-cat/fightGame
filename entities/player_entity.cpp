@@ -1,9 +1,5 @@
-//
-// Created by shu18 on 25-10-19.
-//
-
-#include "player.h"
-#include "platform.h"
+#include "player_entity.h"
+#include "platform_entity.h"
 #include <QBrush>
 #include <QPen>
 #include <QGraphicsScene>
@@ -31,7 +27,8 @@ static inline void applySpriteTransform(QGraphicsPixmapItem* item,
     item->setPos(center);
 }
 
-player::player(qreal x, qreal y, int characterId, QGraphicsItem *parent)
+// 构造函数和初始化
+player_entity::player_entity(qreal x, qreal y, int characterId, QGraphicsItem *parent)
     : QGraphicsRectItem(0, 0, get_width(), get_height(), parent), character_(Character::getCharacterById(characterId)){
     setPos(x, y);
     initial_x_ = x;
@@ -52,7 +49,7 @@ player::player(qreal x, qreal y, int characterId, QGraphicsItem *parent)
 }
 
 // 初始化玩家外观
-void player::init_player() {
+void player_entity::init_player() {
     // 矩形仅用于碰撞，默认不绘制
     QColor color = character_.getColor();
     original_color_ = color;  // 保存原始颜色（用于无PNG回退）
@@ -66,23 +63,8 @@ void player::init_player() {
     }
 }
 
-// 更新防御状态颜色
-void player::update_defend_color() {
-    if (is_defending_ && !color_changed_) {
-        // 进入防御状态，改变颜色
-        if (sprite_item_) sprite_item_->setOpacity(0.7);
-        else setBrush(QBrush(defend_color_));
-        color_changed_ = true;
-    } else if (!is_defending_ && color_changed_) {
-        // 退出防御状态，恢复原始颜色
-        if (sprite_item_) sprite_item_->setOpacity(1.0);
-        else setBrush(QBrush(original_color_));
-        color_changed_ = false;
-    }
-}
-
-// 设定不同颜色类型
-QColor player::get_color_by_type(player_color color_type) {
+// 颜色系统
+QColor player_entity::get_color_by_type(player_color color_type) {
     switch (color_type) {
         case player_color::blue:
             return QColor(65, 105, 225);
@@ -101,17 +83,31 @@ QColor player::get_color_by_type(player_color color_type) {
     }
 }
 
-// 应用水平加速度
-void player::accelerate_x(qreal acc) {
+// 更新防御状态颜色
+void player_entity::update_defend_color() {
+    if (is_defending_ && !color_changed_) {
+        // 进入防御状态，改变颜色
+        if (sprite_item_) sprite_item_->setOpacity(0.7);
+        else setBrush(QBrush(defend_color_));
+        color_changed_ = true;
+    } else if (!is_defending_ && color_changed_) {
+        // 退出防御状态，恢复原始颜色
+        if (sprite_item_) sprite_item_->setOpacity(1.0);
+        else setBrush(QBrush(original_color_));
+        color_changed_ = false;
+    }
+}
+
+// 移动控制系统
+void player_entity::accelerate_x(qreal acc) {
     acceleration_x += acc;
 }
 
-// 应用垂直加速度，用于跳跃和重力
-void player::accelerate_y(qreal acc) {
+void player_entity::accelerate_y(qreal acc) {
     acceleration_y += acc;
 }
 
-void player::move_left() {
+void player_entity::move_left() {
     // 冲刺期间不能改变移动方向
     if (is_dashing_) {
         return;
@@ -129,7 +125,7 @@ void player::move_left() {
     acceleration_x = -current_acceleration;
 }
 
-void player::move_right() {
+void player_entity::move_right() {
     // 冲刺期间不能改变移动方向
     if (is_dashing_) {
         return;
@@ -147,13 +143,11 @@ void player::move_right() {
     acceleration_x = current_acceleration;
 }
 
-// 向上跳跃
-void player::move_up() {
+void player_entity::move_up() {
     is_jump_key_held = true;
 }
 
-// 从单向平台下落
-void player::move_down() {
+void player_entity::move_down() {
     // 防御状态下不允许下落
     if (is_defending_) {
         return;
@@ -165,25 +159,241 @@ void player::move_down() {
     }
 }
 
-// 设置碰撞框
-void player::set_collision_rect(const QRectF& rect) {
+// 战斗系统
+void player_entity::attack() {
+    if (is_dead() || is_dashing_ || is_defending_) return;
+
+    // 缓存Stats
+    Character::Stats stats = character_.getStats();
+
+    // 检查精力是否足够
+    if (!has_enough_energy(stats.attackEnergyCost)) {
+        return;
+    }
+
+    if (attack_cooldown_timer_ <= 0.0 && !is_attacking_) {
+        is_attacking_ = true;
+        attack_timer_ = stats.attackDuration;
+        attack_cooldown_timer_ = stats.attackCooldown;
+
+        // 消耗精力
+        consume_energy(stats.attackEnergyCost);
+
+        // 重置伤害判定标记
+        has_dealt_damage_this_attack_ = false;
+
+        // 创建攻击特效序列帧节点并显示第一帧
+        if (!attack_sprite_item_) {
+            attack_sprite_item_ = new QGraphicsPixmapItem(this);
+            attack_sprite_item_->setZValue(2);
+        }
+        if (!frames_attack_.isEmpty()) {
+            attack_anim_index_ = 0;
+            attack_anim_timer_ = 0.0;
+            const QPixmap &px = frames_attack_.first();
+            attack_sprite_item_->setPixmap(px);
+            const int w = px.width(), h = px.height();
+
+            // 使用统一的变换方法
+            attack_sprite_item_->setOffset(-w/2.0, -h/2.0);
+            attack_sprite_item_->setTransformOriginPoint(0.0, 0.0);
+            attack_sprite_item_->setTransform(QTransform().scale(
+                facing_right_ ? 1.0 : -1.0, 1.0));
+
+            // 对齐到"攻击判定矩形中心"
+            QPointF topLeft = attack_fx_local_pos();
+            QPointF center  = topLeft + QPointF(stats.attackWidth/2.0,
+                                                stats.attackHeight/2.0);
+            attack_sprite_item_->setPos(center);
+
+            attack_sprite_item_->setVisible(true);
+        }
+    }
+}
+
+void player_entity::dash() {
+    // 防御状态下不能冲刺
+    if (is_defending_) {
+        return;
+    }
+
+    if (is_dead() || is_dashing_ || is_in_hit_stun()) return;
+
+    // 缓存Stats
+    Character::Stats stats = character_.getStats();
+
+    // 检查精力是否足够
+    if (!has_enough_energy(stats.dashEnergyCost)) {
+        return;
+    }
+
+    if (dash_cooldown_timer_ <= 0.0) {
+        is_dashing_ = true;
+        dash_timer_ = stats.dashDuration;
+        dash_cooldown_timer_ = stats.dashCooldown;
+
+        // 消耗精力
+        consume_energy(stats.dashEnergyCost);
+
+        // 计算冲刺速度：冲刺距离 / 冲刺持续时间
+        qreal dash_velocity = stats.dashDistance / stats.dashDuration;
+        velocity_x = facing_right_ ? dash_velocity : -dash_velocity;
+
+        // 重置垂直速度，确保冲刺是水平的
+        velocity_y = 0.0;
+
+        // 冲刺期间重置其他可能影响速度的物理量
+        acceleration_x = 0.0;
+    }
+}
+
+void player_entity::set_defend(bool defending) {
+    // 缓存Stats
+    Character::Stats stats = character_.getStats();
+
+    // 检查是否允许防御（使用共享的空中防御时间窗口）
+    bool can_defend = (is_on_ground || air_time_ <= GameConstants::SHARED_DEFEND_AIR_ALLOWANCE) &&
+                      !is_dead() &&
+                      !is_dashing_ &&
+                      !is_in_hit_stun();
+
+    if (!can_defend) {
+        // 不允许防御，强制取消防御状态
+        if (is_defending_) {
+            is_defending_ = false;
+            update_defend_color();
+        }
+        return;
+    }
+
+    // 如果防御状态没有改变，则不做任何事
+    if (is_defending_ == defending) {
+        return;
+    }
+
+    // 如果要进入防御状态但精力为0，则不允许
+    if (defending && energy_ <= 0.0f) {
+        return;
+    }
+
+    is_defending_ = defending;
+    update_defend_color(); // 更新颜色状态
+}
+
+void player_entity::take_damage(int damage) {
+    if (is_dead()) return;
+
+    // 缓存Stats
+    Character::Stats stats = character_.getStats();
+    int final_damage = damage;
+
+    // 防御状态下伤害减免和精力消耗
+    if (is_defending_) {
+        final_damage = static_cast<int>(damage * stats.defendDamageReduction);
+
+        // 防御状态下消耗精力（基于受到的伤害）
+        int energy_cost = static_cast<int>(damage * stats.defendEnergyCostFactor);
+        if (energy_cost > 0) {
+            consume_energy(energy_cost);
+        }
+
+        // 如果精力不足，取消防御状态
+        if (energy_ <= 0.0f) {
+            is_defending_ = false;
+            update_defend_color();
+        }
+
+        health_ -= final_damage;
+        if (health_ < 0) health_ = 0;
+        return;
+    }
+
+    health_ -= final_damage;
+    if (health_ < 0) health_ = 0;
+
+    // 击退效果（不在防御状态下）
+    if (!is_dead() && !is_defending_) {
+        velocity_x = facing_right_ ? -100.0 : 100.0;
+        velocity_y = -50.0;
+        hit_stun_timer_ = Character::HIT_STUN_DURATION;
+    }
+}
+
+// 获取是否可以在本次攻击中造成伤害
+bool player_entity::can_deal_damage_this_attack() const {
+    return is_attacking_ && !has_dealt_damage_this_attack_;
+}
+
+// 标记本次攻击已造成伤害
+void player_entity::mark_damage_dealt_this_attack() {
+    has_dealt_damage_this_attack_ = true;
+}
+
+// 精力系统
+void player_entity::consume_energy(int amount) {
+    if (amount <= 0) return;
+
+    energy_ -= static_cast<float>(amount);
+    if (energy_ <= 0.0f) {
+        energy_ = 0.0f;
+        // 精力耗尽，启动恢复延迟
+        can_recover_energy_ = false;
+        energy_recovery_delay_timer_ = Character::ENERGY_RECOVERY_DELAY;
+    }
+}
+
+void player_entity::update_energy(qreal delta_time) {
+    // 防御状态下不能恢复精力
+    if (is_defending_) {
+        return;
+    }
+
+    // 检查恢复延迟
+    if (!can_recover_energy_) {
+        energy_recovery_delay_timer_ -= delta_time;
+        if (energy_recovery_delay_timer_ <= 0.0) {
+            can_recover_energy_ = true;
+            energy_recovery_delay_timer_ = 0.0;
+        } else {
+            return; // 还在延迟期内，不恢复精力
+        }
+    }
+
+    // 正常恢复精力
+    if (energy_ < max_energy_) {
+        energy_accumulator_ += energy_recovery_rate_ * delta_time;
+
+        // 当累积器达到1时，增加1点精力
+        if (energy_accumulator_ >= 1.0f) {
+            int increment = static_cast<int>(energy_accumulator_);
+            energy_ += static_cast<float>(increment);
+            energy_accumulator_ -= static_cast<float>(increment);
+
+            if (energy_ > max_energy_) {
+                energy_ = max_energy_;
+            }
+        }
+    } else {
+        energy_accumulator_ = 0.0f; // 精力已满时重置累积器
+    }
+}
+
+// 碰撞系统
+void player_entity::set_collision_rect(const QRectF& rect) {
     collision_rect_ = rect;
 }
 
-// 获取碰撞框
-QRectF player::get_collision_rect() const {
+QRectF player_entity::get_collision_rect() const {
     return collision_rect_;
 }
 
-// 获取玩家下一帧的位置矩形
-QRectF player::get_next_entity_rect(qreal new_x, qreal new_y) const {
+QRectF player_entity::get_next_entity_rect(qreal new_x, qreal new_y) const {
     QRectF collision_rect = get_collision_rect();
     return QRectF(new_x + collision_rect.x(), new_y + collision_rect.y(),
                   collision_rect.width(), collision_rect.height());
 }
 
-// 检查垂直方向碰撞
-bool player::check_vertical_collision(qreal new_y, qreal& corrected_y) const {
+bool player_entity::check_vertical_collision(qreal new_y, qreal& corrected_y) const {
     if (!scene()) return false;
 
     QRectF vertical_test_rect = get_next_entity_rect(x(), new_y);
@@ -249,8 +459,7 @@ bool player::check_vertical_collision(qreal new_y, qreal& corrected_y) const {
     return false;
 }
 
-// 检查水平方向碰撞
-bool player::check_horizontal_collision(qreal new_x, qreal& corrected_x) const {
+bool player_entity::check_horizontal_collision(qreal new_x, qreal& corrected_x) const {
     // 空指针检查
     if (!scene()) return false;
 
@@ -271,8 +480,8 @@ bool player::check_horizontal_collision(qreal new_x, qreal& corrected_x) const {
     return false;
 }
 
-// 更新玩家物理状态
-void player::update_physics(qreal delta_time) {
+// 物理更新
+void player_entity::update_physics(qreal delta_time) {
     Character::Stats stats = character_.getStats();
 
     // 更新空中时间
@@ -396,245 +605,7 @@ void player::update_physics(qreal delta_time) {
     acceleration_x = 0.0;
 }
 
-// 消耗精力
-void player::consume_energy(int amount) {
-    if (amount <= 0) return;
-
-    energy_ -= static_cast<float>(amount);
-    if (energy_ <= 0.0f) {
-        energy_ = 0.0f;
-        // 精力耗尽，启动恢复延迟
-        can_recover_energy_ = false;
-        energy_recovery_delay_timer_ = Character::ENERGY_RECOVERY_DELAY;
-    }
-}
-
-// 恢复精力
-void player::update_energy(qreal delta_time) {
-    // 防御状态下不能恢复精力
-    if (is_defending_) {
-        return;
-    }
-
-    // 检查恢复延迟
-    if (!can_recover_energy_) {
-        energy_recovery_delay_timer_ -= delta_time;
-        if (energy_recovery_delay_timer_ <= 0.0) {
-            can_recover_energy_ = true;
-            energy_recovery_delay_timer_ = 0.0;
-        } else {
-            return; // 还在延迟期内，不恢复精力
-        }
-    }
-
-    // 正常恢复精力
-    if (energy_ < max_energy_) {
-        energy_accumulator_ += energy_recovery_rate_ * delta_time;
-
-        // 当累积器达到1时，增加1点精力
-        if (energy_accumulator_ >= 1.0f) {
-            int increment = static_cast<int>(energy_accumulator_);
-            energy_ += static_cast<float>(increment);
-            energy_accumulator_ -= static_cast<float>(increment);
-
-            if (energy_ > max_energy_) {
-                energy_ = max_energy_;
-            }
-        }
-    } else {
-        energy_accumulator_ = 0.0f; // 精力已满时重置累积器
-    }
-}
-
-// 执行攻击动作
-void player::attack() {
-    if (is_dead() || is_dashing_ || is_defending_) return;
-
-    // 缓存Stats
-    Character::Stats stats = character_.getStats();
-
-    // 检查精力是否足够
-    if (!has_enough_energy(stats.attackEnergyCost)) {
-        return;
-    }
-
-    if (attack_cooldown_timer_ <= 0.0 && !is_attacking_) {
-        is_attacking_ = true;
-        attack_timer_ = stats.attackDuration;
-        attack_cooldown_timer_ = stats.attackCooldown;
-
-        // 消耗精力
-        consume_energy(stats.attackEnergyCost);
-
-        // 重置伤害判定标记
-        has_dealt_damage_this_attack_ = false;
-
-        // 创建攻击特效序列帧节点并显示第一帧
-        if (!attack_sprite_item_) {
-            attack_sprite_item_ = new QGraphicsPixmapItem(this);
-            attack_sprite_item_->setZValue(2);
-        }
-        if (!frames_attack_.isEmpty()) {
-            attack_anim_index_ = 0;
-            attack_anim_timer_ = 0.0;
-            const QPixmap &px = frames_attack_.first();
-            attack_sprite_item_->setPixmap(px);
-            const int w = px.width(), h = px.height();
-
-            // 使用统一的变换方法
-            attack_sprite_item_->setOffset(-w/2.0, -h/2.0);
-            attack_sprite_item_->setTransformOriginPoint(0.0, 0.0);
-            attack_sprite_item_->setTransform(QTransform().scale(
-                facing_right_ ? 1.0 : -1.0, 1.0));
-
-            // 对齐到"攻击判定矩形中心"
-            QPointF topLeft = attack_fx_local_pos();
-            QPointF center  = topLeft + QPointF(stats.attackWidth/2.0,
-                                                stats.attackHeight/2.0);
-            attack_sprite_item_->setPos(center);
-
-            attack_sprite_item_->setVisible(true);
-        }
-    }
-}
-
-// 获取是否可以在本次攻击中造成伤害
-bool player::can_deal_damage_this_attack() const {
-    return is_attacking_ && !has_dealt_damage_this_attack_;
-}
-
-// 标记本次攻击已造成伤害
-void player::mark_damage_dealt_this_attack() {
-    has_dealt_damage_this_attack_ = true;
-}
-
-// 设置攻击按键状态
-void player::set_attack_key(bool pressed) {
-    if (pressed) {
-        attack();
-    }
-}
-
-// 执行冲刺动作
-void player::dash() {
-    // 防御状态下不能冲刺
-    if (is_defending_) {
-        return;
-    }
-
-    if (is_dead() || is_dashing_ || is_in_hit_stun()) return;
-
-    // 缓存Stats
-    Character::Stats stats = character_.getStats();
-
-    // 检查精力是否足够
-    if (!has_enough_energy(stats.dashEnergyCost)) {
-        return;
-    }
-
-    if (dash_cooldown_timer_ <= 0.0) {
-        is_dashing_ = true;
-        dash_timer_ = stats.dashDuration;
-        dash_cooldown_timer_ = stats.dashCooldown;
-
-        // 消耗精力
-        consume_energy(stats.dashEnergyCost);
-
-        // 计算冲刺速度：冲刺距离 / 冲刺持续时间
-        qreal dash_velocity = stats.dashDistance / stats.dashDuration;
-        velocity_x = facing_right_ ? dash_velocity : -dash_velocity;
-
-        // 重置垂直速度，确保冲刺是水平的
-        velocity_y = 0.0;
-
-        // 冲刺期间重置其他可能影响速度的物理量
-        acceleration_x = 0.0;
-    }
-}
-
-// 设置冲刺按键状态
-void player::set_dash_key(bool pressed) {
-    if (pressed) {
-        dash();
-    }
-}
-
-// 设置防御状态
-void player::set_defend(bool defending) {
-    // 缓存Stats
-    Character::Stats stats = character_.getStats();
-
-    // 检查是否允许防御（使用共享的空中防御时间窗口）
-    bool can_defend = (is_on_ground || air_time_ <= GameConstants::SHARED_DEFEND_AIR_ALLOWANCE) &&
-                      !is_dead() &&
-                      !is_dashing_ &&
-                      !is_in_hit_stun();
-
-    if (!can_defend) {
-        // 不允许防御，强制取消防御状态
-        if (is_defending_) {
-            is_defending_ = false;
-            update_defend_color();
-        }
-        return;
-    }
-
-    // 如果防御状态没有改变，则不做任何事
-    if (is_defending_ == defending) {
-        return;
-    }
-
-    // 如果要进入防御状态但精力为0，则不允许
-    if (defending && energy_ <= 0.0f) {
-        return;
-    }
-
-    is_defending_ = defending;
-    update_defend_color(); // 更新颜色状态
-}
-
-// 玩家受到伤害
-void player::take_damage(int damage) {
-    if (is_dead()) return;
-
-    // 缓存Stats
-    Character::Stats stats = character_.getStats();
-    int final_damage = damage;
-
-    // 防御状态下伤害减免和精力消耗
-    if (is_defending_) {
-        final_damage = static_cast<int>(damage * stats.defendDamageReduction);
-
-        // 防御状态下消耗精力（基于受到的伤害）
-        int energy_cost = static_cast<int>(damage * stats.defendEnergyCostFactor);
-        if (energy_cost > 0) {
-            consume_energy(energy_cost);
-        }
-
-        // 如果精力不足，取消防御状态
-        if (energy_ <= 0.0f) {
-            is_defending_ = false;
-            update_defend_color();
-        }
-
-        health_ -= final_damage;
-        if (health_ < 0) health_ = 0;
-        return;
-    }
-
-    health_ -= final_damage;
-    if (health_ < 0) health_ = 0;
-
-    // 击退效果（不在防御状态下）
-    if (!is_dead() && !is_defending_) {
-        velocity_x = facing_right_ ? -100.0 : 100.0;
-        velocity_y = -50.0;
-        hit_stun_timer_ = Character::HIT_STUN_DURATION;
-    }
-}
-
-// 更新攻击状态
-void player::update_attack(qreal delta_time) {
+void player_entity::update_attack(qreal delta_time) {
     if (is_attacking_) {
         attack_timer_ -= delta_time;
 
@@ -685,8 +656,7 @@ void player::update_attack(qreal delta_time) {
     }
 }
 
-// 更新冲刺状态
-void player::update_dash(qreal delta_time) {
+void player_entity::update_dash(qreal delta_time) {
     if (is_dashing_) {
         dash_timer_ -= delta_time;
         if (dash_timer_ <= 0.0) {
@@ -705,64 +675,8 @@ void player::update_dash(qreal delta_time) {
     }
 }
 
-// 玩家复活
-void player::respawn() {
-    health_ = max_health_;
-    energy_ = max_energy_; // 重置精力值
-    setPos(initial_x_, initial_y_);
-
-    // 重置精力恢复状态
-    can_recover_energy_ = true;
-    energy_recovery_delay_timer_ = 0.0;
-    energy_accumulator_ = 0.0f; // 重置累积器
-
-    // 重置物理状态
-    velocity_x = 0.0;
-    velocity_y = 0.0;
-    acceleration_x = 0.0;
-    acceleration_y = 0.0;
-    is_on_ground = false;
-    jumps_available = Character::MAX_JUMPS;
-
-    // 重置攻击状态
-    is_attacking_ = false;
-    attack_timer_ = 0.0;
-    attack_cooldown_timer_ = 0.0;
-    has_dealt_damage_this_attack_ = false;
-
-    // 重置冲刺状态
-    is_dashing_ = false;
-    dash_timer_ = 0.0;
-    dash_cooldown_timer_ = 0.0;
-
-    // 重置防御状态和颜色
-    is_defending_ = false;
-    if (color_changed_) {
-        if (sprite_item_) sprite_item_->setOpacity(1.0);
-        else setBrush(QBrush(original_color_));
-        color_changed_ = false;
-    }
-
-    // 重置空中时间
-    air_time_ = 0.0;
-
-    // 重置受击硬直
-    hit_stun_timer_ = 0.0;
-
-    // 重置动画状态
-    anim_index_ = 0;
-    anim_timer_ = 0.0;
-    last_anim_state_ = AnimState::None;
-
-    // 安全清理攻击特效
-    if (attack_sprite_item_) {
-        delete attack_sprite_item_;
-        attack_sprite_item_ = nullptr;
-    }
-}
-
-//加载序列帧 & 动画更新 & 攻击特效定位
-void player::load_sprite_sequence(const QStringList &idle, const QStringList &run, const QStringList &attack) {
+// 动画系统
+void player_entity::load_sprite_sequence(const QStringList &idle, const QStringList &run, const QStringList &attack) {
     frames_idle_.clear();
     frames_run_.clear();
     frames_attack_.clear();
@@ -803,7 +717,7 @@ void player::load_sprite_sequence(const QStringList &idle, const QStringList &ru
     setPen(Qt::NoPen);
 }
 
-void player::load_air_frames(const QString& jumpDir, const QString& fallDir, const QString& airDir) {
+void player_entity::load_air_frames(const QString& jumpDir, const QString& fallDir, const QString& airDir) {
     auto pickScaled = [&](const QString& dirPath) -> QPixmap {
         QDir d(dirPath);
         if (!d.exists()) return {};
@@ -820,22 +734,7 @@ void player::load_air_frames(const QString& jumpDir, const QString& fallDir, con
     frame_air_  = pickScaled(airDir);
 }
 
-QPointF player::attack_fx_local_pos() const {
-    Character::Stats stats = character_.getStats();
-
-    // 基于碰撞框中心计算攻击位置
-    qreal attack_x_local = facing_right_
-        ? (collision_rect_.x() + collision_rect_.width())
-        : (collision_rect_.x() - stats.attackWidth);
-
-    // 垂直居中于碰撞框
-    qreal attack_y_local = collision_rect_.y() +
-                          (collision_rect_.height() - stats.attackHeight) / 2.0;
-
-    return QPointF(attack_x_local, attack_y_local);
-}
-
-void player::update_animation(qreal delta_time) {
+void player_entity::update_animation(qreal delta_time) {
     if (!sprite_item_) return;
 
     // 小工具：使用统一的变换函数
@@ -904,4 +803,88 @@ void player::update_animation(qreal delta_time) {
     }
 
     applyPixmap(seq->at(anim_index_));
+}
+
+QPointF player_entity::attack_fx_local_pos() const {
+    Character::Stats stats = character_.getStats();
+
+    // 基于碰撞框中心计算攻击位置
+    qreal attack_x_local = facing_right_
+        ? (collision_rect_.x() + collision_rect_.width())
+        : (collision_rect_.x() - stats.attackWidth);
+
+    // 垂直居中于碰撞框
+    qreal attack_y_local = collision_rect_.y() +
+                          (collision_rect_.height() - stats.attackHeight) / 2.0;
+
+    return QPointF(attack_x_local, attack_y_local);
+}
+
+// 输入处理
+void player_entity::set_attack_key(bool pressed) {
+    if (pressed) {
+        attack();
+    }
+}
+
+void player_entity::set_dash_key(bool pressed) {
+    if (pressed) {
+        dash();
+    }
+}
+
+// 状态重置
+void player_entity::respawn() {
+    health_ = max_health_;
+    energy_ = max_energy_; // 重置精力值
+    setPos(initial_x_, initial_y_);
+
+    // 重置精力恢复状态
+    can_recover_energy_ = true;
+    energy_recovery_delay_timer_ = 0.0;
+    energy_accumulator_ = 0.0f; // 重置累积器
+
+    // 重置物理状态
+    velocity_x = 0.0;
+    velocity_y = 0.0;
+    acceleration_x = 0.0;
+    acceleration_y = 0.0;
+    is_on_ground = false;
+    jumps_available = Character::MAX_JUMPS;
+
+    // 重置攻击状态
+    is_attacking_ = false;
+    attack_timer_ = 0.0;
+    attack_cooldown_timer_ = 0.0;
+    has_dealt_damage_this_attack_ = false;
+
+    // 重置冲刺状态
+    is_dashing_ = false;
+    dash_timer_ = 0.0;
+    dash_cooldown_timer_ = 0.0;
+
+    // 重置防御状态和颜色
+    is_defending_ = false;
+    if (color_changed_) {
+        if (sprite_item_) sprite_item_->setOpacity(1.0);
+        else setBrush(QBrush(original_color_));
+        color_changed_ = false;
+    }
+
+    // 重置空中时间
+    air_time_ = 0.0;
+
+    // 重置受击硬直
+    hit_stun_timer_ = 0.0;
+
+    // 重置动画状态
+    anim_index_ = 0;
+    anim_timer_ = 0.0;
+    last_anim_state_ = AnimState::None;
+
+    // 安全清理攻击特效
+    if (attack_sprite_item_) {
+        delete attack_sprite_item_;
+        attack_sprite_item_ = nullptr;
+    }
 }

@@ -3,7 +3,7 @@
 //
 
 #include "health_energy_widget.h"
-#include "game_constants.h"
+#include "../common/game_constants.h"
 
 HealthEnergyWidget::HealthEnergyWidget(bool inverted, QWidget *parent)
     : QWidget(parent), inverted_(inverted), target_health_(100), target_energy_(100)

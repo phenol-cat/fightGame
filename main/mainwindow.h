@@ -13,19 +13,32 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 #include <QPropertyAnimation>
-#include "player.h"
-#include "start_scene.h"
-#include "settings_scene.h"
-#include "character_select_scene.h"
-#include "player_manager.h"
-#include "game_constants.h"
-#include "attack_manager.h"
-#include "health_energy_widget.h"
+#include <QSet>
+
+#include "../entities/player_entity.h"
+#include "../scenes/start_scene.h"
+#include "../scenes/settings_scene.h"
+#include "../scenes/character_select_scene.h"
+#include "../systems/player_manager.h"
+#include "../common/game_constants.h"
+#include "../systems/combat_system.h"
+#include "../widgets/health_energy_widget.h"
 
 class Platform;
 
 class main_window : public QMainWindow {
     Q_OBJECT
+
+public:
+    main_window(QWidget *parent = nullptr);
+    ~main_window() override;
+
+protected:
+    void keyPressEvent(QKeyEvent *event) override;
+    void keyReleaseEvent(QKeyEvent *event) override;
+    void resizeEvent(QResizeEvent *event) override;
+    void focusInEvent(QFocusEvent *event) override;
+    void focusOutEvent(QFocusEvent *event) override;
 
 private slots:
     void game_loop();
@@ -36,74 +49,70 @@ private slots:
     void exit_application();
     void on_return_to_menu_clicked();
 
-protected:
-    void resizeEvent(QResizeEvent *event) override;
-    void focusInEvent(QFocusEvent *event) override;
-    void focusOutEvent(QFocusEvent *event) override;
-
-public:
-    main_window(QWidget *parent = nullptr);
-    ~main_window() override;
-
-    void keyPressEvent(QKeyEvent *event) override;
-    void keyReleaseEvent(QKeyEvent *event) override;
-
 private:
+    // 初始化系统
     void initialize_scene();
     void initialize_view();
     void initialize_game_environment();
     void cleanup_game_environment();
     void initialize_health_bars();
 
+    // 游戏场景管理
+    void create_game_platforms();
+    void add_platforms_to_scene(const QVector<Platform*> &platforms);
+    void show_game_scene();
+
+    // 游戏循环系统
+    void start_game_loop();
+    void stop_game_loop();
     void process_player_input();
     void check_attack_collisions();
     void update_camera();
+
+    // UI 系统
     void update_health_bars();
-
-    void create_game_platforms();
-    void add_platforms_to_scene(const QVector<Platform*> &platforms);
-
-    // 更新血条样式函数声明，添加inverted参数
+    void update_single_health_bar(PlayerManager::PlayerId player_id, HealthEnergyWidget *widget);
     QString create_health_bar_style(const QColor& main_color, bool is_low_health = false, bool inverted = false);
     QString create_energy_bar_style(bool is_recovery_delayed = false, bool inverted = false);
 
+    // 调试系统
     void draw_debug_attack_hitboxes();
-    void draw_player_attack_hitbox(player *player);
+    void draw_player_attack_hitbox(player_entity *player);
     void remove_old_debug_items();
 
-    void show_game_scene();
-    void start_game_loop();
-    void stop_game_loop();
-    void update_single_health_bar(PlayerManager::PlayerId player_id, HealthEnergyWidget *widget);
-
+    // 暂停系统
     void toggle_pause();
     void create_pause_overlay();
     void show_pause_overlay();
     void hide_pause_overlay();
 
+    // 核心组件
     QGraphicsView *graphics_view_ = nullptr;
-    QGraphicsPixmapItem *background_item_ = nullptr;
     QGraphicsScene *game_scene_ = nullptr;
+    QGraphicsPixmapItem *background_item_ = nullptr;
+
+    // 游戏管理器
+    PlayerManager *player_manager_ = nullptr;
+    combat_system *attack_manager_ = nullptr;
+
+    // 场景系统
     start_scene *start_scene_ = nullptr;
     settings_scene *settings_scene_ = nullptr;
     character_select_scene *character_select_scene_ = nullptr;
-    PlayerManager *player_manager_ = nullptr;
-    attack_manager *attack_manager_ = nullptr;
 
-    QTimer *game_timer_ = nullptr;
-
+    // UI 组件
     QWidget *health_overlay_ = nullptr;
-
     HealthEnergyWidget *health_energy_1_ = nullptr;
     HealthEnergyWidget *health_energy_2_ = nullptr;
 
+    // 暂停系统
     QWidget *pause_overlay_ = nullptr;
     QPushButton *return_to_menu_button_ = nullptr;
     bool is_paused_ = false;
 
+    // 输入系统
     QSet<int> pressed_keys_;
-    bool player1_attack_pressed_ = false;
-    bool player2_attack_pressed_ = false;
+    QTimer *game_timer_ = nullptr;
 };
 
 #endif

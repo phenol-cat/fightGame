@@ -12,14 +12,14 @@
 #include <QScreen>
 #include <QScrollBar>
 #include <QTimer>
-#include "platform.h"
-#include "attack_manager.h"
-#include "shape_item.h"
+#include "../entities/platform_entity.h"
+#include "../systems/combat_system.h"
+#include "../common/shape_item.h"
 
+// 构造函数和析构函数
 main_window::main_window(QWidget *parent)
     : QMainWindow(parent) {
     setWindowTitle("Platform Fighting Game");
-
     setFixedSize(GameConstants::WINDOW_WIDTH, GameConstants::WINDOW_HEIGHT);
 
     initialize_scene();
@@ -48,7 +48,7 @@ main_window::main_window(QWidget *parent)
     connect(game_timer_, &QTimer::timeout, this, &main_window::game_loop);
 
     player_manager_ = new PlayerManager(this);
-    attack_manager_ = new attack_manager(this);
+    attack_manager_ = new combat_system(this);
 
     create_pause_overlay();
 }
@@ -57,6 +57,7 @@ main_window::~main_window() {
     stop_game_loop();
 }
 
+// 场景切换
 void main_window::switch_to_game_scene() {
     // 先清理之前的游戏环境
     cleanup_game_environment();
@@ -125,6 +126,7 @@ void main_window::exit_application() {
     QApplication::quit();
 }
 
+// 初始化系统
 void main_window::initialize_scene() {
     game_scene_ = new QGraphicsScene(this);
     game_scene_->setSceneRect(0, 0, GameConstants::SCENE_WIDTH, GameConstants::SCENE_HEIGHT);
@@ -157,7 +159,22 @@ void main_window::initialize_view() {
     graphics_view_->setFocusPolicy(Qt::StrongFocus);
 }
 
-// 清理游戏环境
+void main_window::initialize_game_environment() {
+    // 确保场景是干净的
+    cleanup_game_environment();
+
+    // 初始化玩家
+    player_manager_->initializePlayers(game_scene_);
+
+    // 创建平台
+    create_game_platforms();
+
+    // 初始化血条
+    if (!health_overlay_) {
+        initialize_health_bars();
+    }
+}
+
 void main_window::cleanup_game_environment() {
     // 停止游戏循环
     stop_game_loop();
@@ -196,24 +213,6 @@ void main_window::cleanup_game_environment() {
     }
 }
 
-// 初始化游戏环境
-void main_window::initialize_game_environment() {
-    // 确保场景是干净的
-    cleanup_game_environment();
-
-    // 初始化玩家
-    player_manager_->initializePlayers(game_scene_);
-
-    // 创建平台
-    create_game_platforms();
-
-    // 初始化血条
-    if (!health_overlay_) {
-        initialize_health_bars();
-    }
-}
-
-
 void main_window::create_game_platforms() {
     using namespace GameConstants;
 
@@ -226,7 +225,6 @@ void main_window::create_game_platforms() {
     );
 
     Platform *main_ground = new Platform(0, GROUND_Y_TOP, SCENE_WIDTH, GROUND_HEIGHT, Platform::TerrainType::Ground);
-
     Platform *left_wall = new Platform(0, 0, WALL_THICKNESS, SCENE_HEIGHT, Platform::TerrainType::Wall);
     Platform *right_wall = new Platform(SCENE_WIDTH - WALL_THICKNESS, 0, WALL_THICKNESS, SCENE_HEIGHT, Platform::TerrainType::Wall);
 
@@ -241,6 +239,135 @@ void main_window::add_platforms_to_scene(const QVector<Platform*> &platforms) {
     }
 }
 
+// 游戏循环系统
+void main_window::game_loop() {
+    if (is_paused_) {
+        return;
+    }
+
+    const qreal DELTA_TIME = GameConstants::FRAME_RATE_MS / 1000.0;
+
+    process_player_input();
+
+    if (player_manager_) {
+        player_manager_->updatePhysics(DELTA_TIME);
+        check_attack_collisions();
+        player_manager_->checkRespawn(DELTA_TIME);
+    }
+
+    update_health_bars();
+    draw_debug_attack_hitboxes();
+    update_camera();
+
+    if (game_scene_) {
+        game_scene_->update();
+    }
+}
+
+void main_window::start_game_loop() {
+    if (game_timer_ && !game_timer_->isActive()) {
+        game_timer_->start(GameConstants::FRAME_RATE_MS);
+    }
+    setFocus();
+}
+
+void main_window::stop_game_loop() {
+    if (game_timer_ && game_timer_->isActive()) {
+        game_timer_->stop();
+    }
+}
+
+void main_window::process_player_input() {
+    if (!player_manager_) return;
+    player_manager_->processInput(pressed_keys_);
+}
+
+void main_window::check_attack_collisions() {
+    if (!player_manager_) return;
+
+    player_entity* player1 = player_manager_->player1();
+    player_entity* player2 = player_manager_->player2();
+
+    if (!player1 || !player2) return;
+
+    auto check_collision = [](player_entity *attacker, player_entity *target, main_window* myWindow) {
+        if (!attacker || !target || !attacker->is_attacking() || target->is_dead()) {
+            return;
+        }
+
+        // 检查本次攻击是否还可以造成伤害
+        if (!attacker->can_deal_damage_this_attack()) {
+            return;
+        }
+
+        QPainterPath attack_hitbox = myWindow->attack_manager_->getAttackRange(attacker);
+        QPainterPath target_collision_rect;
+        target_collision_rect.addRect(target->mapToScene(target->get_collision_rect()).boundingRect());
+
+        if (attack_hitbox.intersects(target_collision_rect)) {
+            target->take_damage(attacker->get_attack_damage());
+            // 标记本次攻击已造成伤害
+            attacker->mark_damage_dealt_this_attack();
+        }
+    };
+
+    check_collision(player1, player2, this);
+    check_collision(player2, player1, this);
+}
+
+void main_window::update_camera() {
+    if (!player_manager_ || !graphics_view_) return;
+
+    player_entity* player1 = player_manager_->player1();
+    player_entity* player2 = player_manager_->player2();
+
+    if (!player1 || !player2) return;
+
+    qreal p1_x = player1->x() + player1->rect().width() / 2.0;
+    qreal p2_x = player2->x() + player2->rect().width() / 2.0;
+    qreal p1_y = player1->y() + player1->rect().height() / 2.0;
+    qreal p2_y = player2->y() + player2->rect().height() / 2.0;
+
+    qreal min_x = qMin(p1_x, p2_x);
+    qreal max_x = qMax(p1_x, p2_x);
+    qreal min_y = qMin(p1_y, p2_y);
+    qreal max_y = qMax(p1_y, p2_y);
+
+    QSize view_size = graphics_view_->size();
+    qreal required_width = (max_x - min_x) + GameConstants::CAMERA_MARGIN * 2;
+    qreal required_height = (max_y - min_y) + GameConstants::CAMERA_MARGIN * 2;
+
+    qreal scale_x = view_size.width() / required_width;
+    qreal scale_y = view_size.height() / required_height;
+    qreal target_scale = qMin(scale_x, scale_y);
+
+    QRectF scene_rect = game_scene_->sceneRect();
+    target_scale = qBound(GameConstants::MIN_CAMERA_SCALE, target_scale, GameConstants::MAX_CAMERA_SCALE);
+
+    QTransform transform;
+    transform.scale(target_scale, target_scale);
+    graphics_view_->setTransform(transform);
+
+    // 统一计算水平和竖直方向上的中心点
+    qreal center_x = (p1_x + p2_x) / 2.0;
+    qreal center_y = (p1_y + p2_y) / 2.0;
+
+    // 确保摄像机不会超出场景边界
+    qreal scaled_view_width = view_size.width() / target_scale;
+    qreal scaled_view_height = view_size.height() / target_scale;
+
+    qreal min_center_x = scaled_view_width / 2.0;
+    qreal max_center_x = scene_rect.width() - scaled_view_width / 2.0;
+    qreal min_center_y = scaled_view_height / 2.0;
+    qreal max_center_y = scene_rect.height() - scaled_view_height / 2.0;
+
+    center_x = qBound(min_center_x, center_x, max_center_x);
+    center_y = qBound(min_center_y, center_y, max_center_y);
+
+    graphics_view_->centerOn(QPointF(center_x, center_y));
+}
+
+// UI 系统
 void main_window::initialize_health_bars() {
     health_overlay_ = new QWidget(this);
     health_overlay_->setAttribute(Qt::WA_TransparentForMouseEvents);
@@ -283,7 +410,7 @@ void main_window::update_health_bars() {
 void main_window::update_single_health_bar(PlayerManager::PlayerId player_id, HealthEnergyWidget *widget) {
     if (!widget) return;
 
-    player *player = player_manager_->getPlayer(player_id);
+    player_entity *player = player_manager_->getPlayer(player_id);
     if (!player) return;
 
     // 更新血条
@@ -399,6 +526,15 @@ QString main_window::create_energy_bar_style(bool is_recovery_delayed, bool inve
     ).arg(gradient_direction, glow_color.name(), main_color.name(), dark_color.name(), main_color.name());
 }
 
+void main_window::show_game_scene() {
+    graphics_view_->setScene(game_scene_);
+
+    if (health_overlay_) {
+        health_overlay_->show();
+    }
+}
+
+// 输入处理
 void main_window::keyPressEvent(QKeyEvent *event) {
     int key = event->key();
 
@@ -441,63 +577,7 @@ void main_window::keyReleaseEvent(QKeyEvent *event) {
         }
 }
 
-void main_window::process_player_input() {
-    if (!player_manager_) return;
-    player_manager_->processInput(pressed_keys_);
-}
-
-void main_window::update_camera() {
-    if (!player_manager_ || !graphics_view_) return;
-
-    player* player1 = player_manager_->player1();
-    player* player2 = player_manager_->player2();
-
-    if (!player1 || !player2) return;
-
-    qreal p1_x = player1->x() + player1->rect().width() / 2.0;
-    qreal p2_x = player2->x() + player2->rect().width() / 2.0;
-    qreal p1_y = player1->y() + player1->rect().height() / 2.0;
-    qreal p2_y = player2->y() + player2->rect().height() / 2.0;
-
-    qreal min_x = qMin(p1_x, p2_x);
-    qreal max_x = qMax(p1_x, p2_x);
-    qreal min_y = qMin(p1_y, p2_y);
-    qreal max_y = qMax(p1_y, p2_y);
-
-    QSize view_size = graphics_view_->size();
-    qreal required_width = (max_x - min_x) + GameConstants::CAMERA_MARGIN * 2;
-    qreal required_height = (max_y - min_y) + GameConstants::CAMERA_MARGIN * 2;
-
-    qreal scale_x = view_size.width() / required_width;
-    qreal scale_y = view_size.height() / required_height;
-    qreal target_scale = qMin(scale_x, scale_y);
-
-    QRectF scene_rect = game_scene_->sceneRect();
-    target_scale = qBound(GameConstants::MIN_CAMERA_SCALE, target_scale, GameConstants::MAX_CAMERA_SCALE);
-
-    QTransform transform;
-    transform.scale(target_scale, target_scale);
-    graphics_view_->setTransform(transform);
-
-    // 统一计算水平和竖直方向上的中心点
-    qreal center_x = (p1_x + p2_x) / 2.0;
-    qreal center_y = (p1_y + p2_y) / 2.0;
-
-    // 确保摄像机不会超出场景边界
-    qreal scaled_view_width = view_size.width() / target_scale;
-    qreal scaled_view_height = view_size.height() / target_scale;
-
-    qreal min_center_x = scaled_view_width / 2.0;
-    qreal max_center_x = scene_rect.width() - scaled_view_width / 2.0;
-    qreal min_center_y = scaled_view_height / 2.0;
-    qreal max_center_y = scene_rect.height() - scaled_view_height / 2.0;
-
-    center_x = qBound(min_center_x, center_x, max_center_x);
-    center_y = qBound(min_center_y, center_y, max_center_y);
-
-    graphics_view_->centerOn(QPointF(center_x, center_y));
-}
-
+// 窗口事件
 void main_window::focusInEvent(QFocusEvent *event) {
     QMainWindow::focusInEvent(event);
     setFocus();
@@ -519,37 +599,22 @@ void main_window::resizeEvent(QResizeEvent *event) {
     }
 }
 
-void main_window::check_attack_collisions() {
-    if (!player_manager_) return;
+// 调试系统
+void main_window::draw_debug_attack_hitboxes() {
+    if (!game_scene_) return;
 
-    player* player1 = player_manager_->player1();
-    player* player2 = player_manager_->player2();
+    remove_old_debug_items();
+    draw_player_attack_hitbox(player_manager_->player1());
+    draw_player_attack_hitbox(player_manager_->player2());
+}
 
-    if (!player1 || !player2) return;
+void main_window::draw_player_attack_hitbox(player_entity *player) {
+    if (!player || !player->is_attacking()) return;
 
-    auto check_collision = [](player *attacker, player *target, main_window* myWindow) {
-        if (!attacker || !target || !attacker->is_attacking() || target->is_dead()) {
-            return;
-        }
-
-        // 检查本次攻击是否还可以造成伤害
-        if (!attacker->can_deal_damage_this_attack()) {
-            return;
-        }
-
-        QPainterPath attack_hitbox = myWindow->attack_manager_->getAttackRange(attacker);
-        QPainterPath target_collision_rect;
-        target_collision_rect.addRect(target->mapToScene(target->get_collision_rect()).boundingRect());
-
-        if (attack_hitbox.intersects(target_collision_rect)) {
-            target->take_damage(attacker->get_attack_damage());
-            // 标记本次攻击已造成伤害
-            attacker->mark_damage_dealt_this_attack();
-        }
-    };
-
-    check_collision(player1, player2, this);
-    check_collision(player2, player1, this);
+    QPainterPath hitbox = attack_manager_->getAttackRange(player);
+    ShapeItem* toPaint = new ShapeItem(hitbox , QColorConstants::Yellow);
+    toPaint->setData(0,"debug_attack_hitbox");
+    game_scene_->addItem(toPaint);
 }
 
 void main_window::remove_old_debug_items() {
@@ -570,65 +635,16 @@ void main_window::remove_old_debug_items() {
     }
 }
 
-void main_window::draw_player_attack_hitbox(player *player) {
-    if (!player || !player->is_attacking()) return;
+// 暂停系统
+void main_window::toggle_pause() {
+    is_paused_ = !is_paused_;
 
-    QPainterPath hitbox = attack_manager_->getAttackRange(player);
-    ShapeItem* toPaint = new ShapeItem(hitbox , QColorConstants::Yellow);
-    toPaint->setData(0,"debug_attack_hitbox");
-    game_scene_->addItem(toPaint);
-}
-
-void main_window::draw_debug_attack_hitboxes() {
-    if (!game_scene_) return;
-
-    remove_old_debug_items();
-    draw_player_attack_hitbox(player_manager_->player1());
-    draw_player_attack_hitbox(player_manager_->player2());
-}
-
-void main_window::show_game_scene() {
-    graphics_view_->setScene(game_scene_);
-
-    if (health_overlay_) {
-        health_overlay_->show();
-    }
-}
-
-void main_window::start_game_loop() {
-    if (game_timer_ && !game_timer_->isActive()) {
-        game_timer_->start(GameConstants::FRAME_RATE_MS);
-    }
-    setFocus();
-}
-
-void main_window::stop_game_loop() {
-    if (game_timer_ && game_timer_->isActive()) {
-        game_timer_->stop();
-    }
-}
-
-void main_window::game_loop() {
     if (is_paused_) {
-        return;
-    }
-
-    const qreal DELTA_TIME = GameConstants::FRAME_RATE_MS / 1000.0;
-
-    process_player_input();
-
-    if (player_manager_) {
-        player_manager_->updatePhysics(DELTA_TIME);
-        check_attack_collisions();
-        player_manager_->checkRespawn(DELTA_TIME);
-    }
-
-    update_health_bars();
-    draw_debug_attack_hitboxes();
-    update_camera();
-
-    if (game_scene_) {
-        game_scene_->update();
+        show_pause_overlay();
+        stop_game_loop();
+    } else {
+        hide_pause_overlay();
+        start_game_loop();
     }
 }
 
@@ -671,18 +687,6 @@ void main_window::create_pause_overlay() {
     main_layout->addWidget(return_to_menu_button_, 0, Qt::AlignCenter);
 
     pause_overlay_->hide();
-}
-
-void main_window::toggle_pause() {
-    is_paused_ = !is_paused_;
-
-    if (is_paused_) {
-        show_pause_overlay();
-        stop_game_loop();
-    } else {
-        hide_pause_overlay();
-        start_game_loop();
-    }
 }
 
 void main_window::show_pause_overlay() {

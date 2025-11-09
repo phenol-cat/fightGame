@@ -2,8 +2,8 @@
 // Created by shenlehan233 on 25-10-24.
 //
 
-#include "character.h"
-#include "game_constants.h"
+#include "character_definition.h"
+#include "../common/game_constants.h"
 
 Character::Character(int id, const QString& name, const QColor& color, const Stats& stats)
     : id_(id), name_(name), color_(color), stats_(stats) {

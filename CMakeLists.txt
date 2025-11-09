@@ -15,32 +15,32 @@ find_package(Qt6 COMPONENTS
         Widgets
         REQUIRED)
 
-add_executable(fight_game WIN32 main.cpp
-        scene_and_view/mainwindow.cpp
-        scene_and_view/mainwindow.h
-        player/player.cpp
-        player/player.h
-        player/character.cpp
-        player/character.h
-        platform/platform.cpp
-        platform/platform.h
-        scene_and_view/start_scene.cpp
-        scene_and_view/start_scene.h
-        scene_and_view/settings_scene.cpp
-        scene_and_view/settings_scene.h
-        scene_and_view/character_select_scene.cpp
-        scene_and_view/character_select_scene.h
-        player/player_manager.cpp
-        player/player_manager.h
-        player/attack_manager.cpp
-        player/attack_manager.h
-        config_manager.cpp
-        config_manager.h
-        game_constants.h
-        shape_item.h
+add_executable(fight_game WIN32 main/main.cpp
+        main/mainwindow.cpp
+        main/mainwindow.h
+        entities/player_entity.cpp
+        entities/player_entity.h
+        entities/character_definition.cpp
+        entities/character_definition.h
+        entities/platform_entity.cpp
+        entities/platform_entity.h
+        scenes/start_scene.cpp
+        scenes/start_scene.h
+        scenes/settings_scene.cpp
+        scenes/settings_scene.h
+        scenes/character_select_scene.cpp
+        scenes/character_select_scene.h
+        systems/player_manager.cpp
+        systems/player_manager.h
+        systems/combat_system.cpp
+        systems/combat_system.h
+        common/config_manager.cpp
+        common/config_manager.h
+        common/game_constants.h
+        common/shape_item.h
         resources.qrc
-        scene_and_view/health_energy_widget.cpp
-        scene_and_view/health_energy_widget.h
+        widgets/health_energy_widget.cpp
+        widgets/health_energy_widget.h
         )
 
 target_link_libraries(fight_game
