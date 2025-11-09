@@ -1,7 +1,3 @@
-//
-// Created by 22232 on 2025/10/21.
-//
-
 #include "player_manager.h"
 #include "game_constants.h"
 #include "attack_manager.h"
@@ -10,49 +6,88 @@
 #include <QStringList>
 #include <QDir>
 #include <QFileInfo>
-// —— 静态工具：列目录里的 PNG（按文件名排序）——
-static QStringList listPngs(const QString& folder) {
-    QDir dir(folder);
-    if (!dir.exists()) return {};
-    // 资源系统里也能列出文件名
-    QStringList names = dir.entryList({"*.png","*.PNG"}, QDir::Files, QDir::Name);
-    for (QString &name : names) name = folder + "/" + name; // 拼回成 :/assets/... 路径
-    return names;
-}
+#include <QMap>
 
-// 取“目录里的第一张图”
-static QPixmap oneFrame(const QString& dir) {
-    const QStringList files = listPngs(dir);
-    if (!files.isEmpty()) return QPixmap(files.first());
-    return QPixmap(); // 没有就空
-}
-static void loadSpritesFor(class player* p, int charId) {
-    // 和你的 qrc 对应：<qresource prefix="/assets/characters">
+// 角色精灵资源缓存结构
+struct CharacterSprites {
+    QStringList idleFrames;
+    QStringList runFrames;
+    QStringList attackFrames;
+    QString jumpFrame;
+    QString fallFrame;
+    QString airFrame;
+};
+
+// 全局缓存，避免重复加载
+static QMap<int, CharacterSprites> s_characterSpriteCache;
+
+// 统一的资源加载函数
+static CharacterSprites loadCharacterSprites(int charId) {
+    // 检查缓存
+    if (s_characterSpriteCache.contains(charId)) {
+        return s_characterSpriteCache[charId];
+    }
+
+    CharacterSprites sprites;
     const QString base = QStringLiteral(":/characters/%1").arg(charId);
 
-    const QString idleDir    = base + "/idle";
-    const QString runDir     = base + "/run";
-    const QString attackDir  = base + "/attack";
+    // 一次性加载所有目录的文件列表
+    auto loadFrameList = [&](const QString& subDir) -> QStringList {
+        QDir dir(base + "/" + subDir);
+        if (!dir.exists()) return QStringList();
 
-    // 兼容两套命名：优先 jump/fall/air；没有就用 up/down/air
-    const QString jumpA = base + "/jump";
-    const QString fallA = base + "/fall";
-    const QString airA  = base + "/air";
+        QStringList files = dir.entryList({"*.png","*.PNG"}, QDir::Files, QDir::Name);
+        for (QString &file : files) {
+            file = dir.filePath(file); // 转换为完整路径
+        }
+        return files;
+    };
 
-    const QString upB   = base + "/up";
-    const QString downB = base + "/down";
+    // 一次性获取单帧图片
+    auto loadSingleFrame = [&](const QString& subDir) -> QString {
+        QStringList frames = loadFrameList(subDir);
+        return frames.isEmpty() ? QString() : frames.first();
+    };
 
-    const QString jumpDir = QDir(jumpA).exists() ? jumpA : upB;
-    const QString fallDir = QDir(fallA).exists() ? fallA : downB;
-    const QString airDir  = QDir(airA ).exists() ? airA  : (base + "/air"); // air 就按 air
+    // 加载所有序列帧
+    sprites.idleFrames = loadFrameList("idle");
+    sprites.runFrames = loadFrameList("run");
+    sprites.attackFrames = loadFrameList("attack");
 
+    // 直接使用 jump、fall、air 目录
+    sprites.jumpFrame = loadSingleFrame("jump");
+    sprites.fallFrame = loadSingleFrame("fall");
+    sprites.airFrame = loadSingleFrame("air");
+
+    // 存入缓存
+    s_characterSpriteCache[charId] = sprites;
+    return sprites;
+}
+
+// 统一的精灵加载函数
+static void loadSpritesFor(player* p, int charId) {
+    if (!p) return;
+
+    CharacterSprites sprites = loadCharacterSprites(charId);
+
+    // 加载序列帧
     p->load_sprite_sequence(
-        listPngs(idleDir),
-        listPngs(runDir),
-        listPngs(attackDir)
+        sprites.idleFrames,
+        sprites.runFrames,
+        sprites.attackFrames
     );
-    // 这里你已经把 load_air_frames 改为 public 了
-    p->load_air_frames(jumpDir, fallDir, airDir);
+
+    // 加载空中帧
+    p->load_air_frames(
+        QFileInfo(sprites.jumpFrame).path(),  // 提取目录路径
+        QFileInfo(sprites.fallFrame).path(),
+        QFileInfo(sprites.airFrame).path()
+    );
+}
+
+// 清理资源缓存的静态函数（可选，用于内存管理）
+void PlayerManager::clearSpriteCache() {
+    s_characterSpriteCache.clear();
 }
 
 // 构造函数
@@ -60,11 +95,11 @@ PlayerManager::PlayerManager(QObject *parent)
     : QObject(parent) {
     // 初始化玩家控制键映射
     QSet<int> player1_keys;
-    player1_keys << Qt::Key_W << Qt::Key_A << Qt::Key_S << Qt::Key_D << Qt::Key_J << Qt::Key_K << Qt::Key_N << Qt::Key_L << Qt::Key_S;
+    player1_keys << Qt::Key_W << Qt::Key_A << Qt::Key_S << Qt::Key_D << Qt::Key_J << Qt::Key_K << Qt::Key_N << Qt::Key_L;
     player_control_keys_[PlayerId::Player1] = player1_keys;
 
     QSet<int> player2_keys;
-    player2_keys << Qt::Key_Up << Qt::Key_Down << Qt::Key_Left << Qt::Key_Right << Qt::Key_1 << Qt::Key_2 << Qt::Key_0 << Qt::Key_3 << Qt::Key_Down;
+    player2_keys << Qt::Key_Up << Qt::Key_Down << Qt::Key_Left << Qt::Key_Right << Qt::Key_1 << Qt::Key_2 << Qt::Key_0 << Qt::Key_3;
     player_control_keys_[PlayerId::Player2] = player2_keys;
 }
 
@@ -76,25 +111,36 @@ void PlayerManager::initializePlayers(QGraphicsScene *scene) {
     clearPlayers(scene);
 
     // 创建玩家1（使用选定的角色）
-    player_1_ = new player(GameConstants::PLAYER1_START_X - GameConstants::PLAYER_WIDTH / 2,
-                          GameConstants::PLAYER1_START_Y - GameConstants::PLAYER_HEIGHT / 2,
-                          player1_character_);
-    player_1_->set_initial_position(GameConstants::PLAYER1_START_X - GameConstants::PLAYER_WIDTH / 2,
-                                   GameConstants::PLAYER1_START_Y - GameConstants::PLAYER_HEIGHT / 2);
+    player_1_ = new player(0, 0, player1_character_);
+    
+    // 使用玩家实际尺寸计算位置
+    qreal player1_width = player_1_->get_width();
+    qreal player1_height = player_1_->get_height();
+    
+    player_1_->setPos(GameConstants::PLAYER1_START_X - player1_width / 2,
+                     GameConstants::PLAYER1_START_Y - player1_height / 2);
+    player_1_->set_initial_position(GameConstants::PLAYER1_START_X - player1_width / 2,
+                                   GameConstants::PLAYER1_START_Y - player1_height / 2);
     scene->addItem(player_1_);
 
     // 创建玩家2（使用选定的角色）
-    player_2_ = new player(GameConstants::PLAYER2_START_X - GameConstants::PLAYER_WIDTH / 2,
-                          GameConstants::PLAYER2_START_Y - GameConstants::PLAYER_HEIGHT / 2,
-                          player2_character_);
-    player_2_->set_initial_position(GameConstants::PLAYER2_START_X - GameConstants::PLAYER_WIDTH / 2,
-                                   GameConstants::PLAYER2_START_Y - GameConstants::PLAYER_HEIGHT / 2);
+    player_2_ = new player(0, 0, player2_character_);
+    
+    // 使用玩家实际尺寸计算位置
+    qreal player2_width = player_2_->get_width();
+    qreal player2_height = player_2_->get_height();
+    
+    player_2_->setPos(GameConstants::PLAYER2_START_X - player2_width / 2,
+                     GameConstants::PLAYER2_START_Y - player2_height / 2);
+    player_2_->set_initial_position(GameConstants::PLAYER2_START_X - player2_width / 2,
+                                   GameConstants::PLAYER2_START_Y - player2_height / 2);
 
     // 设置玩家2初始朝向为左侧
     player_2_->set_facing(false);
 
     scene->addItem(player_2_);
-    // 自动为两名玩家按角色ID加载 PNG 序列（idle/run/attack）
+
+    // 使用优化后的资源加载
     loadSpritesFor(player_1_, player1_character_);
     loadSpritesFor(player_2_, player2_character_);
 }

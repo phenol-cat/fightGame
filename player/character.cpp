@@ -12,6 +12,8 @@ Character::Character(int id, const QString& name, const QColor& color, const Sta
 // 默认角色
 Character Character::getDefaultCharacter() {
     Stats defaultStats = {
+        80.0,    //角色宽度
+        80.0,    //角色高度
         300.0,   // 最大速度
         2400.0,  // 加速度
         -700.0,  // 跳跃速度
@@ -50,6 +52,8 @@ Character Character::getCharacterById(int id) {
 
         case 1: {
             Stats stats = {
+                80.0,    //角色宽度
+                80.0,    //角色高度
                 400.0,   // 最大速度
                 3200.0,  // 加速度
                 -800.0,  // 跳跃速度
@@ -81,6 +85,8 @@ Character Character::getCharacterById(int id) {
 
         case 2: {
             Stats stats = {
+                80.0,    //角色宽度
+                80.0,    //角色高度
                 200.0,   // 最大速度
                 2000.0,  // 加速度
                 -600.0,  // 跳跃速度

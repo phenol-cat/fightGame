@@ -1,19 +1,15 @@
 <RCC version="1.0">
-    <!-- 背景：代码里 QPixmap(":/assets/background1.png") -->
     <qresource prefix="/backgrounds">
-        <file alias="1.png">assets/background1.png</file>
-        <file alias="2.png">assets/background2.png</file>
-        <file alias="3.png">assets/background3.png</file>
+        <file alias="0.png">assets/backgrounds/0.png</file>
     </qresource>
 
     <qresource prefix="/characters">
-        <file alias="0/run/000.png">assets/characters/0/run/0.png</file>
-        <file alias="0/run/001.png">assets/characters/0/run/1.png</file>
-        <file alias="0/run/002.png">assets/characters/0/run/2.png</file>
-        <file alias="0/idle/000.png">assets/characters/0/idle/0.png</file>
-        <file alias="0/up/000.png">assets/characters/0/jump/0.png</file>
-        <file alias="0/down/000.png">assets/characters/0/fall/0.png</file>
-        <file alias="0/air/000.png">assets/characters/0/air/0.png</file>
-
+        <file alias="0/run/0.png">assets/characters/0/run/0.png</file>
+        <file alias="0/run/1.png">assets/characters/0/run/1.png</file>
+        <file alias="0/run/2.png">assets/characters/0/run/2.png</file>
+        <file alias="0/idle/0.png">assets/characters/0/idle/0.png</file>
+        <file alias="0/up/0.png">assets/characters/0/jump/0.png</file>
+        <file alias="0/down/0.png">assets/characters/0/fall/0.png</file>
+        <file alias="0/air/0.png">assets/characters/0/air/0.png</file>
     </qresource>
 </RCC>

@@ -55,12 +55,12 @@ void character_select_scene::create_character_selection() {
     // 初始时隐藏玩家2的标签
     player_labels_[1]->setVisible(false);
 
-    qreal total_width = CHARACTER_COUNT * CHARACTER_BOX_SIZE + (CHARACTER_COUNT - 1) * CHARACTER_SPACING;
+    qreal total_width = GameConstants::CHARACTER_COUNT * CHARACTER_BOX_SIZE + (GameConstants::CHARACTER_COUNT - 1) * CHARACTER_SPACING;
     qreal start_x = (sceneRect().width() - total_width) / 2;
     qreal start_y = GameConstants::UI_CHARACTER_BOXES_Y;
 
     for (int player = 0; player < 2; player++) {
-        for (int i = 0; i < CHARACTER_COUNT; i++) {
+        for (int i = 0; i < GameConstants::CHARACTER_COUNT; i++) {
             character_boxes_[player][i] = new QGraphicsRectItem(0, 0, CHARACTER_BOX_SIZE, CHARACTER_BOX_SIZE);
             character_boxes_[player][i]->setPos(start_x + i * (CHARACTER_BOX_SIZE + CHARACTER_SPACING), start_y);
 
@@ -234,13 +234,13 @@ void character_select_scene::keyPressEvent(QKeyEvent *event) {
     } else if (event->key() == Qt::Key_Left) {
         if (!player_confirmed_[current_player_selecting_]) {
             selected_characters_[current_player_selecting_] =
-                (selected_characters_[current_player_selecting_] + CHARACTER_COUNT - 1) % CHARACTER_COUNT;
+                (selected_characters_[current_player_selecting_] + GameConstants::CHARACTER_COUNT - 1) % GameConstants::CHARACTER_COUNT;
             update_character_display();
         }
     } else if (event->key() == Qt::Key_Right) {
         if (!player_confirmed_[current_player_selecting_]) {
             selected_characters_[current_player_selecting_] =
-                (selected_characters_[current_player_selecting_] + 1) % CHARACTER_COUNT;
+                (selected_characters_[current_player_selecting_] + 1) % GameConstants::CHARACTER_COUNT;
             update_character_display();
         }
     } else {
@@ -252,7 +252,7 @@ void character_select_scene::mousePressEvent(QGraphicsSceneMouseEvent *event) {
     QPointF scene_pos = event->scenePos();
 
     // 检查角色选择框点击
-    for (int i = 0; i < CHARACTER_COUNT; i++) {
+    for (int i = 0; i < GameConstants::CHARACTER_COUNT; i++) {
         if (character_boxes_[current_player_selecting_][i] &&
             character_boxes_[current_player_selecting_][i]->contains(
                 character_boxes_[current_player_selecting_][i]->mapFromScene(scene_pos))) {
@@ -311,7 +311,7 @@ void character_select_scene::mousePressEvent(QGraphicsSceneMouseEvent *event) {
         player_labels_[1]->setVisible(false);
 
         // 重置角色选择框显示
-        for (int i = 0; i < CHARACTER_COUNT; i++) {
+        for (int i = 0; i < GameConstants::CHARACTER_COUNT; i++) {
             character_boxes_[0][i]->setVisible(true);
             character_names_[0][i]->setVisible(true);
             character_boxes_[1][i]->setVisible(false);
@@ -360,7 +360,7 @@ void character_select_scene::update_player_display() {
     player_labels_[1]->setVisible(current_player_selecting_ == 1);
 
     // 更新角色选择框显示
-    for (int i = 0; i < CHARACTER_COUNT; i++) {
+    for (int i = 0; i < GameConstants::CHARACTER_COUNT; i++) {
         character_boxes_[0][i]->setVisible(current_player_selecting_ == 0);
         character_names_[0][i]->setVisible(current_player_selecting_ == 0);
         character_boxes_[1][i]->setVisible(current_player_selecting_ == 1);
@@ -377,7 +377,7 @@ void character_select_scene::update_player_display() {
 
 // 更新角色显示
 void character_select_scene::update_character_display() {
-    for (int i = 0; i < CHARACTER_COUNT; i++) {
+    for (int i = 0; i < GameConstants::CHARACTER_COUNT; i++) {
         QColor boxColor = characters_[i].color;
         if (i == selected_characters_[current_player_selecting_]) {
             boxColor = boxColor.lighter(150);

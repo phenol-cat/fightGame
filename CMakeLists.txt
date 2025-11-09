@@ -43,13 +43,6 @@ add_executable(fight_game WIN32 main.cpp
         scene_and_view/health_energy_widget.h
         )
 
-qt_add_resources(fight_game RESOURCES
-    FILES
-        assets/background1.png
-        assets/background2.png
-        assets/background3.png
-)
-
 target_link_libraries(fight_game
         Qt::Core
         Qt::Gui

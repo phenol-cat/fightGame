@@ -43,15 +43,14 @@ private:
 
     QGraphicsTextItem *title_text_ = nullptr;
 
-    static const int CHARACTER_COUNT = 3;
-    CharacterInfo characters_[CHARACTER_COUNT] = {
+    CharacterInfo characters_[GameConstants::CHARACTER_COUNT] = {
         {0, "战士", QColor(65, 105, 225)},
         {1, "刺客", QColor(220, 20, 60)},
         {2, "坦克", QColor(34, 139, 34)}
     };
 
-    QGraphicsRectItem *character_boxes_[2][CHARACTER_COUNT];
-    QGraphicsTextItem *character_names_[2][CHARACTER_COUNT];
+    QGraphicsRectItem *character_boxes_[2][GameConstants::CHARACTER_COUNT];
+    QGraphicsTextItem *character_names_[2][GameConstants::CHARACTER_COUNT];
     int selected_characters_[2] = {0, 0};
     int current_player_selecting_ = 0;
     QGraphicsTextItem *player_labels_[2];

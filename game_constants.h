@@ -12,10 +12,6 @@ namespace GameConstants {
     constexpr qreal SCENE_HEIGHT = 855.0;       // 场景高度
     constexpr qreal WALL_THICKNESS = 5.0;       // 墙壁厚度
 
-    // 玩家尺寸相关常量
-    constexpr qreal PLAYER_WIDTH = 80.0;         // 玩家宽度
-    constexpr qreal PLAYER_HEIGHT = 80.0;        // 玩家高度
-
     // 窗口尺寸相关常量
     constexpr qreal WINDOW_WIDTH = SCENE_WIDTH * 0.8;      // 窗口宽度
     constexpr qreal WINDOW_HEIGHT = SCENE_HEIGHT * 0.8;    // 窗口高度
@@ -73,6 +69,9 @@ namespace GameConstants {
     constexpr qreal SHARED_GRAVITY = 2000.0;                   // 重力
     constexpr qreal SHARED_FRICTION = 300.0;                   // 摩擦力
     constexpr qreal SHARED_DEFEND_AIR_ALLOWANCE = 0.1;         // 空中防御时间窗口
+
+    // 角色相关常量
+    constexpr int CHARACTER_COUNT = 3;                         // 角色数量
 }
 
 #endif

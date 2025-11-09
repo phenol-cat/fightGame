@@ -120,6 +120,11 @@ public:
     int get_character_id() const { return character_.getId(); }
     QString get_character_name() const { return character_.getName(); }
     Character::Stats get_stats() const { return character_.getStats(); }
+
+    // 获取角色尺寸
+    qreal get_width() const { return character_.getStats().width; }
+    qreal get_height() const { return character_.getStats().height; }
+
     void load_air_frames(const QString& upDir,
                          const QString& downDir,
                          const QString& airDir);
@@ -128,8 +133,7 @@ public:
 protected:
     bool is_on_ground = false;
     Character character_;
-    int jumps_available = 2;
-    const int max_jumps = 2;
+    int jumps_available = Character::MAX_JUMPS;
 
     // 追踪输入状态
     bool is_jump_key_held = false;
@@ -160,7 +164,6 @@ protected:
 
     // 受击硬直
     qreal hit_stun_timer_ = 0.0;
-    const qreal HIT_STUN_DURATION = 0.2;        // 受击硬直时间
 
     // 下落瞬时标志
     bool trigger_drop_ = false;
@@ -178,7 +181,6 @@ protected:
     // 精力恢复限制
     bool can_recover_energy_ = true;
     qreal energy_recovery_delay_timer_ = 0.0;
-    const qreal ENERGY_RECOVERY_DELAY = 3.0;    // 精力耗尽惩罚
 
     // 初始位置
     qreal initial_x_ = 0.0;
@@ -217,7 +219,6 @@ private:
     // 动画状态变量 - 每个实例独立
     int    anim_index_    = 0;
     qreal  anim_timer_    = 0.0;
-    qreal  anim_interval_ = 0.16;   // 每帧时长（秒）
     AnimState last_anim_state_ = AnimState::None;  // 上一次动画状态
 
     int    attack_anim_index_ = 0;

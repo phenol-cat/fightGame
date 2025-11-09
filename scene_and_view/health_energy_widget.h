@@ -21,9 +21,12 @@ public:
     void setEnergy(int value);
     void setTargetHealth(int value);
     void setTargetEnergy(int value);
-    
+
     QProgressBar* healthBar() const { return health_bar_; }
     QProgressBar* energyBar() const { return energy_bar_; }
+
+    // 添加获取反转状态的方法
+    bool isInverted() const { return inverted_; }
 
     void updateHealthBarStyle(const QString& style_sheet);
     void updateEnergyBarStyle(const QString& style_sheet);

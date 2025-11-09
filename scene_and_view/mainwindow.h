@@ -62,8 +62,10 @@ private:
 
     void create_game_platforms();
     void add_platforms_to_scene(const QVector<Platform*> &platforms);
-    QString create_health_bar_style(const QColor& main_color, bool is_low_health = false);
-    QString create_energy_bar_style(bool is_recovery_delayed = false);
+
+    // 更新血条样式函数声明，添加inverted参数
+    QString create_health_bar_style(const QColor& main_color, bool is_low_health = false, bool inverted = false);
+    QString create_energy_bar_style(bool is_recovery_delayed = false, bool inverted = false);
 
     void draw_debug_attack_hitboxes();
     void draw_player_attack_hitbox(player *player);

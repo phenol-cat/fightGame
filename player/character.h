@@ -11,6 +11,8 @@
 class Character {
 public:
     struct Stats {
+        qreal width;
+        qreal height;
         qreal maxSpeed;
         qreal acceleration;
         qreal jumpVelocity;
@@ -48,6 +50,12 @@ public:
 
     static Character getDefaultCharacter();
     static Character getCharacterById(int id);
+
+    // 角色通用常量
+    static constexpr qreal HIT_STUN_DURATION = 0.2;        // 受击硬直时间
+    static constexpr qreal ENERGY_RECOVERY_DELAY = 3.0;    // 精力耗尽惩罚
+    static constexpr int MAX_JUMPS = 2;                    // 最大跳跃次数
+    static constexpr qreal ANIM_INTERVAL = 0.16;           // 每帧时长（秒）
 
 private:
     int id_;

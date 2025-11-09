@@ -64,8 +64,14 @@ public:
     // 检查是否两个玩家都存活
     bool areBothPlayersAlive() const;
 
+    // 设置玩家角色
     void setPlayerCharacter(PlayerId player, int characterId);
+
+    // 获取玩家角色
     int getPlayerCharacter(PlayerId player) const;
+
+    // 清理精灵缓存（用于内存管理）
+    static void clearSpriteCache();
 
 private:
     // 处理单个玩家的输入

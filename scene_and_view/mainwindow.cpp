@@ -129,7 +129,7 @@ void main_window::initialize_scene() {
     game_scene_ = new QGraphicsScene(this);
     game_scene_->setSceneRect(0, 0, GameConstants::SCENE_WIDTH, GameConstants::SCENE_HEIGHT);
 
-    QPixmap bg(":/backgrounds/1.png");
+    QPixmap bg(":/backgrounds/0.png");
     if (!bg.isNull()) {
         // 直接缩放图片到场景大小（16:9）
         bg = bg.scaled(GameConstants::SCENE_WIDTH, GameConstants::SCENE_HEIGHT,
@@ -252,18 +252,18 @@ void main_window::initialize_health_bars() {
                                   GameConstants::HEALTH_BAR_HORIZONTAL_MARGIN, 0);
     main_layout->setSpacing(0);
 
-    // 创建玩家1的复合控件
+    // 创建玩家1的复合控件（不反转）
     health_energy_1_ = new HealthEnergyWidget(false, this);
 
-    // 创建玩家2的复合控件
+    // 创建玩家2的复合控件（反转）
     health_energy_2_ = new HealthEnergyWidget(true, this);
 
-    // 设置初始样式
-    health_energy_1_->updateHealthBarStyle(create_health_bar_style(QColor(0, 200, 80)));
-    health_energy_1_->updateEnergyBarStyle(create_energy_bar_style(false));
+    // 设置初始样式 - 现在考虑反转状态
+    health_energy_1_->updateHealthBarStyle(create_health_bar_style(QColor(0, 200, 80), false, false));
+    health_energy_1_->updateEnergyBarStyle(create_energy_bar_style(false, false));
 
-    health_energy_2_->updateHealthBarStyle(create_health_bar_style(QColor(0, 200, 80)));
-    health_energy_2_->updateEnergyBarStyle(create_energy_bar_style(false));
+    health_energy_2_->updateHealthBarStyle(create_health_bar_style(QColor(0, 200, 80), false, true));
+    health_energy_2_->updateEnergyBarStyle(create_energy_bar_style(false, true));
 
     main_layout->addWidget(health_energy_1_);
     main_layout->addStretch();
@@ -293,7 +293,10 @@ void main_window::update_single_health_bar(PlayerManager::PlayerId player_id, He
     widget->setTargetHealth(target_health);
 
     bool is_low_health = health_percent < 0.3f;
-    widget->updateHealthBarStyle(create_health_bar_style(Qt::green, is_low_health));
+
+    // 获取血条是否反转的信息
+    bool inverted = (player_id == PlayerManager::PlayerId::Player2);
+    widget->updateHealthBarStyle(create_health_bar_style(Qt::green, is_low_health, inverted));
 
     // 更新精力条
     float energy_percent = static_cast<float>(player->get_energy()) / player->get_max_energy();
@@ -301,43 +304,23 @@ void main_window::update_single_health_bar(PlayerManager::PlayerId player_id, He
     int target_energy = energy_percent * 100;
     widget->setTargetEnergy(target_energy);
 
-    // 检查是否处于恢复延迟状态
-    static int previous_energy_1 = 100;
-    static int previous_energy_2 = 100;
-    static qreal zero_energy_timer_1 = 0.0;
-    static qreal zero_energy_timer_2 = 0.0;
-
-    bool is_recovery_delayed = false;
-
-    if (player_id == PlayerManager::PlayerId::Player1) {
-        if (player->get_energy() == 0 && previous_energy_1 == 0) {
-            zero_energy_timer_1 += GameConstants::FRAME_RATE_MS / 1000.0;
-            if (zero_energy_timer_1 > 0.1f) {
-                is_recovery_delayed = true;
-            }
-        } else {
-            zero_energy_timer_1 = 0.0;
-        }
-        previous_energy_1 = player->get_energy();
-    } else {
-        if (player->get_energy() == 0 && previous_energy_2 == 0) {
-            zero_energy_timer_2 += GameConstants::FRAME_RATE_MS / 1000.0;
-            if (zero_energy_timer_2 > 0.1f) {
-                is_recovery_delayed = true;
-            }
-        } else {
-            zero_energy_timer_2 = 0.0;
-        }
-        previous_energy_2 = player->get_energy();
-    }
-
-    widget->updateEnergyBarStyle(create_energy_bar_style(is_recovery_delayed));
+    // 简化的精力恢复延迟检测
+    bool is_recovery_delayed = (player->get_energy() == 0);
+    widget->updateEnergyBarStyle(create_energy_bar_style(is_recovery_delayed, inverted));
 }
 
-QString main_window::create_health_bar_style(const QColor& main_color, bool is_low_health) {
+QString main_window::create_health_bar_style(const QColor& main_color, bool is_low_health, bool inverted) {
     const QColor chunk_color = is_low_health ? QColor(255, 180, 0) : main_color;
     QColor glow_color = chunk_color.lighter(150);
     QColor dark_color = chunk_color.darker(120);
+
+    // 根据是否反转调整渐变方向
+    QString gradient_direction;
+    if (inverted) {
+        gradient_direction = "x1:0, y1:0, x2:1, y2:0";
+    } else {
+        gradient_direction = "x1:1, y1:0, x2:0, y2:0";
+    }
 
     return QString(
         "QProgressBar {"
@@ -359,15 +342,15 @@ QString main_window::create_health_bar_style(const QColor& main_color, bool is_l
         "    border-top-right-radius: 6px;"
         "    border-bottom-left-radius: 0px;"
         "    border-bottom-right-radius: 0px;"
-        "    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,"
-        "                               stop:0 %1, stop:0.5 %2, stop:1 %3);"
-        "    border: 1px solid %4;"
-        "    box-shadow: 0 0 8px %4, 0 0 12px %4;"
+        "    background: qlineargradient(%1,"
+        "                               stop:0 %2, stop:0.5 %3, stop:1 %4);"
+        "    border: 1px solid %5;"
+        "    box-shadow: 0 0 8px %5, 0 0 12px %5;"
         "}"
-    ).arg(glow_color.name(), chunk_color.name(), dark_color.name(), chunk_color.name());
+    ).arg(gradient_direction, glow_color.name(), chunk_color.name(), dark_color.name(), chunk_color.name());
 }
 
-QString main_window::create_energy_bar_style(bool is_recovery_delayed) {
+QString main_window::create_energy_bar_style(bool is_recovery_delayed, bool inverted) {
     QColor main_color;
 
     if (is_recovery_delayed) {
@@ -378,6 +361,14 @@ QString main_window::create_energy_bar_style(bool is_recovery_delayed) {
 
     QColor glow_color = main_color.lighter(150);
     QColor dark_color = main_color.darker(120);
+
+    // 根据是否反转调整渐变方向
+    QString gradient_direction;
+    if (inverted) {
+        gradient_direction = "x1:0, y1:0, x2:1, y2:0";
+    } else {
+        gradient_direction = "x1:1, y1:0, x2:0, y2:0";
+    }
 
     return QString(
         "QProgressBar {"
@@ -400,12 +391,12 @@ QString main_window::create_energy_bar_style(bool is_recovery_delayed) {
         "    border-top-right-radius: 0px;"
         "    border-bottom-left-radius: 6px;"
         "    border-bottom-right-radius: 6px;"
-        "    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,"
-        "                               stop:0 %1, stop:0.5 %2, stop:1 %3);"
-        "    border: 1px solid %4;"
-        "    box-shadow: 0 0 6px %4, 0 0 10px %4;"
+        "    background: qlineargradient(%1,"
+        "                               stop:0 %2, stop:0.5 %3, stop:1 %4);"
+        "    border: 1px solid %5;"
+        "    box-shadow: 0 0 6px %5, 0 0 10px %5;"
         "}"
-    ).arg(glow_color.name(), main_color.name(), dark_color.name(), main_color.name());
+    ).arg(gradient_direction, glow_color.name(), main_color.name(), dark_color.name(), main_color.name());
 }
 
 void main_window::keyPressEvent(QKeyEvent *event) {
