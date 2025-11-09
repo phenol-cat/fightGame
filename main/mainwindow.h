@@ -16,13 +16,13 @@
 #include <QSet>
 
 #include "../entities/player_entity.h"
-#include "../scenes/start_scene.h"
-#include "../scenes/settings_scene.h"
-#include "../scenes/character_select_scene.h"
-#include "../systems/player_manager.h"
-#include "../common/game_constants.h"
+#include "../scenes/main_menu.h"
+#include "../scenes/settings.h"
+#include "../scenes/character_selection.h"
+#include "../systems/player_system.h"
+#include "../common/game_config.h"
 #include "../systems/combat_system.h"
-#include "../widgets/health_energy_widget.h"
+#include "../widgets/player_status_widget.h"
 
 class Platform;
 
@@ -96,9 +96,9 @@ private:
     combat_system *attack_manager_ = nullptr;
 
     // 场景系统
-    start_scene *start_scene_ = nullptr;
-    settings_scene *settings_scene_ = nullptr;
-    character_select_scene *character_select_scene_ = nullptr;
+    main_menu *start_scene_ = nullptr;
+    settings *settings_scene_ = nullptr;
+    character_selection *character_select_scene_ = nullptr;
 
     // UI 组件
     QWidget *health_overlay_ = nullptr;

@@ -1,10 +1,10 @@
-#include "character_select_scene.h"
-#include "../common/config_manager.h"
+#include "character_selection.h"
+#include "../common/settings_manager.h"
 #include <QGraphicsSceneMouseEvent>
 #include <QFont>
 #include <QDebug>
 
-character_select_scene::character_select_scene(QObject *parent)
+character_selection::character_selection(QObject *parent)
     : QGraphicsScene(parent) {
     setSceneRect(0, 0, GameConstants::UI_SCENE_WIDTH, GameConstants::UI_SCENE_HEIGHT);
     setBackgroundBrush(QBrush(Qt::black));
@@ -12,16 +12,16 @@ character_select_scene::character_select_scene(QObject *parent)
     init_ui();
 }
 
-character_select_scene::~character_select_scene() {
+character_selection::~character_selection() {
 }
 
-void character_select_scene::init_ui() {
+void character_selection::init_ui() {
     create_title();
     create_character_selection();
     create_buttons();
 }
 
-void character_select_scene::create_title() {
+void character_selection::create_title() {
     title_text_ = new QGraphicsTextItem("Select Characters");
     QFont title_font("Arial", 48, QFont::Bold);
     title_text_->setFont(title_font);
@@ -34,7 +34,7 @@ void character_select_scene::create_title() {
     addItem(title_text_);
 }
 
-void character_select_scene::create_character_selection() {
+void character_selection::create_character_selection() {
     QFont label_font("Arial", 20, QFont::Bold);
 
     player_labels_[0] = new QGraphicsTextItem("Player 1: Select Character");
@@ -94,7 +94,7 @@ void character_select_scene::create_character_selection() {
     }
 }
 
-void character_select_scene::create_buttons() {
+void character_selection::create_buttons() {
     ConfigManager& config = ConfigManager::getInstance();
     QSize buttonSize = config.getButtonSize();
     QColor buttonColor = config.getButtonColor();
@@ -196,7 +196,7 @@ void character_select_scene::create_buttons() {
     addItem(back_text_);
 }
 
-void character_select_scene::keyPressEvent(QKeyEvent *event) {
+void character_selection::keyPressEvent(QKeyEvent *event) {
     if (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter) {
         if (!player_confirmed_[current_player_selecting_]) {
             // 确认当前玩家选择
@@ -248,7 +248,7 @@ void character_select_scene::keyPressEvent(QKeyEvent *event) {
     }
 }
 
-void character_select_scene::mousePressEvent(QGraphicsSceneMouseEvent *event) {
+void character_selection::mousePressEvent(QGraphicsSceneMouseEvent *event) {
     QPointF scene_pos = event->scenePos();
 
     // 检查角色选择框点击
@@ -354,7 +354,7 @@ void character_select_scene::mousePressEvent(QGraphicsSceneMouseEvent *event) {
 }
 
 // 更新玩家显示
-void character_select_scene::update_player_display() {
+void character_selection::update_player_display() {
     // 更新玩家标签显示
     player_labels_[0]->setVisible(current_player_selecting_ == 0);
     player_labels_[1]->setVisible(current_player_selecting_ == 1);
@@ -376,7 +376,7 @@ void character_select_scene::update_player_display() {
 }
 
 // 更新角色显示
-void character_select_scene::update_character_display() {
+void character_selection::update_character_display() {
     for (int i = 0; i < GameConstants::CHARACTER_COUNT; i++) {
         QColor boxColor = characters_[i].color;
         if (i == selected_characters_[current_player_selecting_]) {
@@ -387,14 +387,14 @@ void character_select_scene::update_character_display() {
 }
 
 // 切换到指定玩家
-void character_select_scene::switch_to_player(int player) {
+void character_selection::switch_to_player(int player) {
     if (player < 0 || player > 1) return;
 
     current_player_selecting_ = player;
     update_player_display();
 }
 
-void character_select_scene::mouseMoveEvent(QGraphicsSceneMouseEvent *event) {
+void character_selection::mouseMoveEvent(QGraphicsSceneMouseEvent *event) {
     ConfigManager& config = ConfigManager::getInstance();
     QColor buttonHoverColor = config.getButtonHoverColor();
     QColor buttonColor = config.getButtonColor();

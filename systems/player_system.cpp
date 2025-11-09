@@ -1,5 +1,5 @@
-#include "player_manager.h"
-#include "../common/game_constants.h"
+#include "player_system.h"
+#include "../common/game_config.h"
 #include "combat_system.h"
 #include <QSet>
 #include <QGraphicsScene>

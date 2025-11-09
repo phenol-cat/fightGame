@@ -14,7 +14,7 @@
 #include <QTimer>
 #include "../entities/platform_entity.h"
 #include "../systems/combat_system.h"
-#include "../common/shape_item.h"
+#include "../common/debug_shape.h"
 
 // 构造函数和析构函数
 main_window::main_window(QWidget *parent)
@@ -25,18 +25,18 @@ main_window::main_window(QWidget *parent)
     initialize_scene();
     initialize_view();
 
-    start_scene_ = new start_scene(this);
-    settings_scene_ = new settings_scene(this);
-    character_select_scene_ = new character_select_scene(this);
+    start_scene_ = new main_menu(this);
+    settings_scene_ = new settings(this);
+    character_select_scene_ = new character_selection(this);
 
-    connect(start_scene_, &start_scene::start_game, this, &main_window::switch_to_character_select_scene);
-    connect(start_scene_, &start_scene::exit_game, this, &main_window::exit_application);
-    connect(start_scene_, &start_scene::settings_game, this, &main_window::switch_to_settings_scene);
+    connect(start_scene_, &main_menu::start_game, this, &main_window::switch_to_character_select_scene);
+    connect(start_scene_, &main_menu::exit_game, this, &main_window::exit_application);
+    connect(start_scene_, &main_menu::settings_game, this, &main_window::switch_to_settings_scene);
 
-    connect(character_select_scene_, &character_select_scene::start_game, this, &main_window::switch_to_game_scene);
-    connect(character_select_scene_, &character_select_scene::back_to_menu, this, &main_window::switch_to_start_scene);
+    connect(character_select_scene_, &character_selection::start_game, this, &main_window::switch_to_game_scene);
+    connect(character_select_scene_, &character_selection::back_to_menu, this, &main_window::switch_to_start_scene);
 
-    connect(settings_scene_, &settings_scene::back_to_menu, this, &main_window::switch_to_start_scene);
+    connect(settings_scene_, &settings::back_to_menu, this, &main_window::switch_to_start_scene);
 
     graphics_view_->setScene(start_scene_);
 

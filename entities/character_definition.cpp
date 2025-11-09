@@ -3,7 +3,7 @@
 //
 
 #include "character_definition.h"
-#include "../common/game_constants.h"
+#include "../common/game_config.h"
 
 Character::Character(int id, const QString& name, const QColor& color, const Stats& stats)
     : id_(id), name_(name), color_(color), stats_(stats) {

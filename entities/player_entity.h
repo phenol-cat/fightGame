@@ -9,7 +9,7 @@
 #include <QStringList>
 #include <QPixmap>
 #include "character_definition.h"
-#include "../common/game_constants.h"
+#include "../common/game_config.h"
 
 class player_entity : public QGraphicsRectItem {
 public:

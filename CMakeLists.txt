@@ -24,23 +24,23 @@ add_executable(fight_game WIN32 main/main.cpp
         entities/character_definition.h
         entities/platform_entity.cpp
         entities/platform_entity.h
-        scenes/start_scene.cpp
-        scenes/start_scene.h
-        scenes/settings_scene.cpp
-        scenes/settings_scene.h
-        scenes/character_select_scene.cpp
-        scenes/character_select_scene.h
-        systems/player_manager.cpp
-        systems/player_manager.h
+        scenes/main_menu.cpp
+        scenes/main_menu.h
+        scenes/settings.cpp
+        scenes/settings.h
+        scenes/character_selection.cpp
+        scenes/character_selection.h
+        systems/player_system.cpp
+        systems/player_system.h
         systems/combat_system.cpp
         systems/combat_system.h
-        common/config_manager.cpp
-        common/config_manager.h
-        common/game_constants.h
-        common/shape_item.h
+        common/settings_manager.cpp
+        common/settings_manager.h
+        common/game_config.h
+        common/debug_shape.h
         resources.qrc
-        widgets/health_energy_widget.cpp
-        widgets/health_energy_widget.h
+        widgets/player_status_widget.cpp
+        widgets/player_status_widget.h
         )
 
 target_link_libraries(fight_game
@@ -52,7 +52,7 @@ target_include_directories(fight_game PRIVATE
         ${CMAKE_SOURCE_DIR}/platform
         ${CMAKE_SOURCE_DIR}/player
         ${CMAKE_SOURCE_DIR}/scene_and_view
-        ${CMAKE_SOURCE_DIR}  # 用于 game_constants.h
+        ${CMAKE_SOURCE_DIR}  # 用于 game_config.h
 )
 
 

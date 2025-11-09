@@ -1,22 +1,24 @@
-#ifndef SETTINGS_SCENE_H
-#define SETTINGS_SCENE_H
+#ifndef START_SCENE_H
+#define START_SCENE_H
 
 #include <QGraphicsScene>
 #include <QGraphicsTextItem>
 #include <QGraphicsRectItem>
 #include <QKeyEvent>
 #include <QGraphicsSceneMouseEvent>
-#include "../common/game_constants.h"
+#include "../common/game_config.h"
 
-class settings_scene : public QGraphicsScene {
+class main_menu : public QGraphicsScene {
     Q_OBJECT
 
 public:
-    settings_scene(QObject *parent = nullptr);
-    ~settings_scene() override;
+    main_menu(QObject *parent = nullptr);
+    ~main_menu() override;
 
     signals:
-        void back_to_menu();
+        void start_game();
+    void exit_game();
+    void settings_game();
 
 protected:
     void keyPressEvent(QKeyEvent *event) override;
@@ -29,8 +31,12 @@ private:
     void create_buttons();
 
     QGraphicsTextItem *title_text_ = nullptr;
-    QGraphicsRectItem *back_button_ = nullptr;
-    QGraphicsTextItem *back_text_ = nullptr;
+    QGraphicsRectItem *start_button_ = nullptr;
+    QGraphicsTextItem *start_text_ = nullptr;
+    QGraphicsRectItem *settings_button_ = nullptr;
+    QGraphicsTextItem *settings_text_ = nullptr;
+    QGraphicsRectItem *exit_button_ = nullptr;
+    QGraphicsTextItem *exit_text_ = nullptr;
 
     static constexpr qreal BUTTON_WIDTH = GameConstants::UI_BUTTON_WIDTH;
     static constexpr qreal BUTTON_HEIGHT = GameConstants::UI_BUTTON_HEIGHT;

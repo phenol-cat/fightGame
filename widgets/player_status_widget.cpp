@@ -2,8 +2,8 @@
 // Created by 22232 on 2025/11/9.
 //
 
-#include "health_energy_widget.h"
-#include "../common/game_constants.h"
+#include "player_status_widget.h"
+#include "../common/game_config.h"
 
 HealthEnergyWidget::HealthEnergyWidget(bool inverted, QWidget *parent)
     : QWidget(parent), inverted_(inverted), target_health_(100), target_energy_(100)

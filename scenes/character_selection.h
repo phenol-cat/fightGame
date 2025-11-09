@@ -6,9 +6,9 @@
 #include <QGraphicsRectItem>
 #include <QKeyEvent>
 #include <QGraphicsSceneMouseEvent>
-#include "../common/game_constants.h"
+#include "../common/game_config.h"
 
-class character_select_scene : public QGraphicsScene {
+class character_selection : public QGraphicsScene {
     Q_OBJECT
 
 public:
@@ -18,8 +18,8 @@ public:
         QColor color;
     };
 
-    character_select_scene(QObject *parent = nullptr);
-    ~character_select_scene() override;
+    character_selection(QObject *parent = nullptr);
+    ~character_selection() override;
 
     int getSelectedCharacter(int player) const { return selected_characters_[player]; }
 

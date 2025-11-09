@@ -1,4 +1,4 @@
-#include "config_manager.h"
+#include "settings_manager.h"
 
 ConfigManager& ConfigManager::getInstance() {
     static ConfigManager instance;

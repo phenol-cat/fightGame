@@ -1,10 +1,10 @@
-#include "start_scene.h"
-#include "../common/config_manager.h"
+#include "main_menu.h"
+#include "../common/settings_manager.h"
 #include <QGraphicsSceneMouseEvent>
 #include <QFont>
 #include <QDebug>
 
-start_scene::start_scene(QObject *parent)
+main_menu::main_menu(QObject *parent)
     : QGraphicsScene(parent) {
     setSceneRect(0, 0, GameConstants::UI_SCENE_WIDTH, GameConstants::UI_SCENE_HEIGHT);
     setBackgroundBrush(QBrush(Qt::black));
@@ -12,15 +12,15 @@ start_scene::start_scene(QObject *parent)
     init_ui();
 }
 
-start_scene::~start_scene() {
+main_menu::~main_menu() {
 }
 
-void start_scene::init_ui() {
+void main_menu::init_ui() {
     create_title();
     create_buttons();
 }
 
-void start_scene::create_title() {
+void main_menu::create_title() {
     title_text_ = new QGraphicsTextItem("2D Fighting Game");
     QFont title_font("Arial", 48, QFont::Bold);
     title_text_->setFont(title_font);
@@ -33,7 +33,7 @@ void start_scene::create_title() {
     addItem(title_text_);
 }
 
-void start_scene::create_buttons() {
+void main_menu::create_buttons() {
     ConfigManager& config = ConfigManager::getInstance();
     QSize buttonSize = config.getButtonSize();
     QColor buttonColor = config.getButtonColor();
@@ -106,7 +106,7 @@ void start_scene::create_buttons() {
     addItem(exit_text_);
 }
 
-void start_scene::keyPressEvent(QKeyEvent *event) {
+void main_menu::keyPressEvent(QKeyEvent *event) {
     if (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter) {
         emit start_game();
     } else if (event->key() == Qt::Key_Escape) {
@@ -116,7 +116,7 @@ void start_scene::keyPressEvent(QKeyEvent *event) {
     }
 }
 
-void start_scene::mousePressEvent(QGraphicsSceneMouseEvent *event) {
+void main_menu::mousePressEvent(QGraphicsSceneMouseEvent *event) {
     QPointF scene_pos = event->scenePos();
 
     if (start_button_ && start_button_->contains(start_button_->mapFromScene(scene_pos))) {
@@ -140,7 +140,7 @@ void start_scene::mousePressEvent(QGraphicsSceneMouseEvent *event) {
     QGraphicsScene::mousePressEvent(event);
 }
 
-void start_scene::mouseMoveEvent(QGraphicsSceneMouseEvent *event) {
+void main_menu::mouseMoveEvent(QGraphicsSceneMouseEvent *event) {
     ConfigManager& config = ConfigManager::getInstance();
     QColor buttonHoverColor = config.getButtonHoverColor();
     QColor buttonColor = config.getButtonColor();
