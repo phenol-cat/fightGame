@@ -730,14 +730,15 @@ void player_entity::update_animation(qreal delta_time) {
     // 空中
     else if (!is_on_ground && air_time_ > GameConstants::SHARED_DEFEND_AIR_ALLOWANCE) {
         const qreal eps1 = 500.0;
-        const qreal eps2 = 200.0;
+        const qreal eps2 = 750.0;
+        const qreal eps3 = 200.0;
         if (velocity_y < -eps1 && !frame_air1_.isNull()) {
             state = AnimState::Air1;
-        } else if (velocity_y > eps1 && !frame_air5_.isNull()) {
+        } else if (velocity_y > eps2 && !frame_air5_.isNull()) {
             state = AnimState::Air5;
-        } else if (velocity_y < -eps2 && !frame_air2_.isNull()) {
+        } else if (velocity_y < -eps3 && !frame_air2_.isNull()) {
             state = AnimState::Air2;
-        } else if (velocity_y > eps2 && !frame_air4_.isNull()) {
+        } else if (velocity_y > eps3 && !frame_air4_.isNull()) {
             state = AnimState::Air4;
         } else if (!frame_air3_.isNull()) {
             state = AnimState::Air3;
