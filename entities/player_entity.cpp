@@ -693,7 +693,7 @@ void player_entity::load_sprite_sequence(const QStringList &idle, const QStringL
     setPen(Qt::NoPen);
 }
 
-void player_entity::load_air_frames(const QString& jumpDir, const QString& fallDir, const QString& airDir) {
+void player_entity::load_air_frames(const QString& air1Dir, const QString& air2Dir, const QString& air3Dir, const QString& air4Dir, const QString& air5Dir) {
     auto pickScaled = [&](const QString& dirPath) -> QPixmap {
         QDir d(dirPath);
         if (!d.exists()) return {};
@@ -701,13 +701,14 @@ void player_entity::load_air_frames(const QString& jumpDir, const QString& fallD
         if (files.isEmpty()) return {};
         QPixmap px(dirPath + "/" + files.first());
         if (px.isNull()) return {};
-        return px.scaled(QSize(get_width(), get_height()),
-                     Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+        return px.scaled(QSize(get_width(), get_height()), Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
     };
 
-    frame_jump_ = pickScaled(jumpDir);
-    frame_fall_ = pickScaled(fallDir);
-    frame_air_  = pickScaled(airDir);
+    frame_air1_ = pickScaled(air1Dir);
+    frame_air2_ = pickScaled(air2Dir);
+    frame_air3_  = pickScaled(air3Dir);
+    frame_air4_ = pickScaled(air4Dir);
+    frame_air5_ = pickScaled(air5Dir);
 }
 
 void player_entity::update_animation(qreal delta_time) {
@@ -728,13 +729,18 @@ void player_entity::update_animation(qreal delta_time) {
     }
     // 空中
     else if (!is_on_ground && air_time_ > GameConstants::SHARED_DEFEND_AIR_ALLOWANCE) {
-        const qreal eps = 200.0;
-        if (velocity_y < -eps && !frame_jump_.isNull()) {
-            state = AnimState::Jump;
-        } else if (velocity_y >  eps && !frame_fall_.isNull()) {
-            state = AnimState::Fall;
-        } else if (!frame_air_.isNull()) {
-            state = AnimState::Air;
+        const qreal eps1 = 500.0;
+        const qreal eps2 = 200.0;
+        if (velocity_y < -eps1 && !frame_air1_.isNull()) {
+            state = AnimState::Air1;
+        } else if (velocity_y > eps1 && !frame_air5_.isNull()) {
+            state = AnimState::Air5;
+        } else if (velocity_y < -eps2 && !frame_air2_.isNull()) {
+            state = AnimState::Air2;
+        } else if (velocity_y > eps2 && !frame_air4_.isNull()) {
+            state = AnimState::Air4;
+        } else if (!frame_air3_.isNull()) {
+            state = AnimState::Air3;
         }
     }
     // 地面
@@ -756,16 +762,24 @@ void player_entity::update_animation(qreal delta_time) {
     }
 
     // 空中
-    if (state == AnimState::Jump) {
-        applyPixmap(frame_jump_);
+    if (state == AnimState::Air1) {
+        applyPixmap(frame_air1_);
         return;
     }
-    if (state == AnimState::Fall) {
-        applyPixmap(frame_fall_);
+    if (state == AnimState::Air2) {
+        applyPixmap(frame_air2_);
         return;
     }
-    if (state == AnimState::Air)  {
-        applyPixmap(frame_air_);
+    if (state == AnimState::Air3)  {
+        applyPixmap(frame_air3_);
+        return;
+    }
+    if (state == AnimState::Air4) {
+        applyPixmap(frame_air4_);
+        return;
+    }
+    if (state == AnimState::Air5) {
+        applyPixmap(frame_air5_);
         return;
     }
 

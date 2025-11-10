@@ -14,8 +14,8 @@
 class player_entity : public QGraphicsRectItem {
 public:
     // 枚举类型定义
-    enum class AnimKind { Idle, Run, Jump, Fall, Air };
-    enum class AnimState { None, Attack, Jump, Fall, Air, Run, Idle };
+    enum class AnimKind { None, Attack, Air1, Air2, Air3, Air4, Air5, Run, Idle };
+    enum class AnimState { None, Attack, Air1, Air2, Air3, Air4, Air5, Run, Idle };
 
     // 构造函数
     player_entity(qreal x, qreal y, int characterId, QGraphicsItem *parent = nullptr);
@@ -75,7 +75,7 @@ public:
 
     // 动画和外观
     void load_sprite_sequence(const QStringList &idle, const QStringList &run, const QStringList &attack);
-    void load_air_frames(const QString& jumpDir, const QString& fallDir, const QString& airDir);
+    void load_air_frames(const QString& air1Dir, const QString& air2Dir, const QString& air3Dir, const QString& air4Dir, const QString& air5Dir);
 
     // 输入处理
     void set_attack_key(bool pressed);
@@ -169,9 +169,11 @@ private:
     QVector<QPixmap> frames_idle_;
     QVector<QPixmap> frames_run_;
     QVector<QPixmap> frames_attack_;
-    QPixmap frame_jump_;
-    QPixmap frame_fall_;
-    QPixmap frame_air_;
+    QPixmap frame_air1_;
+    QPixmap frame_air2_;
+    QPixmap frame_air3_;
+    QPixmap frame_air4_;
+    QPixmap frame_air5_;
 
     // 动画状态
     int anim_index_ = 0;

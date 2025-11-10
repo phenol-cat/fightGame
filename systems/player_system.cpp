@@ -13,9 +13,11 @@ struct CharacterSprites {
     QStringList idleFrames;
     QStringList runFrames;
     QStringList attackFrames;
-    QString jumpFrame;
-    QString fallFrame;
-    QString airFrame;
+    QString air1Frame;
+    QString air2Frame;
+    QString air3Frame;
+    QString air4Frame;
+    QString air5Frame;
 };
 
 // 全局缓存，避免重复加载
@@ -55,9 +57,11 @@ static CharacterSprites loadCharacterSprites(int charId) {
     sprites.attackFrames = loadFrameList("attack");
 
     // 直接使用 jump、fall、air 目录
-    sprites.jumpFrame = loadSingleFrame("jump");
-    sprites.fallFrame = loadSingleFrame("fall");
-    sprites.airFrame = loadSingleFrame("air");
+    sprites.air1Frame = loadSingleFrame("air1");
+    sprites.air2Frame = loadSingleFrame("air2");
+    sprites.air3Frame = loadSingleFrame("air3");
+    sprites.air4Frame = loadSingleFrame("air4");
+    sprites.air5Frame = loadSingleFrame("air5");
 
     // 存入缓存
     s_characterSpriteCache[charId] = sprites;
@@ -79,9 +83,11 @@ static void loadSpritesFor(player_entity* p, int charId) {
 
     // 加载空中帧
     p->load_air_frames(
-        QFileInfo(sprites.jumpFrame).path(),  // 提取目录路径
-        QFileInfo(sprites.fallFrame).path(),
-        QFileInfo(sprites.airFrame).path()
+        QFileInfo(sprites.air1Frame).path(),
+        QFileInfo(sprites.air2Frame).path(),
+        QFileInfo(sprites.air3Frame).path(),
+        QFileInfo(sprites.air4Frame).path(),
+        QFileInfo(sprites.air5Frame).path()
     );
 }
 
