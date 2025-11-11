@@ -235,18 +235,24 @@ void PlayerManager::processSinglePlayerInput(player_entity *player, const QSet<i
 void PlayerManager::checkRespawn(qreal delta_time) {
     if (!auto_respawn_) return;
 
-    if (player_1_) updateSinglePlayerRespawn(player_1_, delta_time, respawn_timer_1_);
-    if (player_2_) updateSinglePlayerRespawn(player_2_, delta_time, respawn_timer_2_);
+    if (player_1_) updateSinglePlayerRespawn(player_1_,player_2_,delta_time, respawn_timer_1_);
+    if (player_2_) updateSinglePlayerRespawn(player_2_,player_1_,delta_time, respawn_timer_2_);
 }
 
 // 更新单个玩家的复活计时器
-void PlayerManager::updateSinglePlayerRespawn(player_entity *player, qreal delta_time, qreal &respawn_timer) {
+void PlayerManager::updateSinglePlayerRespawn(player_entity *player, player_entity *opponent,qreal delta_time, qreal &respawn_timer) {
     if (!player) return;
 
     if (player->is_dead()) {
+        if (!score_recorded) {
+            if (opponent == player_1_) addScore(1);
+            else addScore(2);
+        }
+        score_recorded = true;
         respawn_timer += delta_time;
         if (respawn_timer >= GameConstants::RESPAWN_DELAY) {
             player->respawn();
+            score_recorded = false;
             respawn_timer = 0.0;
         }
     } else {
@@ -267,6 +273,26 @@ void PlayerManager::reset() {
 player_entity* PlayerManager::getPlayer(PlayerId player_id) const {
     return (player_id == PlayerId::Player1) ? player_1_ : player_2_;
 }
+
+std::pair<int,int> PlayerManager::getScore() {
+    return std::make_pair(score_1_,score_2_);
+}
+
+void PlayerManager::addScore(int type) {
+    switch (type) {
+        case 1:
+            score_1_++;
+            if (score_1_ == GameConstants::WIN) emit(matchWon(1));
+            break;
+        case 2:
+            score_2_++;
+            if (score_2_ == GameConstants::WIN) emit(matchWon(2));
+            break;
+        default:
+            break;
+    }
+}
+
 
 // 检查是否有玩家死亡
 bool PlayerManager::isAnyPlayerDead() const {

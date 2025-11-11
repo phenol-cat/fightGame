@@ -50,6 +50,8 @@ main_window::main_window(QWidget *parent)
     connect(game_timer_, &QTimer::timeout, this, &main_window::game_loop);
 
     player_manager_ = new PlayerManager(this);
+    connect(player_manager_, &PlayerManager::matchWon,
+        this, &main_window::win_scene);
     attack_manager_ = new combat_system(this);
 
     create_pause_overlay();
@@ -170,6 +172,9 @@ void main_window::initialize_game_environment() {
 
     // 创建平台
     create_game_platforms();
+
+    //创建记分板
+    create_score_board();
 
     // 初始化血条
     if (!health_overlay_) {
@@ -482,6 +487,11 @@ QString main_window::create_health_bar_style(const QColor& main_color, bool is_l
     ).arg(gradient_direction, glow_color.name(), chunk_color.name(), dark_color.name(), chunk_color.name());
 }
 
+void main_window::create_score_board() {
+
+}
+
+
 QString main_window::create_energy_bar_style(bool is_recovery_delayed, bool inverted) {
     QColor main_color;
 
@@ -713,4 +723,28 @@ void main_window::on_return_to_menu_clicked() {
     hide_pause_overlay();
     stop_game_loop();
     switch_to_start_scene();
+}
+
+void main_window::win_scene(int winner) {
+    // 🎉 播放获胜动画：例如
+    // 方案 A：显示大字 "WINNER!" 持续 2 秒
+    //showWinnerOverlay(winner);
+
+    // 方案 B：让获胜角色播放庆祝动画（需 player_entity 支持）
+    /*player_entity* winner_player = (winner == 1)
+                                   ? player_manager_->player1()
+                                   : player_manager_->player2();*/
+    /*if (winner_player) {
+        winner_player->playVictoryAnimation();  // ← 你需在 player_entity 实现此方法
+    }*/
+
+    // ⏸️ 暂停游戏循环
+    stop_game_loop();
+
+    // 🕒 3 秒后返回主菜单（可选）
+    QTimer::singleShot(3000, this, &main_window::switch_to_start_scene);
+}
+
+void showWinnerOverlay() {
+
 }

@@ -58,6 +58,11 @@ public:
 
     // 状态查询接口
 
+    //计分系统
+    bool score_recorded = false;
+    std::pair<int,int> getScore();
+    void addScore(int type);
+
     // 检查是否有玩家死亡
     bool isAnyPlayerDead() const;
 
@@ -73,16 +78,21 @@ public:
     // 清理精灵缓存（用于内存管理）
     static void clearSpriteCache();
 
+    signals:
+    void matchWon(int type);
+
 private:
     // 处理单个玩家的输入
     void processSinglePlayerInput(player_entity *player, const QSet<int> &player_keys, const QSet<int> &pressed_keys);
 
     // 更新单个玩家的复活计时器
-    void updateSinglePlayerRespawn(player_entity *player, qreal delta_time, qreal &respawn_timer);
+    void updateSinglePlayerRespawn(player_entity *player, player_entity *opponent , qreal delta_time, qreal &respawn_timer);
 
 private:
     player_entity *player_1_ = nullptr;
     player_entity *player_2_ = nullptr;
+    int score_1_ = 0;
+    int score_2_ = 0;
     qreal respawn_timer_1_ = 0.0;
     qreal respawn_timer_2_ = 0.0;
     bool auto_respawn_ = true;
@@ -93,6 +103,7 @@ private:
 
     // 玩家控制键映射
     QMap<PlayerId, QSet<int>> player_control_keys_;
+
 };
 
 #endif

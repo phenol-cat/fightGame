@@ -56,6 +56,7 @@ private:
     void initialize_game_environment();
     void cleanup_game_environment();
     void initialize_health_bars();
+    void create_score_board();
 
     // 游戏场景管理
     void create_game_platforms();
@@ -113,6 +114,8 @@ private:
     // 输入系统
     QSet<int> pressed_keys_;
     QTimer *game_timer_ = nullptr;
+private slots :
+    void win_scene(int winner);
 };
 
 #endif
