@@ -43,10 +43,12 @@ namespace GameConstants {
     constexpr qreal MIN_CAMERA_SCALE = 0.8;     // 最小相机缩放比例
 
     // UI界面参数常量
-    constexpr int HEALTH_BAR_HEIGHT = 50;                      // 血条高度
-    constexpr int HEALTH_BAR_WIDTH = WINDOW_WIDTH * 0.4;       // 血条宽度
-    constexpr int HEALTH_BAR_VERTICAL_MARGIN = 30;             // 血条垂直边距
-    constexpr int HEALTH_BAR_HORIZONTAL_MARGIN = 30;           // 血条水平边距
+    constexpr int HEALTH_BAR_HEIGHT = 22;                                       // 血条高度
+    constexpr int ENERGY_BAR_HEIGHT = 12;                                       // 精力条高度
+    constexpr int STATUS_WIDGET_HEIGHT = HEALTH_BAR_HEIGHT + ENERGY_BAR_HEIGHT; // 状态条高度
+    constexpr int STATUS_WIDGET_WIDTH = WINDOW_WIDTH * 0.4;                     // 状态条宽度
+    constexpr int STATUS_WIDGET_VERTICAL_MARGIN = 30;                           // 状态条垂直边距
+    constexpr int STATUS_WIDGET_HORIZONTAL_MARGIN = 30;                         // 状态条水平边距
 
     // 界面布局常量
     constexpr qreal UI_TITLE_Y = 100.0;                        // 标题Y坐标
@@ -72,7 +74,7 @@ namespace GameConstants {
 
     // 角色相关常量
     constexpr int CHARACTER_COUNT = 3;                         // 角色数量
-    constexpr int WIN = 1;                                     //获胜所需击倒次数
+    constexpr int WIN = 1;                                     // 获胜所需击倒次数
 }
 
 #endif

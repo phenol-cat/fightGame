@@ -21,7 +21,7 @@
 // 构造函数和析构函数
 main_window::main_window(QWidget *parent)
     : QMainWindow(parent) {
-    setWindowTitle("Platform Fighting Game");
+    setWindowTitle("南苏争霸");
     setFixedSize(GameConstants::WINDOW_WIDTH, GameConstants::WINDOW_HEIGHT);
 
     initialize_scene();
@@ -392,9 +392,9 @@ void main_window::initialize_health_bars() {
     health_overlay_->setStyleSheet("background: transparent;");
 
     QHBoxLayout *main_layout = new QHBoxLayout(health_overlay_);
-    main_layout->setContentsMargins(GameConstants::HEALTH_BAR_HORIZONTAL_MARGIN,
-                                  GameConstants::HEALTH_BAR_VERTICAL_MARGIN,
-                                  GameConstants::HEALTH_BAR_HORIZONTAL_MARGIN, 0);
+    main_layout->setContentsMargins(GameConstants::STATUS_WIDGET_HORIZONTAL_MARGIN,
+                                  GameConstants::STATUS_WIDGET_VERTICAL_MARGIN,
+                                  GameConstants::STATUS_WIDGET_HORIZONTAL_MARGIN, 0);
     main_layout->setSpacing(0);
 
     // 创建玩家1的复合控件（不反转）
@@ -414,7 +414,7 @@ void main_window::initialize_health_bars() {
     main_layout->addStretch();
     main_layout->addWidget(health_energy_2_);
 
-    health_overlay_->setGeometry(0, 0, width(), GameConstants::HEALTH_BAR_HEIGHT + 30);
+    health_overlay_->setGeometry(0, 0, width(), GameConstants::STATUS_WIDGET_HEIGHT + 30);
     health_overlay_->hide();
 }
 
@@ -495,39 +495,6 @@ QString main_window::create_health_bar_style(const QColor& main_color, bool is_l
     ).arg(gradient_direction, glow_color.name(), chunk_color.name(), dark_color.name(), chunk_color.name());
 }
 
-void main_window::create_score_board() {
-    auto [s1,s2] = player_manager_->getScore();
-        score_board = new QLabel("P1: 0  -  P2: 0", this);
-        score_board->setText(QString("P1: %1  -  P2: %2").arg(s1).arg(s2));
-        score_board->setAlignment(Qt::AlignCenter);
-        score_board->setFont(QFont("Consolas", 20, QFont::Bold));
-        score_board->setStyleSheet(
-            "QLabel {"
-            "   color: white;"
-            "   background-color: rgba(0, 0, 0, 120);"
-            "   border-radius: 8px;"
-            "   padding: 6px 20px;"
-            "}"
-        );
-
-        // ✅ 关键：居中定位
-        int label_width = 350;     // 固定宽度（或用 sizeHint）
-        int label_height = 40;
-        int x = (width() - label_width) / 2;   // ← 水平居中
-        int y = 60;                             // 距顶部 20px
-        score_board->setGeometry(x, y, label_width, label_height);
-        score_board->show();
-}
-
-void main_window::update_board() {
-    auto [s1, s2] = player_manager_->getScore();
-    score_board->setText(QString("P1: %1  -  P2: %2").arg(s1).arg(s2));
-    int score1 = player_manager_->getScore().first , score2 = player_manager_->getScore().second;
-    if (score1 == GameConstants::WIN) win_scene(1);
-    else if (score2 == GameConstants::WIN) win_scene(2);
-}
-
-
 QString main_window::create_energy_bar_style(bool is_recovery_delayed, bool inverted) {
     QColor main_color;
 
@@ -575,6 +542,37 @@ QString main_window::create_energy_bar_style(bool is_recovery_delayed, bool inve
         "    box-shadow: 0 0 6px %5, 0 0 10px %5;"
         "}"
     ).arg(gradient_direction, glow_color.name(), main_color.name(), dark_color.name(), main_color.name());
+}
+
+void main_window::create_score_board() {
+    auto [s1,s2] = player_manager_->getScore();
+    score_board = new QLabel("0  -  0", this);
+    score_board->setText(QString("%1  -  %2").arg(s1).arg(s2));
+    score_board->setAlignment(Qt::AlignCenter);
+    score_board->setFont(QFont("Consolas", 20, QFont::Bold));
+    score_board->setStyleSheet(
+        "QLabel {"
+        "   color: white;"
+        "   background-color: rgba(0, 0, 0, 120);"
+        "   border-radius: 8px;"
+        "   padding: 6px 20px;"
+        "}"
+    );
+
+    int label_width = GameConstants::WINDOW_WIDTH - 2 * (GameConstants::STATUS_WIDGET_WIDTH + GameConstants::STATUS_WIDGET_HORIZONTAL_MARGIN);
+    int label_height = GameConstants::STATUS_WIDGET_HEIGHT;
+    int x = (width() - label_width) / 2;
+    int y = GameConstants::STATUS_WIDGET_VERTICAL_MARGIN;
+    score_board->setGeometry(x, y, label_width, label_height);
+    score_board->show();
+}
+
+void main_window::update_board() {
+    auto [s1, s2] = player_manager_->getScore();
+    score_board->setText(QString("%1  -  %2").arg(s1).arg(s2));
+    int score1 = player_manager_->getScore().first , score2 = player_manager_->getScore().second;
+    if (score1 == GameConstants::WIN) win_scene(1);
+    else if (score2 == GameConstants::WIN) win_scene(2);
 }
 
 void main_window::show_game_scene() {
@@ -642,7 +640,7 @@ void main_window::focusOutEvent(QFocusEvent *event) {
 void main_window::resizeEvent(QResizeEvent *event) {
     QMainWindow::resizeEvent(event);
     if (health_overlay_) {
-        health_overlay_->setGeometry(0, 0, width(), GameConstants::HEALTH_BAR_HEIGHT + 30);
+        health_overlay_->setGeometry(0, 0, width(), GameConstants::STATUS_WIDGET_HEIGHT + 30);
     }
 
     if (pause_overlay_) {
@@ -762,36 +760,29 @@ void main_window::on_return_to_menu_clicked() {
 }
 
 void main_window::win_scene(int winner) {
-    // 🎉 播放获胜动画：例如
-    // 方案 A：显示大字 "WINNER!" 持续 2 秒
+    // 播放获胜动画
     showWinnerOverlay(winner);
-
-    // ⏸️ 暂停游戏循环
+    // 暂停游戏循环
     stop_game_loop();
-
-    // 🕒 3 秒后返回主菜单（可选）
+    // 3秒后返回主菜单
     QTimer::singleShot(3000, this, &main_window::switch_to_start_scene);
 }
 
 void main_window::showWinnerOverlay(int type) {
-
     if (!winner_label_) {
         winner_label_ = new QLabel(this);
         winner_label_->setAlignment(Qt::AlignCenter);
         winner_label_->setAttribute(Qt::WA_TransparentForMouseEvents);
-        winner_label_->hide(); // 先隐藏
+        winner_label_->hide();
     }
 
-    // 2️⃣ 设置文字和样式
-    QString text = (type == 1)
-                   ? "PLAYER 1 WINS!"
-                   : "PLAYER 2 WINS!";
+    QString text = (type == 1) ? "玩家一 胜利!" : "玩家二 胜利!";
 
     winner_label_->setText(text);
     winner_label_->setFont(QFont("Arial", 48, QFont::Bold));
     winner_label_->setStyleSheet(
         "QLabel {"
-        "   color: #FFD700;"          // 金色
+        "   color: #FFD700;"
         "   background-color: rgba(0, 0, 0, 180);"
         "   border: 4px solid #FFA500;"
         "   border-radius: 20px;"
@@ -799,10 +790,10 @@ void main_window::showWinnerOverlay(int type) {
         "}"
     );
 
-    // 3️⃣ 初始状态：小、透明、居中
+    // 初始状态
     int w = 600, h = 120;
     int x = (width() - w) / 2;
-    int y = (height() - h) / 2 - 50;  // 略偏上
+    int y = (height() - h) / 2 - 50;
 
     winner_label_->setGeometry(x, y, w, h);
     winner_label_->setWindowOpacity(0.0); // 完全透明

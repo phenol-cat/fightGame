@@ -18,7 +18,7 @@ HealthEnergyWidget::HealthEnergyWidget(bool inverted, QWidget *parent)
     health_bar_ = new QProgressBar();
     health_bar_->setRange(0, 100);
     health_bar_->setValue(100);
-    health_bar_->setFixedSize(GameConstants::HEALTH_BAR_WIDTH, 22);
+    health_bar_->setFixedSize(GameConstants::STATUS_WIDGET_WIDTH, GameConstants::HEALTH_BAR_HEIGHT);
     health_bar_->setTextVisible(false);
     health_bar_->setInvertedAppearance(inverted);
 
@@ -26,7 +26,7 @@ HealthEnergyWidget::HealthEnergyWidget(bool inverted, QWidget *parent)
     energy_bar_ = new QProgressBar();
     energy_bar_->setRange(0, 100);
     energy_bar_->setValue(100);
-    energy_bar_->setFixedSize(GameConstants::HEALTH_BAR_WIDTH, 12);
+    energy_bar_->setFixedSize(GameConstants::STATUS_WIDGET_WIDTH, GameConstants::ENERGY_BAR_HEIGHT);
     energy_bar_->setTextVisible(false);
     energy_bar_->setInvertedAppearance(inverted);
 
