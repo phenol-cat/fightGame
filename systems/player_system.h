@@ -79,7 +79,7 @@ public:
     static void clearSpriteCache();
 
     signals:
-    void matchWon(int type);
+    void update_score();
 
 private:
     // 处理单个玩家的输入

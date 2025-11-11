@@ -48,6 +48,7 @@ private slots:
     void switch_to_character_select_scene();
     void exit_application();
     void on_return_to_menu_clicked();
+    void update_board();
 
 private:
     // 初始化系统
@@ -62,6 +63,10 @@ private:
     void create_game_platforms();
     void add_platforms_to_scene(const QVector<Platform*> &platforms);
     void show_game_scene();
+    QLabel *score_board;
+    void win_scene(int type);
+    void showWinnerOverlay(int type);
+    QLabel* winner_label_ = nullptr;
 
     // 游戏循环系统
     void start_game_loop();
@@ -114,8 +119,6 @@ private:
     // 输入系统
     QSet<int> pressed_keys_;
     QTimer *game_timer_ = nullptr;
-private slots :
-    void win_scene(int winner);
 };
 
 #endif

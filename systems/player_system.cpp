@@ -166,6 +166,9 @@ void PlayerManager::clearPlayers(QGraphicsScene *scene) {
         }
     }
 
+    score_1_ = 0;
+    score_2_ = 0;
+    score_recorded = false;
     respawn_timer_1_ = 0.0;
     respawn_timer_2_ = 0.0;
 }
@@ -247,6 +250,7 @@ void PlayerManager::updateSinglePlayerRespawn(player_entity *player, player_enti
         if (!score_recorded) {
             if (opponent == player_1_) addScore(1);
             else addScore(2);
+            emit(update_score());
         }
         score_recorded = true;
         respawn_timer += delta_time;
@@ -282,17 +286,14 @@ void PlayerManager::addScore(int type) {
     switch (type) {
         case 1:
             score_1_++;
-            if (score_1_ == GameConstants::WIN) emit(matchWon(1));
             break;
         case 2:
             score_2_++;
-            if (score_2_ == GameConstants::WIN) emit(matchWon(2));
             break;
         default:
             break;
     }
 }
-
 
 // 检查是否有玩家死亡
 bool PlayerManager::isAnyPlayerDead() const {

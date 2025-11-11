@@ -50,8 +50,7 @@ main_window::main_window(QWidget *parent)
     connect(game_timer_, &QTimer::timeout, this, &main_window::game_loop);
 
     player_manager_ = new PlayerManager(this);
-    connect(player_manager_, &PlayerManager::matchWon,
-        this, &main_window::win_scene);
+    connect(player_manager_,&PlayerManager::update_score,this,&main_window::update_board);
     attack_manager_ = new combat_system(this);
 
     create_pause_overlay();
@@ -104,6 +103,12 @@ void main_window::switch_to_start_scene() {
     if (health_overlay_) {
         health_overlay_->hide();
     }
+    if (score_board) {
+        score_board->hide();
+    }
+    if (winner_label_) {
+        winner_label_->hide();
+    }
 
     graphics_view_->setScene(start_scene_);
     graphics_view_->setTransform(QTransform());
@@ -117,6 +122,9 @@ void main_window::switch_to_settings_scene() {
 
     if (health_overlay_) {
         health_overlay_->hide();
+    }
+    if (score_board) {
+        score_board->hide();
     }
 
     graphics_view_->setScene(settings_scene_);
@@ -488,7 +496,35 @@ QString main_window::create_health_bar_style(const QColor& main_color, bool is_l
 }
 
 void main_window::create_score_board() {
+    auto [s1,s2] = player_manager_->getScore();
+        score_board = new QLabel("P1: 0  -  P2: 0", this);
+        score_board->setText(QString("P1: %1  -  P2: %2").arg(s1).arg(s2));
+        score_board->setAlignment(Qt::AlignCenter);
+        score_board->setFont(QFont("Consolas", 20, QFont::Bold));
+        score_board->setStyleSheet(
+            "QLabel {"
+            "   color: white;"
+            "   background-color: rgba(0, 0, 0, 120);"
+            "   border-radius: 8px;"
+            "   padding: 6px 20px;"
+            "}"
+        );
 
+        // ✅ 关键：居中定位
+        int label_width = 350;     // 固定宽度（或用 sizeHint）
+        int label_height = 40;
+        int x = (width() - label_width) / 2;   // ← 水平居中
+        int y = 60;                             // 距顶部 20px
+        score_board->setGeometry(x, y, label_width, label_height);
+        score_board->show();
+}
+
+void main_window::update_board() {
+    auto [s1, s2] = player_manager_->getScore();
+    score_board->setText(QString("P1: %1  -  P2: %2").arg(s1).arg(s2));
+    int score1 = player_manager_->getScore().first , score2 = player_manager_->getScore().second;
+    if (score1 == GameConstants::WIN) win_scene(1);
+    else if (score2 == GameConstants::WIN) win_scene(2);
 }
 
 
@@ -728,15 +764,7 @@ void main_window::on_return_to_menu_clicked() {
 void main_window::win_scene(int winner) {
     // 🎉 播放获胜动画：例如
     // 方案 A：显示大字 "WINNER!" 持续 2 秒
-    //showWinnerOverlay(winner);
-
-    // 方案 B：让获胜角色播放庆祝动画（需 player_entity 支持）
-    /*player_entity* winner_player = (winner == 1)
-                                   ? player_manager_->player1()
-                                   : player_manager_->player2();*/
-    /*if (winner_player) {
-        winner_player->playVictoryAnimation();  // ← 你需在 player_entity 实现此方法
-    }*/
+    showWinnerOverlay(winner);
 
     // ⏸️ 暂停游戏循环
     stop_game_loop();
@@ -745,6 +773,38 @@ void main_window::win_scene(int winner) {
     QTimer::singleShot(3000, this, &main_window::switch_to_start_scene);
 }
 
-void showWinnerOverlay() {
+void main_window::showWinnerOverlay(int type) {
 
+    if (!winner_label_) {
+        winner_label_ = new QLabel(this);
+        winner_label_->setAlignment(Qt::AlignCenter);
+        winner_label_->setAttribute(Qt::WA_TransparentForMouseEvents);
+        winner_label_->hide(); // 先隐藏
+    }
+
+    // 2️⃣ 设置文字和样式
+    QString text = (type == 1)
+                   ? "PLAYER 1 WINS!"
+                   : "PLAYER 2 WINS!";
+
+    winner_label_->setText(text);
+    winner_label_->setFont(QFont("Arial", 48, QFont::Bold));
+    winner_label_->setStyleSheet(
+        "QLabel {"
+        "   color: #FFD700;"          // 金色
+        "   background-color: rgba(0, 0, 0, 180);"
+        "   border: 4px solid #FFA500;"
+        "   border-radius: 20px;"
+        "   padding: 20px 40px;"
+        "}"
+    );
+
+    // 3️⃣ 初始状态：小、透明、居中
+    int w = 600, h = 120;
+    int x = (width() - w) / 2;
+    int y = (height() - h) / 2 - 50;  // 略偏上
+
+    winner_label_->setGeometry(x, y, w, h);
+    winner_label_->setWindowOpacity(0.0); // 完全透明
+    winner_label_->show();
 }
