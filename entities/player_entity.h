@@ -76,7 +76,8 @@ public:
     // 动画和外观
     void load_sprite_sequence(const QStringList &idle, const QStringList &run, const QStringList &attack);
     void load_air_frames(const QString& air1Dir, const QString& air2Dir, const QString& air3Dir, const QString& air4Dir, const QString& air5Dir);
-
+    // 加载攻击特效序列（用于代替攻击框）
+    void load_attack_fx_sequence(const QStringList &fxFrames);
     // 输入处理
     void set_attack_key(bool pressed);
     void set_dash_key(bool pressed);
@@ -100,7 +101,6 @@ protected:
     qreal velocity_y = 0.0;
     qreal acceleration_x = 0.0;
     qreal acceleration_y = 0.0;
-
 private:
     // 初始化
     void init_player();
@@ -138,7 +138,7 @@ private:
     qreal dash_cooldown_timer_ = 0.0;
     qreal hit_stun_timer_ = 0.0;
     qreal air_time_ = 0.0;
-
+    qreal attack_body_anim_time_ = 0.0;
     // 生命值和精力
     int health_ = 1000;
     int max_health_ = 1000;
@@ -169,6 +169,7 @@ private:
     QVector<QPixmap> frames_idle_;
     QVector<QPixmap> frames_run_;
     QVector<QPixmap> frames_attack_;
+    QVector<QPixmap> frames_attack_fx_;   //攻击特效序列帧
     QPixmap frame_air1_;
     QPixmap frame_air2_;
     QPixmap frame_air3_;

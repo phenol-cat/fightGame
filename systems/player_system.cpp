@@ -12,7 +12,8 @@
 struct CharacterSprites {
     QStringList idleFrames;
     QStringList runFrames;
-    QStringList attackFrames;
+    QStringList attackFrames;    // 本体攻击动作
+    QStringList attackFxFrames;  // 攻击特效序列（/attackFx）
     QString air1Frame;
     QString air2Frame;
     QString air3Frame;
@@ -55,6 +56,7 @@ static CharacterSprites loadCharacterSprites(int charId) {
     sprites.idleFrames = loadFrameList("idle");
     sprites.runFrames = loadFrameList("run");
     sprites.attackFrames = loadFrameList("attack");
+    sprites.attackFxFrames = loadFrameList("attackFx");
 
     // 直接使用 jump、fall、air 目录
     sprites.air1Frame = loadSingleFrame("air1");
@@ -89,6 +91,7 @@ static void loadSpritesFor(player_entity* p, int charId) {
         QFileInfo(sprites.air4Frame).path(),
         QFileInfo(sprites.air5Frame).path()
     );
+    p->load_attack_fx_sequence(sprites.attackFxFrames);
 }
 
 // 清理资源缓存的静态函数（可选，用于内存管理）

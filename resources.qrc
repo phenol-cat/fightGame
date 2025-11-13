@@ -13,6 +13,21 @@
         <file alias="0/run/6.png">assets/characters/0/run/6.png</file>
         <file alias="0/run/7.png">assets/characters/0/run/7.png</file>
         <file alias="0/run/8.png">assets/characters/0/run/8.png</file>
+
+        <file alias="0/attack/0.png">assets/characters/0/attack/0.png</file>
+        <file alias="0/attack/1.png">assets/characters/0/attack/1.png</file>
+        <file alias="0/attack/2.png">assets/characters/0/attack/2.png</file>
+        <file alias="0/attack/3.png">assets/characters/0/attack/3.png</file>
+        <file alias="0/attack/4.png">assets/characters/0/attack/4.png</file>
+        <file alias="0/attack/5.png">assets/characters/0/attack/5.png</file>
+        <file alias="0/attack/6.png">assets/characters/0/attack/6.png</file>
+        <file alias="0/attackFx/0.png">assets/characters/0/attackFx/0.png</file>
+        <file alias="0/attackFx/1.png">assets/characters/0/attackFx/1.png</file>
+        <file alias="0/attackFx/2.png">assets/characters/0/attackFx/2.png</file>
+        <file alias="0/attackFx/3.png">assets/characters/0/attackFx/3.png</file>
+        <file alias="0/attackFx/4.png">assets/characters/0/attackFx/4.png</file>
+        <file alias="0/attackFx/5.png">assets/characters/0/attackFx/5.png</file>
+        <file alias="0/attackFx/6.png">assets/characters/0/attackFx/6.png</file>
         <file alias="0/idle/0.png">assets/characters/0/idle/0.png</file>
         <file alias="0/air1/0.png">assets/characters/0/air/0.png</file>
         <file alias="0/air2/0.png">assets/characters/0/air/1.png</file>

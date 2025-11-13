@@ -140,49 +140,41 @@ void player_entity::move_down() {
 void player_entity::attack() {
     if (is_dead() || is_dashing_ || is_defending_) return;
 
-    // 缓存Stats
     Character::Stats stats = character_.getStats();
-
-    // 检查精力是否足够
-    if (!has_enough_energy(stats.attackEnergyCost)) {
-        return;
-    }
+    if (!has_enough_energy(stats.attackEnergyCost)) return;
 
     if (attack_cooldown_timer_ <= 0.0 && !is_attacking_) {
         is_attacking_ = true;
-        attack_timer_ = stats.attackDuration;
+
+        // === 核心修改：用帧数决定攻击时长 ===
+        const int frameCount = frames_attack_fx_.isEmpty() ? 1 : frames_attack_fx_.size();
+        const qreal totalAttackTime = frameCount * Character::ANIM_INTERVAL;
+        attack_timer_ = totalAttackTime;
+
         attack_cooldown_timer_ = stats.attackCooldown;
-
-        // 消耗精力
         consume_energy(stats.attackEnergyCost);
-
-        // 重置伤害判定标记
         has_dealt_damage_this_attack_ = false;
 
-        // 创建攻击特效序列帧节点并显示第一帧
+        attack_anim_index_ = 0;
+        attack_anim_timer_ = 0.0;
+
         if (!attack_sprite_item_) {
             attack_sprite_item_ = new QGraphicsPixmapItem(this);
             attack_sprite_item_->setZValue(2);
         }
-        if (!frames_attack_.isEmpty()) {
-            attack_anim_index_ = 0;
-            attack_anim_timer_ = 0.0;
-            const QPixmap &px = frames_attack_.first();
-            attack_sprite_item_->setPixmap(px);
+        if (!frames_attack_fx_.isEmpty()) {             // ✅ 改成 fx 帧
+            const QPixmap &px = frames_attack_fx_.first();
             const int w = px.width(), h = px.height();
-
-            // 使用统一的变换方法
+            attack_sprite_item_->setPixmap(px);
             attack_sprite_item_->setOffset(-w/2.0, -h/2.0);
             attack_sprite_item_->setTransformOriginPoint(0.0, 0.0);
             attack_sprite_item_->setTransform(QTransform().scale(
                 facing_right_ ? 1.0 : -1.0, 1.0));
 
-            // 对齐到"攻击判定矩形中心"
             QPointF topLeft = attack_fx_local_pos();
             QPointF center  = topLeft + QPointF(stats.attackWidth/2.0,
                                                 stats.attackHeight/2.0);
             attack_sprite_item_->setPos(center);
-
             attack_sprite_item_->setVisible(true);
         }
     }
@@ -583,54 +575,58 @@ void player_entity::update_physics(qreal delta_time) {
 }
 
 void player_entity::update_attack(qreal delta_time) {
-    if (is_attacking_) {
-        attack_timer_ -= delta_time;
+    if (!is_attacking_) {
+        if (attack_cooldown_timer_ > 0.0)
+            attack_cooldown_timer_ -= delta_time;
+        return;
+    }
 
-        // 攻击期间推进特效帧
+    attack_timer_ -= delta_time;
+
+    // 推进攻击特效帧
+    // 推进攻击特效帧
+    if (attack_sprite_item_ && !frames_attack_fx_.isEmpty()) {        // ✅ 用 fx
+        attack_anim_timer_ += delta_time;
+        while (attack_anim_timer_ >= Character::ANIM_INTERVAL) {
+            attack_anim_timer_ -= Character::ANIM_INTERVAL;
+            if (attack_anim_index_ + 1 < frames_attack_fx_.size()) {  // ✅ 用 fx
+                ++attack_anim_index_;
+                const QPixmap &px = frames_attack_fx_.at(attack_anim_index_);  // ✅ 用 fx
+                const int w = px.width(), h = px.height();
+
+                attack_sprite_item_->setPixmap(px);
+                attack_sprite_item_->setOffset(-w/2.0, -h/2.0);
+                attack_sprite_item_->setTransformOriginPoint(0.0, 0.0);
+                attack_sprite_item_->setTransform(QTransform().scale(
+                    facing_right_ ? 1.0 : -1.0, 1.0));
+            } else {
+                break;
+            }
+        }
+
+        // 一直把特效对齐到攻击判定中心
+        Character::Stats stats = character_.getStats();
+        QPointF topLeft = attack_fx_local_pos();
+        QPointF center  = topLeft + QPointF(stats.attackWidth/2.0,
+                                            stats.attackHeight/2.0);
+        attack_sprite_item_->setPos(center);
+    }
+
+    // 攻击结束
+    if (attack_timer_ <= 0.0) {
+        is_attacking_ = false;
+        has_dealt_damage_this_attack_ = false;
+
         if (attack_sprite_item_) {
-            attack_anim_timer_ += delta_time;
-            if (attack_anim_timer_ >= Character::ANIM_INTERVAL) {
-                attack_anim_timer_ -= Character::ANIM_INTERVAL;
-                if (!frames_attack_.isEmpty()) {
-                    attack_anim_index_ = (attack_anim_index_ + 1) % frames_attack_.size();
-                    const QPixmap &px = frames_attack_.at(attack_anim_index_);
-                    attack_sprite_item_->setPixmap(px);
-                    const int w = px.width(), h = px.height();
-
-                    // 使用统一的变换方法
-                    attack_sprite_item_->setOffset(-w/2.0, -h/2.0);
-                    attack_sprite_item_->setTransformOriginPoint(0.0, 0.0);
-                    attack_sprite_item_->setTransform(QTransform().scale(
-                        facing_right_ ? 1.0 : -1.0, 1.0));
-                }
-            }
-
-            // 更新攻击特效位置
-            Character::Stats stats = character_.getStats();
-            QPointF topLeft = attack_fx_local_pos();
-            QPointF center  = topLeft + QPointF(stats.attackWidth/2.0,
-                                                stats.attackHeight/2.0);
-            attack_sprite_item_->setPos(center);
+            delete attack_sprite_item_;
+            attack_sprite_item_ = nullptr;
         }
-
-        if (attack_timer_ <= 0.0) {
-            is_attacking_ = false;
-            // 攻击结束时重置伤害判定标记
-            has_dealt_damage_this_attack_ = false;
-
-            // 安全地销毁攻击特效节点并复位
-            if (attack_sprite_item_) {
-                delete attack_sprite_item_;
-                attack_sprite_item_ = nullptr;  // 重要：设置为nullptr避免悬空指针
-            }
-            attack_anim_index_ = 0;
-            attack_anim_timer_ = 0.0;
-        }
+        attack_anim_index_ = 0;
+        attack_anim_timer_ = 0.0;
     }
 
-    if (attack_cooldown_timer_ > 0.0) {
+    if (attack_cooldown_timer_ > 0.0)
         attack_cooldown_timer_ -= delta_time;
-    }
 }
 
 void player_entity::update_dash(qreal delta_time) {
@@ -693,6 +689,23 @@ void player_entity::load_sprite_sequence(const QStringList &idle, const QStringL
     setBrush(Qt::NoBrush);
     setPen(Qt::NoPen);
 }
+
+void player_entity::load_attack_fx_sequence(const QStringList &fxFrames)
+{
+    frames_attack_fx_.clear();
+    const QSize target(get_width(), get_height());
+
+    for (const QString &path : fxFrames) {
+        QPixmap px(path);
+        if (px.isNull()) continue;
+        frames_attack_fx_.push_back(
+            px.scaled(target,
+                      Qt::IgnoreAspectRatio,
+                      Qt::SmoothTransformation)
+        );
+    }
+}
+
 
 void player_entity::load_air_frames(const QString& air1Dir, const QString& air2Dir, const QString& air3Dir, const QString& air4Dir, const QString& air5Dir) {
     auto pickScaled = [&](const QString& dirPath) -> QPixmap {
