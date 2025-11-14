@@ -32,10 +32,15 @@ public:
         qreal dashCooldown;               // 冲刺冷却时间
         qreal dashDistance;               // 冲刺距离
 
+        // 技能属性
+        qreal skillDuration;              // 技能持续时间
+        qreal skillCooldown;              // 技能冷却时间
+
         // 精力属性
         int maxEnergy;                    // 最大精力值
         int attackEnergyCost;             // 攻击精力消耗
         int dashEnergyCost;               // 冲刺精力消耗
+        int skillEnergyCost;              // 技能精力消耗
         qreal defendEnergyCostFactor;     // 防御精力消耗因子
         qreal energyRecoveryRate;         // 精力恢复速度
     };

@@ -52,6 +52,7 @@ public:
     // 战斗系统
     void attack();
     void dash();
+    void use_skill();
     void set_defend(bool defending);
     bool is_attacking() const { return is_attacking_; }
     bool is_dashing() const { return is_dashing_; }
@@ -81,6 +82,7 @@ public:
     // 输入处理
     void set_attack_key(bool pressed);
     void set_dash_key(bool pressed);
+    void set_skill_key(bool pressed);
     void set_facing(bool facing_right) { facing_right_ = facing_right; }
     bool is_facing_right() const { return facing_right_; }
 
@@ -113,6 +115,7 @@ private:
     // 状态更新
     void update_attack(qreal delta_time);
     void update_dash(qreal delta_time);
+    void update_skill(qreal delta_time);
     void update_animation(qreal delta_time);
 
     // 动画辅助
@@ -128,6 +131,7 @@ private:
     bool is_attacking_ = false;
     bool is_dashing_ = false;
     bool is_defending_ = false;
+    bool using_skill = false;
     bool facing_right_ = true;
     bool has_dealt_damage_this_attack_ = false;
 
@@ -136,6 +140,8 @@ private:
     qreal attack_cooldown_timer_ = 0.0;
     qreal dash_timer_ = 0.0;
     qreal dash_cooldown_timer_ = 0.0;
+    qreal skill_timer = 0.0;
+    qreal skill_cooldown_timer = 0.0;
     qreal hit_stun_timer_ = 0.0;
     qreal air_time_ = 0.0;
     qreal attack_body_anim_time_ = 0.0;

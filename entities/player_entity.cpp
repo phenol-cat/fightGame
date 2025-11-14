@@ -216,6 +216,21 @@ void player_entity::dash() {
     }
 }
 
+void player_entity::use_skill() {
+    if (is_dead() || is_dashing() || is_defending() || is_in_hit_stun()) return;
+    Character::Stats stats = character_.getStats();
+    if (!has_enough_energy(stats.skillEnergyCost)) {
+        return;
+    }
+
+    if (skill_cooldown_timer <= 0.0 && !using_skill) {
+        using_skill = true;
+        skill_timer = stats.skillDuration;
+        skill_cooldown_timer = stats.skillCooldown;
+        consume_energy(stats.skillEnergyCost);
+    }
+}
+
 void player_entity::set_defend(bool defending) {
     // 缓存Stats
     Character::Stats stats = character_.getStats();
@@ -485,6 +500,9 @@ void player_entity::update_physics(qreal delta_time) {
     // 更新冲刺状态
     update_dash(delta_time);
 
+    //更新技能状态
+    update_skill(delta_time);
+
     // 更新受击硬直状态
     if (hit_stun_timer_ > 0.0) {
         hit_stun_timer_ -= delta_time;
@@ -647,6 +665,19 @@ void player_entity::update_dash(qreal delta_time) {
         dash_cooldown_timer_ -= delta_time;
     }
 }
+
+void player_entity::update_skill(qreal delta_time) {
+    if (using_skill) {
+        skill_timer -= delta_time;
+        if (skill_timer <= 0.0) {
+            using_skill = false;
+        }
+    }
+    if (skill_cooldown_timer > 0.0) {
+        skill_cooldown_timer -= delta_time;
+    }
+}
+
 
 // 动画系统
 void player_entity::load_sprite_sequence(const QStringList &idle, const QStringList &run, const QStringList &attack) {
@@ -836,6 +867,13 @@ void player_entity::set_dash_key(bool pressed) {
     }
 }
 
+void player_entity::set_skill_key(bool pressed) {
+    if (pressed) {
+        use_skill();
+    }
+}
+
+
 // 状态重置
 void player_entity::respawn() {
     health_ = max_health_;
@@ -865,6 +903,11 @@ void player_entity::respawn() {
     is_dashing_ = false;
     dash_timer_ = 0.0;
     dash_cooldown_timer_ = 0.0;
+
+    // 重置技能状态
+    using_skill = false;
+    skill_timer = 0.0;
+    skill_cooldown_timer = 0.0;
 
     // 重置防御状态和透明度
     is_defending_ = false;
