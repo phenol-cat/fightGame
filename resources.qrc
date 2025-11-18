@@ -37,6 +37,8 @@
         <file alias="0/air3/0.png">assets/characters/0/air/2.png</file>
         <file alias="0/air4/0.png">assets/characters/0/air/3.png</file>
         <file alias="0/air5/0.png">assets/characters/0/air/4.png</file>
+        <!-- 添加防御图片 -->
+        <file alias="0/defend/0.png">assets/characters/0/defend/0.png</file>
 
         <file alias="1/run/0.png">assets/characters/1/run/0.png</file>
         <file alias="1/run/1.png">assets/characters/1/run/1.png</file>

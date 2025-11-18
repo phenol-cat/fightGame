@@ -19,6 +19,7 @@ struct CharacterSprites {
     QString air3Frame;
     QString air4Frame;
     QString air5Frame;
+    QString defendFrame;
 };
 
 // 全局缓存，避免重复加载
@@ -64,7 +65,7 @@ static CharacterSprites loadCharacterSprites(int charId) {
     sprites.air3Frame = loadSingleFrame("air3");
     sprites.air4Frame = loadSingleFrame("air4");
     sprites.air5Frame = loadSingleFrame("air5");
-
+    sprites.defendFrame = loadSingleFrame("defend");
     // 存入缓存
     s_characterSpriteCache[charId] = sprites;
     return sprites;
@@ -82,6 +83,11 @@ static void loadSpritesFor(player_entity* p, int charId) {
         sprites.runFrames,
         sprites.attackFrames
     );
+
+    // 加载防御
+    if (!sprites.defendFrame.isEmpty()) {
+        p->load_defend_frame(sprites.defendFrame);
+    }
 
     // 加载空中帧
     p->load_air_frames(

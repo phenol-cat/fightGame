@@ -77,6 +77,7 @@ public:
     void load_air_frames(const QString& air1Dir, const QString& air2Dir, const QString& air3Dir, const QString& air4Dir, const QString& air5Dir);
     // 加载攻击特效序列（用于代替攻击框）
     void load_attack_fx_sequence(const QStringList &fxFrames);
+    void load_defend_frame(const QString& defendFramePath);
     // 输入处理
     void set_attack_key(bool pressed);
     void set_dash_key(bool pressed);
@@ -115,6 +116,7 @@ private:
     void update_dash(qreal delta_time);
     void update_skill(qreal delta_time);
     void update_animation(qreal delta_time);
+    // 加载防御图片
 
     // 动画辅助
     QPointF attack_fx_local_pos() const;
@@ -174,12 +176,15 @@ private:
     QVector<QPixmap> frames_idle_;
     QVector<QPixmap> frames_run_;
     QVector<QPixmap> frames_attack_;
+    QVector<QPixmap> frames_idle_fx_;
     QVector<QPixmap> frames_attack_fx_;   // 攻击特效序列帧
+    QPixmap frame_defend_;
     QPixmap frame_air1_;
     QPixmap frame_air2_;
     QPixmap frame_air3_;
     QPixmap frame_air4_;
     QPixmap frame_air5_;
+
 
     // 动画状态
     int anim_index_ = 0;

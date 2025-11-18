@@ -65,13 +65,18 @@ void player_entity::init_player() {
 // 更新防御状态透明度
 void player_entity::update_defend_color() {
     if (is_defending_ && !color_changed_) {
-        // 进入防御状态，降低透明度
-        if (sprite_item_) sprite_item_->setOpacity(0.7);
+        // 进入防御状态，显示防御图片
+        if (sprite_item_ && !frame_defend_.isNull()) {
+            applySpriteTransform(sprite_item_, frame_defend_, facing_right_, collision_rect_);
+        }
         color_changed_ = true;
     } else if (!is_defending_ && color_changed_) {
-        // 退出防御状态，恢复透明度
-        if (sprite_item_) sprite_item_->setOpacity(1.0);
+        // 退出防御状态，恢复正常动画
         color_changed_ = false;
+        // 强制更新动画状态，让动画系统重新选择正确的状态
+        last_anim_state_ = AnimState::None;
+        anim_index_ = 0;
+        anim_timer_ = 0.0;
     }
 }
 
@@ -687,6 +692,7 @@ void player_entity::load_sprite_sequence(const QStringList &idle, const QStringL
     frames_idle_.clear();
     frames_run_.clear();
     frames_attack_.clear();
+    frames_idle_fx_.clear(); // 清空待机特效帧
 
     // 目标显示尺寸：使用角色自身的尺寸
     const QSize target(get_width(), get_height());
@@ -698,13 +704,13 @@ void player_entity::load_sprite_sequence(const QStringList &idle, const QStringL
         for (const QString& p : paths) {
             QPixmap px(p);
             if (px.isNull()) continue;
-            // 改为 IgnoreAspectRatio 确保贴图完全填充碰撞框
             out.push_back(px.scaled(target, Qt::IgnoreAspectRatio, Qt::SmoothTransformation));
         }
     };
 
-    loadFrames(idle,   frames_idle_);
-    loadFrames(run,    frames_run_);
+    // 待机状态现在加载特效帧（多张图片）
+    loadFrames(idle, frames_idle_fx_);
+    loadFrames(run, frames_run_);
     loadFrames(attack, frames_attack_);
 
     if (!sprite_item_) {
@@ -712,9 +718,13 @@ void player_entity::load_sprite_sequence(const QStringList &idle, const QStringL
         sprite_item_->setZValue(1);
     }
 
+    // 使用待机特效帧的第一帧作为初始显示
     const QPixmap *first = nullptr;
-    if (!frames_idle_.isEmpty())      first = &frames_idle_.first();
-    else if (!frames_run_.isEmpty())  first = &frames_run_.first();
+    if (!frames_idle_fx_.isEmpty()) {
+        first = &frames_idle_fx_.first();
+    } else if (!frames_run_.isEmpty()) {
+        first = &frames_run_.first();
+    }
 
     if (first) {
         applySpriteTransform(sprite_item_, *first, facing_right_, collision_rect_);
@@ -740,7 +750,13 @@ void player_entity::load_attack_fx_sequence(const QStringList &fxFrames)
     }
 }
 
-
+void player_entity::load_defend_frame(const QString& defendFramePath) {
+    QPixmap px(defendFramePath);
+    if (!px.isNull()) {
+        frame_defend_ = px.scaled(QSize(get_width(), get_height()),
+                                Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    }
+}
 void player_entity::load_air_frames(const QString& air1Dir, const QString& air2Dir, const QString& air3Dir, const QString& air4Dir, const QString& air5Dir) {
     auto pickScaled = [&](const QString& dirPath) -> QPixmap {
         QDir d(dirPath);
@@ -761,6 +777,12 @@ void player_entity::load_air_frames(const QString& air1Dir, const QString& air2D
 
 void player_entity::update_animation(qreal delta_time) {
     if (!sprite_item_) return;
+
+    // 防御状态优先，使用防御图片
+    if (is_defending_ && !frame_defend_.isNull()) {
+        applySpriteTransform(sprite_item_, frame_defend_, facing_right_, collision_rect_);
+        return; // 防御状态下不播放其他动画
+    }
 
     // 变换函数
     auto applyPixmap = [&](const QPixmap& px) {
@@ -797,9 +819,9 @@ void player_entity::update_animation(qreal delta_time) {
         if (qAbs(velocity_x) >= 100.0 && !frames_run_.isEmpty()) {
             state = AnimState::Run;
             seq = &frames_run_;
-        } else if (!frames_idle_.isEmpty()) {
+        } else if (!frames_idle_fx_.isEmpty()) {
             state = AnimState::Idle;
-            seq = &frames_idle_;
+            seq = &frames_idle_fx_; // 使用待机特效帧序列
         }
     }
 
@@ -810,7 +832,7 @@ void player_entity::update_animation(qreal delta_time) {
         last_anim_state_ = state;
     }
 
-    // 空中
+    // 空中状态（单张图片）
     if (state == AnimState::Air1) {
         applyPixmap(frame_air1_);
         return;
@@ -832,6 +854,7 @@ void player_entity::update_animation(qreal delta_time) {
         return;
     }
 
+    // 序列帧动画（待机、奔跑、攻击）
     if (!seq || seq->isEmpty()) return;
 
     anim_timer_ += delta_time;
