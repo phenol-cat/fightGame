@@ -5,7 +5,7 @@ ConfigManager& ConfigManager::getInstance() {
     return instance;
 }
 
-// UI相关配置实现（保留）
+// UI相关配置实现
 QSize ConfigManager::getButtonSize() const {
     return QSize(300, 60);
 }

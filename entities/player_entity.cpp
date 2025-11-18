@@ -232,7 +232,7 @@ void player_entity::use_skill() {
 }
 
 void player_entity::set_defend(bool defending) {
-    // 检查是否允许防御（使用共享的空中防御时间窗口）
+    // 检查是否允许防御
     bool can_defend = (is_on_ground || air_time_ <= GameConstants::SHARED_DEFEND_AIR_ALLOWANCE) &&
                       !is_dead() &&
                       !is_dashing_ &&
@@ -538,9 +538,15 @@ void player_entity::update_physics(qreal delta_time) {
     // 跳跃逻辑
     if (is_jump_key_held && !jump_key_was_held_last_frame) {
         if (jumps_available > 0 && !is_dashing_ && !is_defending_) {
-            velocity_y = 0.0;
-            velocity_y = stats.jumpVelocity;
-            jumps_available--;
+            // 检查精力
+            if (has_enough_energy(stats.jumpEnergyCost)) {
+                velocity_y = 0.0;
+                velocity_y = stats.jumpVelocity;
+                jumps_available--;
+
+                // 消耗精力
+                consume_energy(stats.jumpEnergyCost);
+            }
         }
     }
 

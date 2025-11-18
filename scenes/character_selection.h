@@ -45,7 +45,7 @@ private:
 
     CharacterInfo characters_[GameConstants::CHARACTER_COUNT] = {
         {0, "藏狐嘤嘤", QColor(65, 105, 225)},
-        {1, "刺客", QColor(220, 20, 60)},
+        {1, "铁牛", QColor(220, 20, 60)},
         {2, "坦克", QColor(34, 139, 34)}
     };
 

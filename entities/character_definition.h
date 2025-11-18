@@ -39,6 +39,7 @@ public:
         int maxEnergy;                    // 最大精力值
         int attackEnergyCost;             // 攻击精力消耗
         int dashEnergyCost;               // 冲刺精力消耗
+        int jumpEnergyCost;               // 跳跃精力消耗
         int skillEnergyCost;              // 技能精力消耗
         qreal defendEnergyCostFactor;     // 防御精力消耗因子
         qreal energyRecoveryRate;         // 精力恢复速度

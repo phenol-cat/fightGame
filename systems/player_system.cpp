@@ -13,7 +13,7 @@ struct CharacterSprites {
     QStringList idleFrames;
     QStringList runFrames;
     QStringList attackFrames;    // 本体攻击动作
-    QStringList attackFxFrames;  // 攻击特效序列（/attackFx）
+    QStringList attackFxFrames;  // 攻击特效序列
     QString air1Frame;
     QString air2Frame;
     QString air3Frame;

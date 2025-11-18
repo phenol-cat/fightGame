@@ -142,6 +142,7 @@ private:
     qreal hit_stun_timer_ = 0.0;
     qreal air_time_ = 0.0;
     qreal attack_body_anim_time_ = 0.0;
+
     // 生命值和精力
     int health_ = 1000;
     int max_health_ = 1000;
@@ -172,7 +173,7 @@ private:
     QVector<QPixmap> frames_idle_;
     QVector<QPixmap> frames_run_;
     QVector<QPixmap> frames_attack_;
-    QVector<QPixmap> frames_attack_fx_;   //攻击特效序列帧
+    QVector<QPixmap> frames_attack_fx_;   // 攻击特效序列帧
     QPixmap frame_air1_;
     QPixmap frame_air2_;
     QPixmap frame_air3_;

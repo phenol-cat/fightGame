@@ -31,4 +31,4 @@ private:
     QColor color_;
 };
 
-#endif //SHAPE_ITEM_H
+#endif
