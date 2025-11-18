@@ -34,6 +34,8 @@ add_executable(fight_game WIN32 main/main.cpp
         systems/player_system.h
         systems/combat_system.cpp
         systems/combat_system.h
+        systems/skill_system.cpp
+        systems/skill_system.h
         common/settings_manager.cpp
         common/settings_manager.h
         common/game_config.h

@@ -53,6 +53,7 @@ public:
     void set_defend(bool defending);
     bool is_attacking() const { return is_attacking_; }
     bool is_dashing() const { return is_dashing_; }
+    bool is_using_skill() const{ return using_skill;}
     bool is_defending() const { return is_defending_; }
     bool is_in_hit_stun() const { return hit_stun_timer_ > 0.0; }
 

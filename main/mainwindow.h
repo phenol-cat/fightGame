@@ -23,6 +23,7 @@
 #include "../common/game_config.h"
 #include "../systems/combat_system.h"
 #include "../widgets/player_status_widget.h"
+#include "../systems/skill_system.h"
 
 class Platform;
 
@@ -100,6 +101,7 @@ private:
     // 游戏管理器
     PlayerManager *player_manager_ = nullptr;
     combat_system *attack_manager_ = nullptr;
+    SkillManager *skill_manager_ = nullptr;
 
     // 场景系统
     main_menu *start_scene_ = nullptr;

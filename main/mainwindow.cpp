@@ -52,6 +52,7 @@ main_window::main_window(QWidget *parent)
     player_manager_ = new PlayerManager(this);
     connect(player_manager_,&PlayerManager::update_score,this,&main_window::update_board);
     attack_manager_ = new combat_system(this);
+    skill_manager_ = new SkillManager(this);
 
     create_pause_overlay();
 }
@@ -268,6 +269,13 @@ void main_window::game_loop() {
         player_manager_->updatePhysics(DELTA_TIME);
         check_attack_collisions();
         player_manager_->checkRespawn(DELTA_TIME);
+    }
+
+    if (skill_manager_) {
+        if (player_manager_) {
+            skill_manager_->checkCollision(player_manager_->player1() , player_manager_->player2());
+            skill_manager_->checkCollision(player_manager_->player2() , player_manager_->player1());
+        }
     }
 
     update_health_bars();
