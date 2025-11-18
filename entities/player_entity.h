@@ -1,12 +1,9 @@
 #ifndef PLAYER_H
 #define PLAYER_H
 
-#include <QGraphicsRectItem>
 #include <QKeyEvent>
-#include <QColor>
 #include <QGraphicsPixmapItem>
 #include <QVector>
-#include <QStringList>
 #include <QPixmap>
 #include "character_definition.h"
 #include "../common/game_config.h"
@@ -98,7 +95,7 @@ public:
 protected:
     // 物理状态
     bool is_on_ground = false;
-    int jumps_available = Character::MAX_JUMPS;
+    int jumps_available = 0;
     qreal velocity_x = 0.0;
     qreal velocity_y = 0.0;
     qreal acceleration_x = 0.0;

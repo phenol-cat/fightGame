@@ -3,7 +3,6 @@
 //
 
 #include "character_definition.h"
-#include "../common/game_config.h"
 
 Character::Character(int id, const QString& name, const QColor& color, const Stats& stats)
     : id_(id), name_(name), color_(color), stats_(stats) {
@@ -43,7 +42,13 @@ Character Character::getDefaultCharacter() {
         20,      // 冲刺精力消耗
         40,       // 技能精力消耗
         0.25,     // 防御精力消耗因子
-        25.0     // 精力恢复速度
+        25.0,    // 精力恢复速度
+        3.0,     // 精力耗尽惩罚
+
+        // 藏狐嘤嘤的独有属性
+        2,       // 最大跳跃次数
+        0.2,     // 受击硬直时间
+        0.048    // 每帧时长
     };
 
     return Character(0, "藏狐嘤嘤", QColor(65, 105, 225), defaultStats);
@@ -88,7 +93,13 @@ Character Character::getCharacterById(int id) {
                 20,      // 冲刺精力消耗
                 10,      // 技能精力消耗
                 0.25,    // 防御精力消耗因子
-                25.0     // 精力恢复速度
+                25.0,    // 精力恢复速度
+                3.0,     // 精力耗尽惩罚
+
+                // 刺客的独有属性
+                2,       // 最大跳跃次数
+                0.2,    // 受击硬直时间
+                0.08     // 每帧时长
             };
             return Character(1, "刺客", QColor(220, 20, 60), stats);
         }
@@ -126,7 +137,13 @@ Character Character::getCharacterById(int id) {
                 30,      // 冲刺精力消耗
                 30,    // 技能精力消耗
                 0.05,    // 防御精力消耗因子
-                15.0     // 精力恢复速度
+                15.0,    // 精力恢复速度
+                3.0,     // 精力耗尽惩罚
+
+                // 坦克的独有属性
+                2,       // 最大跳跃次数
+                0.2,     // 受击硬直时间
+                0.048     // 每帧时长
             };
             return Character(2, "坦克", QColor(34, 139, 34), stats);
         }

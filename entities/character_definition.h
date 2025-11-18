@@ -5,7 +5,6 @@
 #ifndef CHARACTER_H
 #define CHARACTER_H
 
-#include <QString>
 #include <QColor>
 
 class Character {
@@ -43,6 +42,12 @@ public:
         int skillEnergyCost;              // 技能精力消耗
         qreal defendEnergyCostFactor;     // 防御精力消耗因子
         qreal energyRecoveryRate;         // 精力恢复速度
+        qreal energyRecoveryDelay;        // 精力耗尽惩罚
+
+        // 其余属性
+        int maxJumps;                     // 最大跳跃次数
+        qreal hitStunDuration;            // 受击硬直时间
+        qreal animInterval;               // 每帧时长
     };
 
     Character(int id, const QString& name, const QColor& color, const Stats& stats);
@@ -55,12 +60,6 @@ public:
 
     static Character getDefaultCharacter();
     static Character getCharacterById(int id);
-
-    // 角色通用常量
-    static constexpr qreal HIT_STUN_DURATION = 0.2;        // 受击硬直时间
-    static constexpr qreal ENERGY_RECOVERY_DELAY = 3.0;    // 精力耗尽惩罚
-    static constexpr int MAX_JUMPS = 2;                    // 最大跳跃次数
-    static constexpr qreal ANIM_INTERVAL = 0.048;           // 每帧时长
 
 private:
     int id_;

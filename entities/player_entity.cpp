@@ -1,7 +1,5 @@
 #include "player_entity.h"
 #include "platform_entity.h"
-#include <QBrush>
-#include <QPen>
 #include <QGraphicsScene>
 #include <QGraphicsPixmapItem>
 #include <QPixmap>
@@ -44,6 +42,9 @@ player_entity::player_entity(qreal x, qreal y, int characterId, QGraphicsItem *p
     max_energy_ = static_cast<float>(stats.maxEnergy);
     energy_ = max_energy_;
     energy_recovery_rate_ = static_cast<float>(stats.energyRecoveryRate);
+
+    // 初始化跳跃次数
+    jumps_available = stats.maxJumps;
 
     init_player();
 }
@@ -146,9 +147,8 @@ void player_entity::attack() {
     if (attack_cooldown_timer_ <= 0.0 && !is_attacking_) {
         is_attacking_ = true;
 
-        // === 核心修改：用帧数决定攻击时长 ===
         const int frameCount = frames_attack_fx_.isEmpty() ? 1 : frames_attack_fx_.size();
-        const qreal totalAttackTime = frameCount * Character::ANIM_INTERVAL;
+        const qreal totalAttackTime = frameCount * stats.animInterval;
         attack_timer_ = totalAttackTime;
 
         attack_cooldown_timer_ = stats.attackCooldown;
@@ -162,7 +162,7 @@ void player_entity::attack() {
             attack_sprite_item_ = new QGraphicsPixmapItem(this);
             attack_sprite_item_->setZValue(2);
         }
-        if (!frames_attack_fx_.isEmpty()) {             // ✅ 改成 fx 帧
+        if (!frames_attack_fx_.isEmpty()) {
             const QPixmap &px = frames_attack_fx_.first();
             const int w = px.width(), h = px.height();
             attack_sprite_item_->setPixmap(px);
@@ -232,9 +232,6 @@ void player_entity::use_skill() {
 }
 
 void player_entity::set_defend(bool defending) {
-    // 缓存Stats
-    Character::Stats stats = character_.getStats();
-
     // 检查是否允许防御（使用共享的空中防御时间窗口）
     bool can_defend = (is_on_ground || air_time_ <= GameConstants::SHARED_DEFEND_AIR_ALLOWANCE) &&
                       !is_dead() &&
@@ -267,7 +264,6 @@ void player_entity::set_defend(bool defending) {
 void player_entity::take_damage(int damage) {
     if (is_dead()) return;
 
-    // 缓存Stats
     Character::Stats stats = character_.getStats();
     int final_damage = damage;
 
@@ -299,7 +295,7 @@ void player_entity::take_damage(int damage) {
     if (!is_dead() && !is_defending_) {
         velocity_x = facing_right_ ? -100.0 : 100.0;
         velocity_y = -50.0;
-        hit_stun_timer_ = Character::HIT_STUN_DURATION;
+        hit_stun_timer_ = stats.hitStunDuration;  // 使用角色独有的受击硬直时间
     }
 }
 
@@ -322,7 +318,8 @@ void player_entity::consume_energy(int amount) {
         energy_ = 0.0f;
         // 精力耗尽，启动恢复延迟
         can_recover_energy_ = false;
-        energy_recovery_delay_timer_ = Character::ENERGY_RECOVERY_DELAY;
+        Character::Stats stats = character_.getStats();
+        energy_recovery_delay_timer_ = stats.energyRecoveryDelay;
     }
 }
 
@@ -577,7 +574,7 @@ void player_entity::update_physics(qreal delta_time) {
 
     // 重置跳跃次数
     if (landed_this_frame) {
-        jumps_available = Character::MAX_JUMPS;
+        jumps_available = stats.maxJumps;
     }
 
     // 应用新位置
@@ -593,6 +590,8 @@ void player_entity::update_physics(qreal delta_time) {
 }
 
 void player_entity::update_attack(qreal delta_time) {
+    Character::Stats stats = character_.getStats();
+
     if (!is_attacking_) {
         if (attack_cooldown_timer_ > 0.0)
             attack_cooldown_timer_ -= delta_time;
@@ -602,14 +601,13 @@ void player_entity::update_attack(qreal delta_time) {
     attack_timer_ -= delta_time;
 
     // 推进攻击特效帧
-    // 推进攻击特效帧
-    if (attack_sprite_item_ && !frames_attack_fx_.isEmpty()) {        // ✅ 用 fx
+    if (attack_sprite_item_ && !frames_attack_fx_.isEmpty()) {
         attack_anim_timer_ += delta_time;
-        while (attack_anim_timer_ >= Character::ANIM_INTERVAL) {
-            attack_anim_timer_ -= Character::ANIM_INTERVAL;
-            if (attack_anim_index_ + 1 < frames_attack_fx_.size()) {  // ✅ 用 fx
+        while (attack_anim_timer_ >= stats.animInterval) {
+            attack_anim_timer_ -= stats.animInterval;
+            if (attack_anim_index_ + 1 < frames_attack_fx_.size()) {
                 ++attack_anim_index_;
-                const QPixmap &px = frames_attack_fx_.at(attack_anim_index_);  // ✅ 用 fx
+                const QPixmap &px = frames_attack_fx_.at(attack_anim_index_);
                 const int w = px.width(), h = px.height();
 
                 attack_sprite_item_->setPixmap(px);
@@ -623,7 +621,6 @@ void player_entity::update_attack(qreal delta_time) {
         }
 
         // 一直把特效对齐到攻击判定中心
-        Character::Stats stats = character_.getStats();
         QPointF topLeft = attack_fx_local_pos();
         QPointF center  = topLeft + QPointF(stats.attackWidth/2.0,
                                             stats.attackHeight/2.0);
@@ -832,8 +829,9 @@ void player_entity::update_animation(qreal delta_time) {
     if (!seq || seq->isEmpty()) return;
 
     anim_timer_ += delta_time;
-    if (anim_timer_ >= Character::ANIM_INTERVAL) {
-        anim_timer_ = 0.0;  // 重置计时器
+    Character::Stats stats = character_.getStats();
+    if (anim_timer_ >= stats.animInterval) {
+        anim_timer_ = 0.0;
         anim_index_ = (anim_index_ + 1) % seq->size();
     }
 
@@ -876,6 +874,8 @@ void player_entity::set_skill_key(bool pressed) {
 
 // 状态重置
 void player_entity::respawn() {
+    Character::Stats stats = character_.getStats();
+
     health_ = max_health_;
     energy_ = max_energy_; // 重置精力值
     setPos(initial_x_, initial_y_);
@@ -891,7 +891,7 @@ void player_entity::respawn() {
     acceleration_x = 0.0;
     acceleration_y = 0.0;
     is_on_ground = false;
-    jumps_available = Character::MAX_JUMPS;
+    jumps_available = stats.maxJumps;
 
     // 重置攻击状态
     is_attacking_ = false;
