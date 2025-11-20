@@ -63,7 +63,6 @@ main_window::~main_window() {
 
 // 场景切换
 void main_window::switch_to_game_scene() {
-    // 先清理之前的游戏环境
     cleanup_game_environment();
 
     // 设置玩家角色
@@ -77,8 +76,32 @@ void main_window::switch_to_game_scene() {
     // 初始化游戏环境
     initialize_game_environment();
 
+    // 标记游戏开始
+    game_active_ = true;
+
     show_game_scene();
     start_game_loop();
+}
+
+void main_window::switch_to_start_scene() {
+    stop_game_loop();
+
+    // 只有在游戏进行中时才清理游戏环境
+    if (game_active_) {
+        cleanup_game_environment();
+        game_active_ = false;  // 重置状态
+    }
+
+    // 安全隐藏UI组件
+    if (health_overlay_) health_overlay_->hide();
+    if (score_board) score_board->hide();
+    if (winner_label_) winner_label_->hide();
+
+    graphics_view_->setScene(start_scene_);
+    graphics_view_->setTransform(QTransform());
+    graphics_view_->resetTransform();
+
+    setFocus();
 }
 
 void main_window::switch_to_character_select_scene() {
@@ -89,29 +112,6 @@ void main_window::switch_to_character_select_scene() {
     }
 
     graphics_view_->setScene(character_select_scene_);
-    graphics_view_->setTransform(QTransform());
-    graphics_view_->resetTransform();
-
-    setFocus();
-}
-
-void main_window::switch_to_start_scene() {
-    stop_game_loop();
-
-    // 清理游戏环境
-    cleanup_game_environment();
-
-    if (health_overlay_) {
-        health_overlay_->hide();
-    }
-    if (score_board) {
-        score_board->hide();
-    }
-    if (winner_label_) {
-        winner_label_->hide();
-    }
-
-    graphics_view_->setScene(start_scene_);
     graphics_view_->setTransform(QTransform());
     graphics_view_->resetTransform();
 

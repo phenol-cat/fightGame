@@ -59,6 +59,7 @@ private:
     void cleanup_game_environment();
     void initialize_health_bars();
     void create_score_board();
+    bool game_active_ = false;
 
     // 游戏场景管理
     void create_game_platforms();
