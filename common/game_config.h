@@ -73,7 +73,7 @@ namespace GameConstants {
     constexpr qreal SHARED_AIR_ALLOWANCE = 0.1;                // 空中判定时间窗口
 
     // 角色相关常量
-    constexpr int CHARACTER_COUNT = 3;                         // 角色数量
+    constexpr int CHARACTER_COUNT = 5;                         // 角色数量
     constexpr int WIN = 3;                                     // 获胜所需击倒次数
 }
 

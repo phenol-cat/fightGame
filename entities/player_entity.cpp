@@ -849,7 +849,7 @@ void player_entity::update_animation(qreal delta_time) {
     }
     // 地面
     else {
-        if (qAbs(velocity_x) >= 100.0 && !frames_run_.isEmpty()) {
+        if (qAbs(velocity_x) > 0.0 && !frames_run_.isEmpty()) {
             state = AnimState::Run;
             seq = &frames_run_;
         } else if (!frames_idle_fx_.isEmpty()) {

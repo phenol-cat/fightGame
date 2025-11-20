@@ -22,6 +22,12 @@ QPainterPath SkillManager::drawSkillHitbox(player_entity *User) {
         case 2:
             //TODO
             break;
+        case 3:
+            // TODO
+            break;
+        case 4:
+            // TODO
+            break;
         default:
             break;
     }
@@ -39,6 +45,12 @@ void SkillManager::skillEffect(player_entity *User, player_entity *target) {
             break;
         case 2:
             //TODO
+            break;
+        case 3:
+            // TODO
+            break;
+        case 4:
+            // TODO
             break;
         default:
             break;

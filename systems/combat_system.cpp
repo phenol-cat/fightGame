@@ -48,8 +48,10 @@ QPainterPath combat_system::getAttackRange(player_entity* attacker) {
     // 统一使用矩形攻击范围，保持一致性
     switch (id) {
         case 0: // 藏狐嘤嘤
-        case 1: // 刺客
-        case 2: // 坦克
+        case 1: // 向日葵女王
+        case 2: // 高雅人士
+        case 3: // 择玉鹿
+        case 4: // 钢铁之躯
             path = createShape(ShapeType::Rectangle, attack_center,
                              stats.attackWidth, stats.attackHeight);
             break;
