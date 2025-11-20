@@ -58,8 +58,6 @@ static CharacterSprites loadCharacterSprites(int charId) {
     sprites.runFrames = loadFrameList("run");
     sprites.attackFrames = loadFrameList("attack");
     sprites.attackFxFrames = loadFrameList("attackFx");
-
-    // 直接使用 jump、fall、air 目录
     sprites.air1Frame = loadSingleFrame("air1");
     sprites.air2Frame = loadSingleFrame("air2");
     sprites.air3Frame = loadSingleFrame("air3");

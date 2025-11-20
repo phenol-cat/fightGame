@@ -70,7 +70,7 @@ namespace GameConstants {
     // 所有角色共享的物理常量
     constexpr qreal SHARED_GRAVITY = 2000.0;                   // 重力
     constexpr qreal SHARED_FRICTION = 300.0;                   // 摩擦力
-    constexpr qreal SHARED_DEFEND_AIR_ALLOWANCE = 0.1;         // 空中防御时间窗口
+    constexpr qreal SHARED_AIR_ALLOWANCE = 0.1;                // 空中判定时间窗口
 
     // 角色相关常量
     constexpr int CHARACTER_COUNT = 3;                         // 角色数量

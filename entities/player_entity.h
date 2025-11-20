@@ -11,8 +11,8 @@
 class player_entity : public QGraphicsRectItem {
 public:
     // 枚举类型定义
-    enum class AnimKind { None, Attack, Air1, Air2, Air3, Air4, Air5, Run, Idle };
-    enum class AnimState { None, Attack, Air1, Air2, Air3, Air4, Air5, Run, Idle };
+    enum class AnimKind {None, Attack, Run, Idle, Defend, Air1, Air2, Air3, Air4, Air5};
+    enum class AnimState {None, Attack, Run, Idle, Defend, Air1, Air2, Air3, Air4, Air5};
 
     // 构造函数
     player_entity(qreal x, qreal y, int characterId, QGraphicsItem *parent = nullptr);
@@ -185,13 +185,20 @@ private:
     QPixmap frame_air4_;
     QPixmap frame_air5_;
 
+    // 独立的攻击动画计时器
+    qreal body_attack_anim_timer_ = 0.0;
+    qreal fx_attack_anim_timer_ = 0.0;
+    int body_attack_anim_index_ = 0;
+    int fx_attack_anim_index_ = 0;
+
+    // 分别的动画持续时间
+    qreal body_attack_duration_ = 0.0;
+    qreal fx_attack_duration_ = 0.0;
 
     // 动画状态
     int anim_index_ = 0;
     qreal anim_timer_ = 0.0;
     AnimState last_anim_state_ = AnimState::None;
-    int attack_anim_index_ = 0;
-    qreal attack_anim_timer_ = 0.0;
 };
 
 #endif

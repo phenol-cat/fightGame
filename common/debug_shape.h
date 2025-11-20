@@ -5,6 +5,9 @@
 #ifndef SHAPE_ITEM_H
 #define SHAPE_ITEM_H
 
+#include <QPen>
+#include <QBrush>
+#include <QPainter>
 #include <QGraphicsItem>
 #include <QPainterPath>
 
@@ -22,7 +25,7 @@ public:
         // painter->setPen(QPen(color_, 2));
         // painter->setBrush(QBrush(color_.lighter(150)));
         //
-        // // 绘制路径
+        // 绘制路径
         // painter->drawPath(shape_path_);
     }
 
