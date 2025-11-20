@@ -152,25 +152,27 @@ void player_entity::attack() {
     if (attack_cooldown_timer_ <= 0.0 && !is_attacking_) {
         is_attacking_ = true;
 
-        // 分别计算本体动画和特效动画的持续时间
-        body_attack_duration_ = frames_attack_.isEmpty() ? 0.0 :
-                               frames_attack_.size() * stats.animInterval;
+        attack_timer_ = stats.attackDuration;
 
-        fx_attack_duration_ = frames_attack_fx_.isEmpty() ? 0.0 :
-                             frames_attack_fx_.size() * stats.animInterval;
+        // 动态计算攻击动画每帧时长
+        if (!frames_attack_.isEmpty()) {
+            body_attack_frame_duration_ = stats.attackDuration / frames_attack_.size();
+        } else {
+            body_attack_frame_duration_ = 0.0;
+        }
 
-        // 攻击总时间取两者中较长者
-        attack_timer_ = qMax(body_attack_duration_, fx_attack_duration_);
-        // 确保最小攻击时间
-        if (attack_timer_ <= 0.0) {
-            attack_timer_ = stats.animInterval;
+        // 动态计算攻击特效每帧时长
+        if (!frames_attack_fx_.isEmpty()) {
+            fx_attack_frame_duration_ = stats.attackDuration / frames_attack_fx_.size();
+        } else {
+            fx_attack_frame_duration_ = 0.0;
         }
 
         attack_cooldown_timer_ = stats.attackCooldown;
         consume_energy(stats.attackEnergyCost);
         has_dealt_damage_this_attack_ = false;
 
-        // 重置各自的动画状态
+        // 重置动画状态
         body_attack_anim_index_ = 0;
         body_attack_anim_timer_ = 0.0;
         fx_attack_anim_index_ = 0;
@@ -181,7 +183,7 @@ void player_entity::attack() {
             attack_sprite_item_->setZValue(2);
         }
 
-        // 初始化特效显示（如果有）
+        // 初始化特效显示
         if (!frames_attack_fx_.isEmpty()) {
             const QPixmap &px = frames_attack_fx_.first();
             const int w = px.width(), h = px.height();
@@ -626,11 +628,11 @@ void player_entity::update_attack(qreal delta_time) {
 
     attack_timer_ -= delta_time;
 
-    // 更新特效动画（如果存在）
-    if (attack_sprite_item_ && !frames_attack_fx_.isEmpty()) {
+    // 更新特效动画（如果存在）- 使用动态计算的每帧时长
+    if (attack_sprite_item_ && !frames_attack_fx_.isEmpty() && fx_attack_frame_duration_ > 0.0) {
         fx_attack_anim_timer_ += delta_time;
-        while (fx_attack_anim_timer_ >= stats.animInterval && fx_attack_anim_index_ < frames_attack_fx_.size() - 1) {
-            fx_attack_anim_timer_ -= stats.animInterval;
+        while (fx_attack_anim_timer_ >= fx_attack_frame_duration_ && fx_attack_anim_index_ < frames_attack_fx_.size() - 1) {
+            fx_attack_anim_timer_ -= fx_attack_frame_duration_;
             fx_attack_anim_index_++;
 
             const QPixmap &px = frames_attack_fx_.at(fx_attack_anim_index_);
@@ -665,8 +667,8 @@ void player_entity::update_attack(qreal delta_time) {
         body_attack_anim_timer_ = 0.0;
         fx_attack_anim_index_ = 0;
         fx_attack_anim_timer_ = 0.0;
-        body_attack_duration_ = 0.0;
-        fx_attack_duration_ = 0.0;
+        body_attack_frame_duration_ = 0.0;
+        fx_attack_frame_duration_ = 0.0;
     }
 
     if (attack_cooldown_timer_ > 0.0)
@@ -803,17 +805,18 @@ void player_entity::update_animation(qreal delta_time) {
     AnimState state = AnimState::None;
     const QVector<QPixmap>* seq = nullptr;
 
-    // 攻击状态 - 独立处理
+    // 攻击状态
     if (is_attacking_ && !frames_attack_.isEmpty()) {
         state = AnimState::Attack;
         seq = &frames_attack_;
 
         // 独立更新本体攻击动画进度
-        body_attack_anim_timer_ += delta_time;
-        while (body_attack_anim_timer_ >= character_.getStats().animInterval &&
-               body_attack_anim_index_ < frames_attack_.size() - 1) {
-            body_attack_anim_timer_ -= character_.getStats().animInterval;
-            body_attack_anim_index_++;
+        if (body_attack_frame_duration_ > 0.0) {
+            body_attack_anim_timer_ += delta_time;
+            while (body_attack_anim_timer_ >= body_attack_frame_duration_ && body_attack_anim_index_ < frames_attack_.size() - 1) {
+                body_attack_anim_timer_ -= body_attack_frame_duration_;
+                body_attack_anim_index_++;
+            }
         }
 
         // 应用当前帧
@@ -822,6 +825,7 @@ void player_entity::update_animation(qreal delta_time) {
         }
         return; // 攻击状态下优先显示攻击动画
     }
+
     // 防御
     else if (is_defending_ && !frame_defend_.isNull()) {
         state = AnimState::Defend;

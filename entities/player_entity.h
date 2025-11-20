@@ -145,6 +145,8 @@ private:
     qreal hit_stun_timer_ = 0.0;
     qreal air_time_ = 0.0;
     qreal attack_body_anim_time_ = 0.0;
+    qreal body_attack_frame_duration_ = 0.0;
+    qreal fx_attack_frame_duration_ = 0.0;
 
     // 生命值和精力
     int health_ = 1000;

@@ -21,7 +21,7 @@ namespace GameConstants {
     constexpr qreal UI_SCENE_HEIGHT = WINDOW_HEIGHT;   // 界面场景高度
 
     // 游戏循环相关常量
-    constexpr qreal FRAME_RATE_MS = 16.0;        // 帧率（毫秒），约60FPS
+    constexpr qreal FRAME_RATE_MS = 16.0;        // 帧率（毫秒）
     constexpr qreal RESPAWN_DELAY = 2.0;         // 复活延迟时间（秒）
 
     // 玩家初始位置常量
