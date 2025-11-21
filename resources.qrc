@@ -51,6 +51,17 @@
         <file alias="1/run/8.png">assets/characters/1/run/8.png</file>
         <file alias="1/run/9.png">assets/characters/1/run/9.png</file>
 
+        <file alias="1/skill_run/0.png">assets/characters/1/skill_run/0.png</file>
+        <file alias="1/skill_run/1.png">assets/characters/1/skill_run/1.png</file>
+        <file alias="1/skill_run/2.png">assets/characters/1/skill_run/2.png</file>
+        <file alias="1/skill_run/3.png">assets/characters/1/skill_run/3.png</file>
+        <file alias="1/skill_run/4.png">assets/characters/1/skill_run/4.png</file>
+        <file alias="1/skill_run/5.png">assets/characters/1/skill_run/5.png</file>
+        <file alias="1/skill_run/6.png">assets/characters/1/skill_run/6.png</file>
+        <file alias="1/skill_run/7.png">assets/characters/1/skill_run/7.png</file>
+        <file alias="1/skill_run/8.png">assets/characters/1/skill_run/8.png</file>
+        <file alias="1/skill_run/9.png">assets/characters/1/skill_run/9.png</file>
+
         <file alias="1/attack/0.png">assets/characters/1/attack/0.png</file>
         <file alias="1/attack/1.png">assets/characters/1/attack/1.png</file>
         <file alias="1/attack/2.png">assets/characters/1/attack/2.png</file>
@@ -62,13 +73,34 @@
         <file alias="1/attack/8.png">assets/characters/1/attack/8.png</file>
         <file alias="1/attack/9.png">assets/characters/1/attack/9.png</file>
 
+        <file alias="1/skill/0.png">assets/characters/1/skill/0.png</file>
+        <file alias="1/skill/1.png">assets/characters/1/skill/1.png</file>
+        <file alias="1/skill/2.png">assets/characters/1/skill/2.png</file>
+        <file alias="1/skill/3.png">assets/characters/1/skill/3.png</file>
+        <file alias="1/skill/4.png">assets/characters/1/skill/4.png</file>
+        <file alias="1/skill/5.png">assets/characters/1/skill/5.png</file>
+        <file alias="1/skill/6.png">assets/characters/1/skill/6.png</file>
+        <file alias="1/skill/7.png">assets/characters/1/skill/7.png</file>
+        <file alias="1/skill/8.png">assets/characters/1/skill/8.png</file>
+        <file alias="1/skill/9.png">assets/characters/1/skill/9.png</file>
+
         <file alias="1/idle/0.png">assets/characters/1/idle/0.png</file>
+        <file alias="1/skill_idle/0.png">assets/characters/1/skill_idle/0.png</file>
 
         <file alias="1/air1/0.png">assets/characters/1/air/0.png</file>
         <file alias="1/air2/0.png">assets/characters/1/air/1.png</file>
         <file alias="1/air3/0.png">assets/characters/1/air/2.png</file>
         <file alias="1/air4/0.png">assets/characters/1/air/3.png</file>
         <file alias="1/air5/0.png">assets/characters/1/air/4.png</file>
+
+        <file alias="1/skill_air1/0.png">assets/characters/1/skill_air/0.png</file>
+        <file alias="1/skill_air2/0.png">assets/characters/1/skill_air/1.png</file>
+        <file alias="1/skill_air3/0.png">assets/characters/1/skill_air/2.png</file>
+        <file alias="1/skill_air4/0.png">assets/characters/1/skill_air/3.png</file>
+        <file alias="1/skill_air5/0.png">assets/characters/1/skill_air/4.png</file>
+
+        <file alias="1/defend/0.png">assets/characters/1/defend/0.png</file>
+        <file alias="1/skill_defend/0.png">assets/characters/1/skill_defend/0.png</file>
 
         <file alias="2/run/0.png">assets/characters/2/run/0.png</file>
         <file alias="2/run/1.png">assets/characters/2/run/1.png</file>
@@ -94,6 +126,8 @@
 
         <file alias="2/defend/0.png">assets/characters/2/defend/0.png</file>
 
+        <file alias="2/dash/0.png">assets/characters/2/dash/0.png</file>
+
         <file alias="3/run/0.png">assets/characters/3/run/0.png</file>
         <file alias="3/run/1.png">assets/characters/3/run/1.png</file>
         <file alias="3/run/2.png">assets/characters/3/run/2.png</file>
@@ -106,6 +140,8 @@
         <file alias="3/attack/0.png">assets/characters/3/attack/0.png</file>
         <file alias="3/attack/1.png">assets/characters/3/attack/1.png</file>
         <file alias="3/attack/2.png">assets/characters/3/attack/2.png</file>
+        <file alias="3/attack/3.png">assets/characters/3/attack/3.png</file>
+        <file alias="3/attack/4.png">assets/characters/3/attack/4.png</file>
 
         <file alias="3/idle/0.png">assets/characters/3/idle/0.png</file>
 
@@ -116,5 +152,41 @@
         <file alias="3/air5/0.png">assets/characters/3/air/4.png</file>
 
         <file alias="3/defend/0.png">assets/characters/3/defend/0.png</file>
+
+        <file alias="3/dash/0.png">assets/characters/3/dash/0.png</file>
+
+        <file alias="4/run/0.png">assets/characters/4/run/0.png</file>
+        <file alias="4/run/1.png">assets/characters/4/run/1.png</file>
+        <file alias="4/run/2.png">assets/characters/4/run/2.png</file>
+        <file alias="4/run/3.png">assets/characters/4/run/3.png</file>
+        <file alias="4/run/4.png">assets/characters/4/run/4.png</file>
+        <file alias="4/run/5.png">assets/characters/4/run/5.png</file>
+        <file alias="4/run/6.png">assets/characters/4/run/6.png</file>
+        <file alias="4/run/7.png">assets/characters/4/run/7.png</file>
+        <file alias="4/run/8.png">assets/characters/4/run/8.png</file>
+        <file alias="4/run/9.png">assets/characters/4/run/9.png</file>
+
+        <file alias="4/attack/0.png">assets/characters/4/attack/0.png</file>
+        <file alias="4/attack/1.png">assets/characters/4/attack/1.png</file>
+        <file alias="4/attack/2.png">assets/characters/4/attack/2.png</file>
+        <file alias="4/attack/3.png">assets/characters/4/attack/3.png</file>
+        <file alias="4/attack/4.png">assets/characters/4/attack/4.png</file>
+        <file alias="4/attack/5.png">assets/characters/4/attack/5.png</file>
+        <file alias="4/attack/6.png">assets/characters/4/attack/6.png</file>
+        <file alias="4/attack/7.png">assets/characters/4/attack/7.png</file>
+        <file alias="4/attack/8.png">assets/characters/4/attack/8.png</file>
+        <file alias="4/attack/9.png">assets/characters/4/attack/9.png</file>
+
+        <file alias="4/idle/0.png">assets/characters/4/idle/0.png</file>
+
+        <file alias="4/air1/0.png">assets/characters/4/air/0.png</file>
+        <file alias="4/air2/0.png">assets/characters/4/air/1.png</file>
+        <file alias="4/air3/0.png">assets/characters/4/air/2.png</file>
+        <file alias="4/air4/0.png">assets/characters/4/air/3.png</file>
+        <file alias="4/air5/0.png">assets/characters/4/air/4.png</file>
+
+        <file alias="4/defend/0.png">assets/characters/4/defend/0.png</file>
+
+        <file alias="4/dash/0.png">assets/characters/4/dash/0.png</file>
     </qresource>
 </RCC>
