@@ -24,6 +24,14 @@ main_window::main_window(QWidget *parent)
     setWindowTitle("南苏争霸");
     setFixedSize(GameConstants::WINDOW_WIDTH, GameConstants::WINDOW_HEIGHT);
 
+    health_overlay_ = nullptr;
+    health_energy_1_ = nullptr;
+    health_energy_2_ = nullptr;
+    score_board = nullptr;
+    winner_label_ = nullptr;
+    pause_overlay_ = nullptr;
+    return_to_menu_button_ = nullptr;
+
     initialize_scene();
     initialize_view();
 
@@ -117,7 +125,7 @@ void main_window::switch_to_start_scene() {
         game_active_ = false;  // 重置状态
     }
 
-    // 安全隐藏UI组件
+    // 安全隐藏UI组件（添加空指针检查）
     if (health_overlay_ && health_overlay_->isVisible()) {
         health_overlay_->hide();
     }
@@ -133,6 +141,9 @@ void main_window::switch_to_start_scene() {
         graphics_view_->setScene(start_scene_);
         graphics_view_->setTransform(QTransform());
         graphics_view_->resetTransform();
+
+        // 确保场景被正确设置
+        start_scene_->setFocus();
     }
 
     setFocus();
@@ -145,9 +156,15 @@ void main_window::switch_to_character_select_scene() {
         health_overlay_->hide();
     }
 
-    graphics_view_->setScene(character_select_scene_);
-    graphics_view_->setTransform(QTransform());
-    graphics_view_->resetTransform();
+    // 安全检查
+    if (character_select_scene_ && graphics_view_) {
+        graphics_view_->setScene(character_select_scene_);
+        graphics_view_->setTransform(QTransform());
+        graphics_view_->resetTransform();
+
+        // 确保场景被正确设置
+        character_select_scene_->setFocus();
+    }
 
     setFocus();
 }
@@ -155,7 +172,7 @@ void main_window::switch_to_character_select_scene() {
 void main_window::switch_to_settings_scene() {
     stop_game_loop();
 
-    // 添加安全检查
+    // 添加安全检查 - 只有在组件存在时才隐藏
     if (health_overlay_ && health_overlay_->isVisible()) {
         health_overlay_->hide();
     }
@@ -168,6 +185,9 @@ void main_window::switch_to_settings_scene() {
         graphics_view_->setScene(settings_scene_);
         graphics_view_->setTransform(QTransform());
         graphics_view_->resetTransform();
+
+        // 确保场景被正确设置
+        settings_scene_->setFocus();
     }
 
     setFocus();
@@ -237,8 +257,8 @@ void main_window::cleanup_game_environment() {
     floating_platforms_.clear();
     original_platform_colors_.clear();
 
-    // 先清理玩家
-    if (player_manager_ && game_scene_) {
+    // 只有在游戏已经激活且玩家管理器存在时才清理玩家
+    if (game_active_ && player_manager_ && game_scene_) {
         player_manager_->clearPlayers(game_scene_);
     }
 
@@ -256,7 +276,10 @@ void main_window::cleanup_game_environment() {
         }
     }
 
-    // 重置血条和精力条
+    // 重置游戏激活状态
+    game_active_ = false;
+
+    // 重置血条和精力条（如果存在）
     if (health_energy_1_) {
         health_energy_1_->setHealth(100);
         health_energy_1_->setEnergy(100);
@@ -268,6 +291,17 @@ void main_window::cleanup_game_environment() {
         health_energy_2_->setEnergy(100);
         health_energy_2_->setTargetHealth(100);
         health_energy_2_->setTargetEnergy(100);
+    }
+
+    // 隐藏UI组件但不删除，以便重复使用
+    if (health_overlay_ && health_overlay_->isVisible()) {
+        health_overlay_->hide();
+    }
+    if (score_board && score_board->isVisible()) {
+        score_board->hide();
+    }
+    if (winner_label_ && winner_label_->isVisible()) {
+        winner_label_->hide();
     }
 }
 

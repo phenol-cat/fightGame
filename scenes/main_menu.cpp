@@ -29,7 +29,7 @@ void main_menu::init_ui() {
 }
 
 void main_menu::create_title() {
-    title_text_ = new QGraphicsTextItem("南苏争霸");
+    title_text_ = new QGraphicsTextItem("癫狂动物城");
     title_text_->setFont(ConfigManager::getTitleFont());
 
     // Create gradient text color effect

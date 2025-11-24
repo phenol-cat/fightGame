@@ -160,17 +160,24 @@ void PlayerManager::initializePlayers(QGraphicsScene *scene) {
 
 // 清理玩家对象
 void PlayerManager::clearPlayers(QGraphicsScene *scene) {
-    if (scene) {
-        if (player_1_) {
+    if (!scene) return;  // 添加空指针检查
+
+    // 只有在玩家对象存在时才进行清理
+    if (player_1_) {
+        // 确保玩家对象在场景中
+        if (player_1_->scene() == scene) {
             scene->removeItem(player_1_);
-            delete player_1_;
-            player_1_ = nullptr;
         }
-        if (player_2_) {
+        delete player_1_;
+        player_1_ = nullptr;
+    }
+
+    if (player_2_) {
+        if (player_2_->scene() == scene) {
             scene->removeItem(player_2_);
-            delete player_2_;
-            player_2_ = nullptr;
         }
+        delete player_2_;
+        player_2_ = nullptr;
     }
 
     score_1_ = 0;
