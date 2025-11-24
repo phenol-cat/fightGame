@@ -1,7 +1,3 @@
-//
-// Created by shenlehan233 on 25-10-24.
-//
-
 #ifndef CHARACTER_H
 #define CHARACTER_H
 
