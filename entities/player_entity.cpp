@@ -89,6 +89,20 @@ void player_entity::accelerate_y(qreal acc) {
     acceleration_y += acc;
 }
 
+void player_entity::set_v_x(qreal v_x) {
+    velocity_x = v_x;
+}
+
+void player_entity::set_v_y(qreal v_y) {
+    velocity_y = v_y;
+}
+
+
+void player_entity::set_acc_x(qreal acc_x) {
+    acceleration_x = acc_x;
+}
+
+
 void player_entity::move_left() {
     // 冲刺期间不能改变移动方向
     if (is_dashing_) {
@@ -283,6 +297,11 @@ void player_entity::set_defend(bool defending) {
     update_defend_color(); // 更新透明度状态
 }
 
+void player_entity::set_invincible(bool invincible) {
+    is_invincible_ = invincible;
+}
+
+
 void player_entity::take_damage(int damage) {
     if (is_dead()) return;
 
@@ -330,6 +349,18 @@ bool player_entity::can_deal_damage_this_attack() const {
 void player_entity::mark_damage_dealt_this_attack() {
     has_dealt_damage_this_attack_ = true;
 }
+
+// 获取是否可以在本次技能中造成伤害
+bool player_entity::can_deal_damage_this_skill() const {
+    return using_skill && !has_dealt_damage_this_skill_;
+}
+
+//标记本次技能已经造成伤害
+void player_entity::mark_damage_dealt_this_skill() {
+    has_dealt_damage_this_skill_ = true;
+}
+
+
 
 // 精力系统
 void player_entity::consume_energy(int amount) {
@@ -532,7 +563,7 @@ void player_entity::update_physics(qreal delta_time) {
     update_energy(delta_time);
 
     // 施加摩擦和限速（不在冲刺状态下，使用共享摩擦力）
-    if (acceleration_x == 0.0 && !is_dashing_) {  // 冲刺期间不受摩擦力影响
+    if (acceleration_x == 0.0 && !is_dashing_ && !is_using_skill()) {  // 冲刺期间不受摩擦力影响
         qreal friction_amount = GameConstants::SHARED_FRICTION * delta_time;
 
         if (velocity_x > 0) {
@@ -545,7 +576,7 @@ void player_entity::update_physics(qreal delta_time) {
     }
 
     // 限制最大速度
-    if (!is_dashing_) {  // 冲刺期间不受最大速度限制
+    if (!is_dashing_ && !using_skill) {  // 冲刺,释放技能期间不受最大速度限制
         qreal current_max_speed = stats.maxSpeed;
 
         // 防御状态下降低最大移动速度
@@ -695,10 +726,30 @@ void player_entity::update_dash(qreal delta_time) {
 }
 
 void player_entity::update_skill(qreal delta_time) {
+    int id = get_character_id();
+    Character::Stats stats = character_.getStats();
     if (using_skill) {
         skill_timer -= delta_time;
         if (skill_timer <= 0.0) {
             using_skill = false;
+            switch (id) {
+                case 0:
+                    break;
+                case 1:
+                    break;
+                case 2:
+                    break;
+                case 3:
+                    break;
+                case 4:
+                    if (velocity_x > stats.maxSpeed) velocity_x = stats.maxSpeed;
+                    if (velocity_x < -stats.maxSpeed) velocity_x = -stats.maxSpeed;
+                    set_invincible(false);
+                    has_dealt_damage_this_skill_ = false;
+                    break;
+                default:
+                    break;
+            }
         }
     }
     if (skill_cooldown_timer > 0.0) {

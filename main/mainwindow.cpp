@@ -313,8 +313,8 @@ void main_window::game_loop() {
 
     if (skill_manager_) {
         if (player_manager_) {
-            skill_manager_->checkCollision(player_manager_->player1() , player_manager_->player2());
-            skill_manager_->checkCollision(player_manager_->player2() , player_manager_->player1());
+            skill_manager_->checkSkill(player_manager_->player1() , player_manager_->player2());
+            skill_manager_->checkSkill(player_manager_->player2() , player_manager_->player1());
         }
     }
 
@@ -354,7 +354,7 @@ void main_window::check_attack_collisions() {
     if (!player1 || !player2) return;
 
     auto check_collision = [](player_entity *attacker, player_entity *target, main_window* myWindow) {
-        if (!attacker || !target || !attacker->is_attacking() || target->is_dead()) {
+        if (!attacker || !target || !attacker->is_attacking() || target->is_dead() || target->is_invincible()) {
             return;
         }
 

@@ -45,22 +45,29 @@ public:
     void move_down();
     void accelerate_x(qreal acc);
     void accelerate_y(qreal acc);
+    void set_v_x(qreal v_x);
+    void set_v_y(qreal v_y);
+    void set_acc_x(qreal acc_x);
 
     // 战斗系统
     void attack();
     void dash();
     void use_skill();
     void set_defend(bool defending);
+    void set_invincible(bool invincible);
     bool is_attacking() const { return is_attacking_; }
     bool is_dashing() const { return is_dashing_; }
     bool is_using_skill() const{ return using_skill;}
     bool is_defending() const { return is_defending_; }
     bool is_in_hit_stun() const { return hit_stun_timer_ > 0.0; }
+    bool is_invincible() const { return is_invincible_ ;}
 
     // 攻击伤害判定
     bool can_deal_damage_this_attack() const;
     void mark_damage_dealt_this_attack();
     int get_attack_damage() const { return attack_damage_; }
+    bool can_deal_damage_this_skill() const;
+    void mark_damage_dealt_this_skill();
 
     // 物理和状态更新
     void update_physics(qreal delta_time);
@@ -134,6 +141,8 @@ private:
     bool using_skill = false;
     bool facing_right_ = true;
     bool has_dealt_damage_this_attack_ = false;
+    bool is_invincible_ = false;
+    bool has_dealt_damage_this_skill_ = false;
 
     // 计时器
     qreal attack_timer_ = 0.0;

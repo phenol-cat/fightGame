@@ -21,7 +21,9 @@ public:
     //定义技能效果
     void skillEffect(player_entity* User , player_entity* target);
     //判定技能是否命中
-    void checkCollision(player_entity* User , player_entity* target);
+    bool successfulRelease(player_entity* User , player_entity* target);
+    //技能释放流程
+    void checkSkill(player_entity* User , player_entity* target);
 
 
 };
