@@ -50,6 +50,11 @@ private slots:
     void exit_application();
     void on_return_to_menu_clicked();
     void update_board();
+    void onChangeBackground(int backgroundId);
+    void onRestoreBackground();
+    void onShowSkillEffect(int playerId, int skillType);
+    void onChangePlatformColor(int playerId, const QColor& color);
+    void onRestorePlatformColor();
 
 private:
     // 初始化系统
@@ -122,6 +127,10 @@ private:
     // 输入系统
     QSet<int> pressed_keys_;
     QTimer *game_timer_ = nullptr;
+
+    // 平台颜色管理
+    QVector<Platform*> floating_platforms_;
+    QMap<Platform*, QColor> original_platform_colors_;
 };
 
 #endif

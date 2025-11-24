@@ -6,6 +6,7 @@
 #define FIGHT_GAME_PLATFORM_H
 
 #include <QGraphicsRectItem>
+#include <QGraphicsScene>
 
 class Platform : public QGraphicsRectItem
 {
@@ -22,6 +23,9 @@ public:
 
     // 获取地形类型
     TerrainType getType() const { return type; }
+
+    // 设置平台颜色
+    void setColor(const QColor& color) {setBrush(QBrush(color));}
 
 private:
     TerrainType type;  // 平台的地形类型

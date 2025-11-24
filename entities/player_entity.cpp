@@ -159,6 +159,7 @@ void player_entity::move_down() {
 // 战斗系统
 void player_entity::attack() {
     if (is_dead() || is_dashing_ || is_defending_) return;
+    if (is_attack_disabled_) {return;}
 
     Character::Stats stats = character_.getStats();
     if (!has_enough_energy(stats.attackEnergyCost)) return;
@@ -377,10 +378,10 @@ void player_entity::consume_energy(int amount) {
 }
 
 void player_entity::update_energy(qreal delta_time) {
+    // 精力恢复禁用状态
+    if (is_energy_recovery_disabled_) {return;}
     // 防御状态下不能恢复精力
-    if (is_defending_) {
-        return;
-    }
+    if (is_defending_) {return;}
 
     // 检查恢复延迟
     if (!can_recover_energy_) {
@@ -514,6 +515,23 @@ bool player_entity::check_horizontal_collision(qreal new_x, qreal& corrected_x) 
     return false;
 }
 
+void player_entity::disable_attack(qreal duration) {
+    is_attack_disabled_ = true;
+    attack_disable_timer_ = duration;
+}
+
+void player_entity::disable_energy_recovery(qreal duration) {
+    is_energy_recovery_disabled_ = true;
+    energy_recovery_disable_timer_ = duration;
+}
+
+void player_entity::restore_all_abilities() {
+    is_attack_disabled_ = false;
+    is_energy_recovery_disabled_ = false;
+    attack_disable_timer_ = 0.0;
+    energy_recovery_disable_timer_ = 0.0;
+}
+
 // 物理更新
 void player_entity::update_physics(qreal delta_time) {
     Character::Stats stats = character_.getStats();
@@ -553,6 +571,21 @@ void player_entity::update_physics(qreal delta_time) {
     //更新技能状态
     update_skill(delta_time);
 
+    // 更新技能禁用计时器
+    if (is_attack_disabled_ && attack_disable_timer_ > 0.0) {
+        attack_disable_timer_ -= delta_time;
+        if (attack_disable_timer_ <= 0.0) {
+            is_attack_disabled_ = false;
+        }
+    }
+
+    if (is_energy_recovery_disabled_ && energy_recovery_disable_timer_ > 0.0) {
+        energy_recovery_disable_timer_ -= delta_time;
+        if (energy_recovery_disable_timer_ <= 0.0) {
+            is_energy_recovery_disabled_ = false;
+        }
+    }
+
     // 更新受击硬直状态
     if (hit_stun_timer_ > 0.0) {
         hit_stun_timer_ -= delta_time;
@@ -576,7 +609,22 @@ void player_entity::update_physics(qreal delta_time) {
     }
 
     // 限制最大速度
-    if (!is_dashing_ && !using_skill) {  // 冲刺,释放技能期间不受最大速度限制
+    bool shouldLimitSpeed = true;
+
+    // 冲刺期间不受速度限制
+    if (is_dashing_) {
+        shouldLimitSpeed = false;
+    }
+    // 钢铁之躯在技能期间不受速度限制
+    else if (using_skill) {
+        if (get_character_id() == 4) {
+            shouldLimitSpeed = false;
+        } else {
+            shouldLimitSpeed = true;
+        }
+    }
+
+    if (shouldLimitSpeed) {
         qreal current_max_speed = stats.maxSpeed;
 
         // 防御状态下降低最大移动速度

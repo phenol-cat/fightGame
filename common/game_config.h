@@ -25,7 +25,7 @@ namespace GameConstants {
     constexpr qreal RESPAWN_DELAY = 2.0;         // 复活延迟时间（秒）
 
     // 玩家初始位置常量
-    constexpr qreal PLAYER1_START_X = SCENE_WIDTH * 0.2;                // 玩家1初始X坐标
+    constexpr qreal PLAYER1_START_X = SCENE_WIDTH * 0.25;                // 玩家1初始X坐标
     constexpr qreal PLAYER1_START_Y = SCENE_HEIGHT * 0.2;               // 玩家1初始Y坐标
     constexpr qreal PLAYER2_START_X = SCENE_WIDTH - PLAYER1_START_X;    // 玩家2初始X坐标
     constexpr qreal PLAYER2_START_Y = PLAYER1_START_Y;                  // 玩家2初始Y坐标

@@ -101,6 +101,15 @@ public:
     // 冷却时间获取
     qreal get_attack_cooldown() const { return attack_cooldown_timer_; }
 
+    // 禁用/恢复攻击和精力恢复
+    void disable_attack(qreal duration);
+    void disable_energy_recovery(qreal duration);
+    void restore_all_abilities();
+
+    // 状态查询
+    bool is_attack_disabled() const { return is_attack_disabled_; }
+    bool is_energy_recovery_disabled() const { return is_energy_recovery_disabled_; }
+
 protected:
     // 物理状态
     bool is_on_ground = false;
@@ -109,6 +118,7 @@ protected:
     qreal velocity_y = 0.0;
     qreal acceleration_x = 0.0;
     qreal acceleration_y = 0.0;
+
 private:
     // 初始化
     void init_player();
@@ -169,6 +179,12 @@ private:
     // 精力恢复系统
     bool can_recover_energy_ = true;
     qreal energy_recovery_delay_timer_ = 0.0;
+
+    // 技能相关状态
+    bool is_attack_disabled_ = false;
+    bool is_energy_recovery_disabled_ = false;
+    qreal attack_disable_timer_ = 0.0;
+    qreal energy_recovery_disable_timer_ = 0.0;
 
     // 输入状态
     bool is_jump_key_held = false;

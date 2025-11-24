@@ -234,6 +234,8 @@ void PlayerManager::processSinglePlayerInput(player_entity *player, const QSet<i
                 case Qt::Key_W:      //玩家1技能
                 case Qt::Key_Up:     //玩家2技能
                     player->set_skill_key(true);
+                    player->use_skill();
+                    break;
                 default:
                     break;
             }

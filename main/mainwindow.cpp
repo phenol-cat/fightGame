@@ -30,6 +30,14 @@ main_window::main_window(QWidget *parent)
     start_scene_ = new main_menu(this);
     settings_scene_ = new settings(this);
     character_select_scene_ = new character_selection(this);
+    skill_manager_ = new SkillManager(this);
+
+    connect(skill_manager_, &SkillManager::changePlatformColor, this, &main_window::onChangePlatformColor);
+    connect(skill_manager_, &SkillManager::restorePlatformColor, this, &main_window::onRestorePlatformColor);
+
+    connect(skill_manager_, &SkillManager::changeBackground, this, &main_window::onChangeBackground);
+    connect(skill_manager_, &SkillManager::restoreBackground, this, &main_window::onRestoreBackground);
+    connect(skill_manager_, &SkillManager::showSkillEffect, this, &main_window::onShowSkillEffect);
 
     connect(start_scene_, &main_menu::start_game, this, &main_window::switch_to_character_select_scene);
     connect(start_scene_, &main_menu::exit_game, this, &main_window::exit_application);
@@ -52,13 +60,30 @@ main_window::main_window(QWidget *parent)
     player_manager_ = new PlayerManager(this);
     connect(player_manager_,&PlayerManager::update_score,this,&main_window::update_board);
     attack_manager_ = new combat_system(this);
-    skill_manager_ = new SkillManager(this);
 
     create_pause_overlay();
 }
 
 main_window::~main_window() {
     stop_game_loop();
+
+    // 断开所有信号槽连接
+    if (skill_manager_) {
+        disconnect(skill_manager_, nullptr, this, nullptr);
+    }
+    if (game_timer_) {
+        disconnect(game_timer_, nullptr, this, nullptr);
+    }
+
+    // 清理UI组件
+    if (health_overlay_) {
+        delete health_overlay_;
+        health_overlay_ = nullptr;
+    }
+    if (pause_overlay_) {
+        delete pause_overlay_;
+        pause_overlay_ = nullptr;
+    }
 }
 
 // 场景切换
@@ -93,13 +118,22 @@ void main_window::switch_to_start_scene() {
     }
 
     // 安全隐藏UI组件
-    if (health_overlay_) health_overlay_->hide();
-    if (score_board) score_board->hide();
-    if (winner_label_) winner_label_->hide();
+    if (health_overlay_ && health_overlay_->isVisible()) {
+        health_overlay_->hide();
+    }
+    if (score_board && score_board->isVisible()) {
+        score_board->hide();
+    }
+    if (winner_label_ && winner_label_->isVisible()) {
+        winner_label_->hide();
+    }
 
-    graphics_view_->setScene(start_scene_);
-    graphics_view_->setTransform(QTransform());
-    graphics_view_->resetTransform();
+    // 安全检查场景指针
+    if (start_scene_ && graphics_view_) {
+        graphics_view_->setScene(start_scene_);
+        graphics_view_->setTransform(QTransform());
+        graphics_view_->resetTransform();
+    }
 
     setFocus();
 }
@@ -121,16 +155,20 @@ void main_window::switch_to_character_select_scene() {
 void main_window::switch_to_settings_scene() {
     stop_game_loop();
 
-    if (health_overlay_) {
+    // 添加安全检查
+    if (health_overlay_ && health_overlay_->isVisible()) {
         health_overlay_->hide();
     }
-    if (score_board) {
+    if (score_board && score_board->isVisible()) {
         score_board->hide();
     }
 
-    graphics_view_->setScene(settings_scene_);
-    graphics_view_->setTransform(QTransform());
-    graphics_view_->resetTransform();
+    // 安全检查场景指针
+    if (settings_scene_ && graphics_view_) {
+        graphics_view_->setScene(settings_scene_);
+        graphics_view_->setTransform(QTransform());
+        graphics_view_->resetTransform();
+    }
 
     setFocus();
 }
@@ -195,6 +233,10 @@ void main_window::cleanup_game_environment() {
     // 停止游戏循环
     stop_game_loop();
 
+    // 清空平台列表
+    floating_platforms_.clear();
+    original_platform_colors_.clear();
+
     // 先清理玩家
     if (player_manager_ && game_scene_) {
         player_manager_->clearPlayers(game_scene_);
@@ -231,6 +273,10 @@ void main_window::cleanup_game_environment() {
 
 void main_window::create_game_platforms() {
     using namespace GameConstants;
+
+    // 清空平台列表
+    floating_platforms_.clear();
+    original_platform_colors_.clear();
 
     Platform *floating_platform1 = new Platform(
         (SCENE_WIDTH - SCENE_WIDTH * 0.22) / 2.0,
@@ -280,6 +326,15 @@ void main_window::create_game_platforms() {
         Platform::TerrainType::OneWayPlatform
     );
 
+    // 保存悬空平台引用
+    floating_platforms_ << floating_platform1 << floating_platform2 << floating_platform3
+                       << floating_platform4 << floating_platform5 << floating_platform6;
+
+    // 保存原始颜色
+    for (Platform* platform : floating_platforms_) {
+        original_platform_colors_[platform] = platform->brush().color();
+    }
+
     Platform *main_ground = new Platform(0, GROUND_Y_TOP, SCENE_WIDTH, GROUND_HEIGHT, Platform::TerrainType::Ground);
     Platform *left_wall = new Platform(-WALL_THICKNESS, 0, WALL_THICKNESS, SCENE_HEIGHT, Platform::TerrainType::Wall);
     Platform *right_wall = new Platform(SCENE_WIDTH, 0, WALL_THICKNESS, SCENE_HEIGHT, Platform::TerrainType::Wall);
@@ -291,6 +346,70 @@ void main_window::add_platforms_to_scene(const QVector<Platform*> &platforms) {
     for (Platform *platform : platforms) {
         if (platform && game_scene_) {
             game_scene_->addItem(platform);
+        }
+    }
+}
+
+void main_window::onChangeBackground(int backgroundId) {
+    QString backgroundPath;
+
+    switch(backgroundId) {
+        case 1: // 藏狐嘤嘤技能背景
+            backgroundPath = ":/backgrounds/1.png";
+            break;
+        default:
+            backgroundPath = ":/backgrounds/0.png";
+    }
+
+    QPixmap bg(backgroundPath);
+    if (!bg.isNull()) {
+        bg = bg.scaled(GameConstants::SCENE_WIDTH, GameConstants::SCENE_HEIGHT,
+                      Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+
+        if (background_item_) {
+            game_scene_->removeItem(background_item_);
+            delete background_item_;
+        }
+
+        background_item_ = game_scene_->addPixmap(bg);
+        background_item_->setPos(0, 0);
+        background_item_->setZValue(-1000);
+        background_item_->setData(0, "background");
+    }
+}
+
+void main_window::onRestoreBackground() {
+    onChangeBackground(0);
+}
+
+void main_window::onShowSkillEffect(int playerId, int skillType) {
+    // 这里可以添加技能特效
+    qDebug() << "Player" << playerId << "used skill type:" << skillType;
+}
+
+void main_window::onChangePlatformColor(int playerId, const QColor& color) {
+    // 改变所有悬空平台的颜色
+    for (Platform* platform : floating_platforms_) {
+        if (platform && platform->getType() == Platform::TerrainType::OneWayPlatform) {
+            // 保存原始颜色
+            if (!original_platform_colors_.contains(platform)) {
+                original_platform_colors_[platform] = platform->brush().color();
+            }
+
+            // 设置新颜色，增加一些发光效果
+            QColor glowColor = color.lighter(150);
+            platform->setBrush(QBrush(glowColor));
+        }
+    }
+}
+
+void main_window::onRestorePlatformColor() {
+    // 恢复所有悬空平台的原始颜色
+    for (Platform* platform : floating_platforms_) {
+        if (platform && original_platform_colors_.contains(platform)) {
+            QColor originalColor = original_platform_colors_[platform];
+            platform->setBrush(QBrush(originalColor));
+            platform->setPen(QPen(Qt::black));
         }
     }
 }
@@ -311,10 +430,15 @@ void main_window::game_loop() {
         player_manager_->checkRespawn(DELTA_TIME);
     }
 
-    if (skill_manager_) {
-        if (player_manager_) {
-            skill_manager_->checkSkill(player_manager_->player1() , player_manager_->player2());
-            skill_manager_->checkSkill(player_manager_->player2() , player_manager_->player1());
+    if (skill_manager_ && player_manager_) {
+        player_entity* p1 = player_manager_->player1();
+        player_entity* p2 = player_manager_->player2();
+
+        if (p1 && p1->is_using_skill()) {
+            skill_manager_->checkSkill(p1, p2);
+        }
+        if (p2 && p2->is_using_skill()) {
+            skill_manager_->checkSkill(p2, p1);
         }
     }
 
