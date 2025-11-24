@@ -15,13 +15,13 @@ Platform::Platform(qreal x, qreal y, qreal width, qreal height, TerrainType type
     QColor color;
     switch(type) {
         case TerrainType::Ground:
-            color = Qt::darkGreen;
+            color = Qt::green;
             break;
         case TerrainType::Wall:
-            color = Qt::gray;
+            color = Qt::green;
             break;
         case TerrainType::OneWayPlatform:
-            color = Qt::darkYellow;
+            color = QColor(200, 100, 0, 255);
             break;
         default:
             color = Qt::white;

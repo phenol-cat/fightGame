@@ -232,19 +232,59 @@ void main_window::cleanup_game_environment() {
 void main_window::create_game_platforms() {
     using namespace GameConstants;
 
-    Platform *floating_platform = new Platform(
-        FLOATING_PLATFORM_X,
-        FLOATING_PLATFORM_Y,
-        FLOATING_PLATFORM_WIDTH,
-        20.0,
+    Platform *floating_platform1 = new Platform(
+        (SCENE_WIDTH - SCENE_WIDTH * 0.22) / 2.0,
+        GROUND_Y_TOP - 250.0,
+        SCENE_WIDTH * 0.22,
+        10.0,
+        Platform::TerrainType::OneWayPlatform
+    );
+
+    Platform *floating_platform2 = new Platform(
+        0,
+        GROUND_Y_TOP - 400.0,
+        SCENE_WIDTH * 0.15,
+        10.0,
+        Platform::TerrainType::OneWayPlatform
+    );
+
+    Platform *floating_platform3 = new Platform(
+        SCENE_WIDTH * 0.85,
+        GROUND_Y_TOP - 400.0,
+        SCENE_WIDTH * 0.15,
+        10.0,
+        Platform::TerrainType::OneWayPlatform
+    );
+
+    Platform *floating_platform4 = new Platform(
+        SCENE_WIDTH * 0.4,
+        GROUND_Y_TOP - 550.0,
+        SCENE_WIDTH * 0.2,
+        10.0,
+        Platform::TerrainType::OneWayPlatform
+    );
+
+    Platform *floating_platform5 = new Platform(
+        SCENE_WIDTH * 0.18,
+        GROUND_Y_TOP - 180.0,
+        SCENE_WIDTH * 0.15,
+        10.0,
+        Platform::TerrainType::OneWayPlatform
+    );
+
+    Platform *floating_platform6 = new Platform(
+        SCENE_WIDTH * 0.67,
+        GROUND_Y_TOP - 180.0,
+        SCENE_WIDTH * 0.15,
+        10.0,
         Platform::TerrainType::OneWayPlatform
     );
 
     Platform *main_ground = new Platform(0, GROUND_Y_TOP, SCENE_WIDTH, GROUND_HEIGHT, Platform::TerrainType::Ground);
-    Platform *left_wall = new Platform(0, 0, WALL_THICKNESS, SCENE_HEIGHT, Platform::TerrainType::Wall);
-    Platform *right_wall = new Platform(SCENE_WIDTH - WALL_THICKNESS, 0, WALL_THICKNESS, SCENE_HEIGHT, Platform::TerrainType::Wall);
+    Platform *left_wall = new Platform(-WALL_THICKNESS, 0, WALL_THICKNESS, SCENE_HEIGHT, Platform::TerrainType::Wall);
+    Platform *right_wall = new Platform(SCENE_WIDTH, 0, WALL_THICKNESS, SCENE_HEIGHT, Platform::TerrainType::Wall);
 
-    add_platforms_to_scene({main_ground, left_wall, right_wall, floating_platform});
+    add_platforms_to_scene({main_ground, left_wall, right_wall, floating_platform1, floating_platform2, floating_platform3, floating_platform4, floating_platform5, floating_platform6});
 }
 
 void main_window::add_platforms_to_scene(const QVector<Platform*> &platforms) {

@@ -32,10 +32,7 @@ namespace GameConstants {
 
     // 平台参数常量
     constexpr qreal GROUND_HEIGHT = 5.0;                                                 // 地面高度
-    constexpr qreal GROUND_Y_TOP = SCENE_HEIGHT - GROUND_HEIGHT;                         // 地面顶部Y坐标
-    constexpr qreal FLOATING_PLATFORM_WIDTH = SCENE_WIDTH * 0.2;                         // 浮动平台宽度
-    constexpr qreal FLOATING_PLATFORM_X = (SCENE_WIDTH - FLOATING_PLATFORM_WIDTH) / 2.0; // 浮动平台X坐标
-    constexpr qreal FLOATING_PLATFORM_Y = GROUND_Y_TOP - 150.0;                          // 浮动平台Y坐标
+    constexpr qreal GROUND_Y_TOP = SCENE_HEIGHT;                         // 地面顶部Y坐标
 
     // 相机参数常量
     constexpr qreal CAMERA_MARGIN = 100.0;      // 相机边距

@@ -130,10 +130,10 @@ void PlayerManager::initializePlayers(QGraphicsScene *scene) {
     qreal player1_width = player_1_->get_width();
     qreal player1_height = player_1_->get_height();
     
-    player_1_->setPos(GameConstants::PLAYER1_START_X,
+    player_1_->setPos(GameConstants::PLAYER1_START_X - player1_width / 2,
                      GameConstants::PLAYER1_START_Y);
     player_1_->set_initial_position(GameConstants::PLAYER1_START_X - player1_width / 2,
-                                   GameConstants::PLAYER1_START_Y - player1_height / 2);
+                                   GameConstants::PLAYER1_START_Y);
     scene->addItem(player_1_);
 
     // 创建玩家2（使用选定的角色）
@@ -144,9 +144,9 @@ void PlayerManager::initializePlayers(QGraphicsScene *scene) {
     qreal player2_height = player_2_->get_height();
     
     player_2_->setPos(GameConstants::PLAYER2_START_X - player2_width / 2,
-                     GameConstants::PLAYER2_START_Y - player2_height / 2);
+                     GameConstants::PLAYER2_START_Y);
     player_2_->set_initial_position(GameConstants::PLAYER2_START_X - player2_width / 2,
-                                   GameConstants::PLAYER2_START_Y - player2_height / 2);
+                                   GameConstants::PLAYER2_START_Y);
 
     // 设置玩家2初始朝向为左侧
     player_2_->set_facing(false);
