@@ -52,6 +52,7 @@ private:
     };
 
     QGraphicsRectItem *character_boxes_[2][GameConstants::CHARACTER_COUNT];
+    QGraphicsPixmapItem *character_icons_[2][GameConstants::CHARACTER_COUNT];  // Character icons
     QGraphicsTextItem *character_names_[2][GameConstants::CHARACTER_COUNT];
     int selected_characters_[2] = {0, 0};
     int current_player_selecting_ = 0;

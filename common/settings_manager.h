@@ -23,8 +23,14 @@ public:
     static QFont getLabelFont();
     static QFont getSmallFont();
 
+    // Load custom font
+    static void loadCustomFont();
+    static QString getCustomFontFamily();
+
 private:
     ConfigManager() = default;
+    static QString customFontFamily_;
+    static bool fontLoaded_;
 };
 
 #endif

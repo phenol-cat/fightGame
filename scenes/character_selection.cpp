@@ -85,18 +85,18 @@ void character_selection::create_character_selection() {
             QPen pen(QColor(180, 180, 180), 3);
             character_boxes_[player][i]->setPen(pen);
 
-            // Create gradient for character box
+            // Create gradient for character box background
             QLinearGradient box_gradient(box_x, start_y, box_x, start_y + CHARACTER_BOX_SIZE);
             QColor base_color = characters_[i].color;
 
             if (i == selected_characters_[player]) {
-                // Selected: brighter gradient
-                box_gradient.setColorAt(0, base_color.lighter(180));
-                box_gradient.setColorAt(1, base_color.lighter(120));
+                // Selected: brighter gradient with gold border
+                box_gradient.setColorAt(0, base_color.lighter(150));
+                box_gradient.setColorAt(1, base_color.lighter(100));
                 character_boxes_[player][i]->setPen(QPen(QColor(255, 255, 100), 4));  // Gold border
             } else {
-                // Normal: darker gradient
-                box_gradient.setColorAt(0, base_color.lighter(130));
+                // Normal: subtle gradient
+                box_gradient.setColorAt(0, base_color.lighter(120));
                 box_gradient.setColorAt(1, base_color.darker(110));
             }
 
@@ -108,6 +108,29 @@ void character_selection::create_character_selection() {
             box_shadow->setColor(QColor(0, 0, 0, 100));
             box_shadow->setOffset(0, 3);
             character_boxes_[player][i]->setGraphicsEffect(box_shadow);
+
+            // Load and add character icon
+            QString iconPath = QString(":/characters/%1/air1/0.png").arg(i);
+            QPixmap iconPixmap(iconPath);
+            if (!iconPixmap.isNull()) {
+                // Scale icon to fit nicely in the box (leave some padding)
+                qreal iconSize = CHARACTER_BOX_SIZE * 0.8;
+                QPixmap scaledIcon = iconPixmap.scaled(iconSize, iconSize,
+                                                       Qt::KeepAspectRatio,
+                                                       Qt::SmoothTransformation);
+
+                character_icons_[player][i] = new QGraphicsPixmapItem(scaledIcon);
+
+                // Center the icon in the box
+                qreal icon_x = box_x + (CHARACTER_BOX_SIZE - scaledIcon.width()) / 2;
+                qreal icon_y = start_y + (CHARACTER_BOX_SIZE - scaledIcon.height()) / 2;
+                character_icons_[player][i]->setPos(icon_x, icon_y);
+
+                addItem(character_icons_[player][i]);
+            } else {
+                qDebug() << "Failed to load character icon:" << iconPath;
+                character_icons_[player][i] = nullptr;
+            }
 
             character_names_[player][i] = new QGraphicsTextItem(characters_[i].name);
             character_names_[player][i]->setFont(name_font);
@@ -123,7 +146,11 @@ void character_selection::create_character_selection() {
 
             if (player == 1) {
                 character_boxes_[player][i]->setVisible(false);
+                if (character_icons_[player][i]) character_icons_[player][i]->setVisible(false);
                 character_names_[player][i]->setVisible(false);
+            } else {
+                // Make sure player 0 icons are visible initially
+                if (character_icons_[player][i]) character_icons_[player][i]->setVisible(true);
             }
         }
     }
@@ -352,8 +379,10 @@ void character_selection::mousePressEvent(QGraphicsSceneMouseEvent *event) {
 
         for (int i = 0; i < GameConstants::CHARACTER_COUNT; i++) {
             character_boxes_[0][i]->setVisible(true);
+            character_icons_[0][i]->setVisible(true);
             character_names_[0][i]->setVisible(true);
             character_boxes_[1][i]->setVisible(false);
+            character_icons_[1][i]->setVisible(false);
             character_names_[1][i]->setVisible(false);
 
             // 更新选择框样式 with modern gradients
@@ -422,8 +451,10 @@ void character_selection::update_player_display() {
 
     for (int i = 0; i < GameConstants::CHARACTER_COUNT; i++) {
         character_boxes_[0][i]->setVisible(current_player_selecting_ == 0);
+        character_icons_[0][i]->setVisible(current_player_selecting_ == 0);
         character_names_[0][i]->setVisible(current_player_selecting_ == 0);
         character_boxes_[1][i]->setVisible(current_player_selecting_ == 1);
+        character_icons_[1][i]->setVisible(current_player_selecting_ == 1);
         character_names_[1][i]->setVisible(current_player_selecting_ == 1);
 
         // 更新选择框样式 with gradients

@@ -1,8 +1,41 @@
 #include "settings_manager.h"
+#include <QFontDatabase>
+#include <QDebug>
+
+// Initialize static members
+QString ConfigManager::customFontFamily_ = "";
+bool ConfigManager::fontLoaded_ = false;
 
 ConfigManager& ConfigManager::getInstance() {
     static ConfigManager instance;
     return instance;
+}
+
+void ConfigManager::loadCustomFont() {
+    if (fontLoaded_) return;
+
+    int fontId = QFontDatabase::addApplicationFont(":/fonts/zpix.ttf");
+    if (fontId != -1) {
+        QStringList fontFamilies = QFontDatabase::applicationFontFamilies(fontId);
+        if (!fontFamilies.isEmpty()) {
+            customFontFamily_ = fontFamilies.at(0);
+            fontLoaded_ = true;
+            qDebug() << "Custom font loaded successfully:" << customFontFamily_;
+        } else {
+            qDebug() << "Failed to load custom font families";
+            customFontFamily_ = "Arial";  // Fallback
+        }
+    } else {
+        qDebug() << "Failed to load custom font from resource";
+        customFontFamily_ = "Arial";  // Fallback
+    }
+}
+
+QString ConfigManager::getCustomFontFamily() {
+    if (!fontLoaded_) {
+        loadCustomFont();
+    }
+    return customFontFamily_;
 }
 
 // UI相关配置实现
@@ -22,26 +55,27 @@ QColor ConfigManager::getTextColor() const {
     return Qt::white;
 }
 
-// Font configuration - Minecraft-style clear fonts for better Chinese display
+// Font configuration - Minecraft-style custom zpix font
 QFont ConfigManager::getTitleFont() {
-    QFont font("SimHei", 64, QFont::Bold);  // 黑体 - bold, blocky style
-    font.setLetterSpacing(QFont::AbsoluteSpacing, 2);  // Slight spacing for readability
+    QString fontFamily = getCustomFontFamily();
+    QFont font(fontFamily, 48, QFont::Normal);  // zpix is already bold/blocky style
     return font;
 }
 
 QFont ConfigManager::getButtonFont() {
-    QFont font("SimHei", 22, QFont::Bold);
-    font.setLetterSpacing(QFont::AbsoluteSpacing, 1);
+    QString fontFamily = getCustomFontFamily();
+    QFont font(fontFamily, 18, QFont::Normal);
     return font;
 }
 
 QFont ConfigManager::getLabelFont() {
-    QFont font("SimHei", 20, QFont::Bold);
-    font.setLetterSpacing(QFont::AbsoluteSpacing, 1);
+    QString fontFamily = getCustomFontFamily();
+    QFont font(fontFamily, 16, QFont::Normal);
     return font;
 }
 
 QFont ConfigManager::getSmallFont() {
-    QFont font("SimHei", 12, QFont::DemiBold);
+    QString fontFamily = getCustomFontFamily();
+    QFont font(fontFamily, 10, QFont::Normal);
     return font;
 }
