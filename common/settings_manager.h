@@ -5,6 +5,7 @@
 #include <QSize>
 #include <QMap>
 #include <QString>
+#include <QFont>
 
 class ConfigManager {
 public:
@@ -15,6 +16,12 @@ public:
     QColor getButtonColor() const;
     QColor getButtonHoverColor() const;
     QColor getTextColor() const;
+
+    // Font configuration
+    static QFont getTitleFont();
+    static QFont getButtonFont();
+    static QFont getLabelFont();
+    static QFont getSmallFont();
 
 private:
     ConfigManager() = default;

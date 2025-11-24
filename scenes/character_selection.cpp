@@ -3,11 +3,19 @@
 #include <QGraphicsSceneMouseEvent>
 #include <QFont>
 #include <QDebug>
+#include <QLinearGradient>
+#include <QGraphicsDropShadowEffect>
 
 character_selection::character_selection(QObject *parent)
     : QGraphicsScene(parent) {
     setSceneRect(0, 0, GameConstants::UI_SCENE_WIDTH, GameConstants::UI_SCENE_HEIGHT);
-    setBackgroundBrush(QBrush(Qt::black));
+
+    // Create gradient background matching main menu
+    QLinearGradient gradient(0, 0, 0, GameConstants::UI_SCENE_HEIGHT);
+    gradient.setColorAt(0, QColor(15, 20, 35));
+    gradient.setColorAt(0.5, QColor(25, 30, 45));
+    gradient.setColorAt(1, QColor(10, 15, 25));
+    setBackgroundBrush(QBrush(gradient));
 
     init_ui();
 }
@@ -23,27 +31,33 @@ void character_selection::init_ui() {
 
 void character_selection::create_title() {
     title_text_ = new QGraphicsTextItem("选择角色");
-    QFont title_font("Arial", 48, QFont::Bold);
-    title_text_->setFont(title_font);
-    title_text_->setDefaultTextColor(Qt::white);
+    title_text_->setFont(ConfigManager::getTitleFont());
+    title_text_->setDefaultTextColor(QColor(100, 200, 255));  // Bright blue
+
+    // Add drop shadow effect
+    QGraphicsDropShadowEffect *shadow = new QGraphicsDropShadowEffect();
+    shadow->setBlurRadius(20);
+    shadow->setColor(QColor(80, 150, 255, 150));
+    shadow->setOffset(0, 4);
+    title_text_->setGraphicsEffect(shadow);
 
     qreal title_x = (sceneRect().width() - title_text_->boundingRect().width()) / 2;
-    qreal title_y = GameConstants::UI_TITLE_Y;
+    qreal title_y = GameConstants::UI_TITLE_Y - 20;
     title_text_->setPos(title_x, title_y);
 
     addItem(title_text_);
 }
 
 void character_selection::create_character_selection() {
-    QFont label_font("Arial", 20, QFont::Bold);
+    QFont label_font = ConfigManager::getLabelFont();
 
     player_labels_[0] = new QGraphicsTextItem("玩家 1: 选择角色");
     player_labels_[0]->setFont(label_font);
-    player_labels_[0]->setDefaultTextColor(Qt::white);
+    player_labels_[0]->setDefaultTextColor(QColor(150, 220, 255));  // Light blue
 
     player_labels_[1] = new QGraphicsTextItem("玩家 2: 选择角色");
     player_labels_[1]->setFont(label_font);
-    player_labels_[1]->setDefaultTextColor(Qt::white);
+    player_labels_[1]->setDefaultTextColor(QColor(255, 150, 150));  // Light red/pink
 
     qreal label_x = (sceneRect().width() - player_labels_[0]->boundingRect().width()) / 2;
     player_labels_[0]->setPos(label_x, GameConstants::UI_CHARACTER_LABEL_Y);
@@ -59,24 +73,45 @@ void character_selection::create_character_selection() {
     qreal start_x = (sceneRect().width() - total_width) / 2;
     qreal start_y = GameConstants::UI_CHARACTER_BOXES_Y;
 
+    QFont name_font = ConfigManager::getSmallFont();
+
     for (int player = 0; player < 2; player++) {
         for (int i = 0; i < GameConstants::CHARACTER_COUNT; i++) {
             character_boxes_[player][i] = new QGraphicsRectItem(0, 0, CHARACTER_BOX_SIZE, CHARACTER_BOX_SIZE);
-            character_boxes_[player][i]->setPos(start_x + i * (CHARACTER_BOX_SIZE + CHARACTER_SPACING), start_y);
+            qreal box_x = start_x + i * (CHARACTER_BOX_SIZE + CHARACTER_SPACING);
+            character_boxes_[player][i]->setPos(box_x, start_y);
 
-            QPen pen(Qt::white, 2);
+            // Enhanced border
+            QPen pen(QColor(180, 180, 180), 3);
             character_boxes_[player][i]->setPen(pen);
 
+            // Create gradient for character box
+            QLinearGradient box_gradient(box_x, start_y, box_x, start_y + CHARACTER_BOX_SIZE);
+            QColor base_color = characters_[i].color;
+
             if (i == selected_characters_[player]) {
-                character_boxes_[player][i]->setBrush(QBrush(characters_[i].color.lighter(150)));
+                // Selected: brighter gradient
+                box_gradient.setColorAt(0, base_color.lighter(180));
+                box_gradient.setColorAt(1, base_color.lighter(120));
+                character_boxes_[player][i]->setPen(QPen(QColor(255, 255, 100), 4));  // Gold border
             } else {
-                character_boxes_[player][i]->setBrush(QBrush(characters_[i].color));
+                // Normal: darker gradient
+                box_gradient.setColorAt(0, base_color.lighter(130));
+                box_gradient.setColorAt(1, base_color.darker(110));
             }
 
+            character_boxes_[player][i]->setBrush(QBrush(box_gradient));
+
+            // Add shadow effect to boxes
+            QGraphicsDropShadowEffect *box_shadow = new QGraphicsDropShadowEffect();
+            box_shadow->setBlurRadius(10);
+            box_shadow->setColor(QColor(0, 0, 0, 100));
+            box_shadow->setOffset(0, 3);
+            character_boxes_[player][i]->setGraphicsEffect(box_shadow);
+
             character_names_[player][i] = new QGraphicsTextItem(characters_[i].name);
-            QFont name_font("Arial", 10);
             character_names_[player][i]->setFont(name_font);
-            character_names_[player][i]->setDefaultTextColor(Qt::white);
+            character_names_[player][i]->setDefaultTextColor(QColor(240, 240, 240));
 
             qreal text_x = start_x + i * (CHARACTER_BOX_SIZE + CHARACTER_SPACING) +
                           (CHARACTER_BOX_SIZE - character_names_[player][i]->boundingRect().width()) / 2;
@@ -97,100 +132,100 @@ void character_selection::create_character_selection() {
 void character_selection::create_buttons() {
     ConfigManager& config = ConfigManager::getInstance();
     QSize buttonSize = config.getButtonSize();
-    QColor buttonColor = config.getButtonColor();
-    QColor buttonHoverColor = config.getButtonHoverColor();
-    QColor textColor = config.getTextColor();
 
     qreal button_width = buttonSize.width();
     qreal button_height = buttonSize.height();
-
-    // 创建确认按钮
-    confirm_button_ = new QGraphicsRectItem(0, 0, button_width, button_height);
-    confirm_button_->setBrush(QBrush(buttonColor));
-    confirm_button_->setPen(QPen(Qt::white, 2));
-    confirm_button_->setVisible(true);  // 初始可见
-
-    confirm_text_ = new QGraphicsTextItem("确认");
-    QFont button_font("Arial", 20, QFont::Bold);
-    confirm_text_->setFont(button_font);
-    confirm_text_->setDefaultTextColor(textColor);
-    confirm_text_->setVisible(true);
-
     qreal buttons_x = (sceneRect().width() - button_width) / 2;
     qreal confirm_y = GameConstants::UI_CHARACTER_CONFIRM_Y;
 
+    QFont button_font = ConfigManager::getButtonFont();
+
+    // Helper lambda to create styled button with gradient (matching main menu)
+    auto create_styled_button = [&](qreal y_pos) -> QGraphicsRectItem* {
+        QGraphicsRectItem* button = new QGraphicsRectItem(0, 0, button_width, button_height);
+
+        QLinearGradient gradient(0, y_pos, 0, y_pos + button_height);
+        gradient.setColorAt(0, QColor(80, 120, 200));
+        gradient.setColorAt(0.5, QColor(60, 100, 180));
+        gradient.setColorAt(1, QColor(40, 80, 160));
+
+        button->setBrush(QBrush(gradient));
+        button->setPen(QPen(QColor(100, 140, 220), 3));
+        button->setFlag(QGraphicsItem::ItemIsSelectable, true);
+
+        QGraphicsDropShadowEffect *shadow = new QGraphicsDropShadowEffect();
+        shadow->setBlurRadius(15);
+        shadow->setColor(QColor(0, 0, 0, 120));
+        shadow->setOffset(0, 5);
+        button->setGraphicsEffect(shadow);
+
+        return button;
+    };
+
+    // 创建确认按钮
+    confirm_button_ = create_styled_button(confirm_y);
     confirm_button_->setPos(buttons_x, confirm_y);
+    confirm_button_->setVisible(true);
+
+    confirm_text_ = new QGraphicsTextItem("确认");
+    confirm_text_->setFont(button_font);
+    confirm_text_->setDefaultTextColor(Qt::white);
+    confirm_text_->setVisible(true);
+
     qreal text_x = buttons_x + (button_width - confirm_text_->boundingRect().width()) / 2;
     qreal text_y = confirm_y + (button_height - confirm_text_->boundingRect().height()) / 2;
     confirm_text_->setPos(text_x, text_y);
-
-    confirm_button_->setFlag(QGraphicsItem::ItemIsSelectable, true);
 
     addItem(confirm_button_);
     addItem(confirm_text_);
 
     // 创建修改选择按钮（与确认按钮同一位置）
-    change_button_ = new QGraphicsRectItem(0, 0, button_width, button_height);
-    change_button_->setBrush(QBrush(buttonColor));
-    change_button_->setPen(QPen(Qt::white, 2));
-    change_button_->setVisible(false);  // 初始隐藏
+    change_button_ = create_styled_button(confirm_y);
+    change_button_->setPos(buttons_x, confirm_y);
+    change_button_->setVisible(false);
 
     change_text_ = new QGraphicsTextItem("更换选角");
     change_text_->setFont(button_font);
-    change_text_->setDefaultTextColor(textColor);
+    change_text_->setDefaultTextColor(Qt::white);
     change_text_->setVisible(false);
 
-    // 与确认按钮同一位置
-    change_button_->setPos(buttons_x, confirm_y);
     text_x = buttons_x + (button_width - change_text_->boundingRect().width()) / 2;
     text_y = confirm_y + (button_height - change_text_->boundingRect().height()) / 2;
     change_text_->setPos(text_x, text_y);
-
-    change_button_->setFlag(QGraphicsItem::ItemIsSelectable, true);
 
     addItem(change_button_);
     addItem(change_text_);
 
     // 创建开始游戏按钮
-    start_button_ = new QGraphicsRectItem(0, 0, button_width, button_height);
-    start_button_->setBrush(QBrush(buttonColor));
-    start_button_->setPen(QPen(Qt::white, 2));
+    qreal start_y = confirm_y + button_height + BUTTON_SPACING;
+    start_button_ = create_styled_button(start_y);
+    start_button_->setPos(buttons_x, start_y);
     start_button_->setVisible(false);
 
     start_text_ = new QGraphicsTextItem("开始游戏");
     start_text_->setFont(button_font);
-    start_text_->setDefaultTextColor(textColor);
+    start_text_->setDefaultTextColor(Qt::white);
     start_text_->setVisible(false);
 
-    qreal start_y = confirm_y + button_height + BUTTON_SPACING;
-
-    start_button_->setPos(buttons_x, start_y);
     text_x = buttons_x + (button_width - start_text_->boundingRect().width()) / 2;
     text_y = start_y + (button_height - start_text_->boundingRect().height()) / 2;
     start_text_->setPos(text_x, text_y);
-
-    start_button_->setFlag(QGraphicsItem::ItemIsSelectable, true);
 
     addItem(start_button_);
     addItem(start_text_);
 
     // 创建返回按钮
-    back_button_ = new QGraphicsRectItem(0, 0, button_width, button_height);
-    back_button_->setBrush(QBrush(buttonColor));
-    back_button_->setPen(QPen(Qt::white, 2));
+    qreal back_y = start_y + button_height + BUTTON_SPACING;
+    back_button_ = create_styled_button(back_y);
+    back_button_->setPos(buttons_x, back_y);
 
     back_text_ = new QGraphicsTextItem("返回");
     back_text_->setFont(button_font);
-    back_text_->setDefaultTextColor(textColor);
+    back_text_->setDefaultTextColor(Qt::white);
 
-    qreal back_y = start_y + button_height + BUTTON_SPACING;
-
-    back_button_->setPos(buttons_x, back_y);
     text_x = buttons_x + (button_width - back_text_->boundingRect().width()) / 2;
     text_y = back_y + (button_height - back_text_->boundingRect().height()) / 2;
     back_text_->setPos(text_x, text_y);
-
-    back_button_->setFlag(QGraphicsItem::ItemIsSelectable, true);
 
     addItem(back_button_);
     addItem(back_text_);
@@ -311,24 +346,45 @@ void character_selection::mousePressEvent(QGraphicsSceneMouseEvent *event) {
         player_labels_[1]->setVisible(false);
 
         // 重置角色选择框显示
+        qreal total_width = GameConstants::CHARACTER_COUNT * CHARACTER_BOX_SIZE + (GameConstants::CHARACTER_COUNT - 1) * CHARACTER_SPACING;
+        qreal start_x = (sceneRect().width() - total_width) / 2;
+        qreal start_y = GameConstants::UI_CHARACTER_BOXES_Y;
+
         for (int i = 0; i < GameConstants::CHARACTER_COUNT; i++) {
             character_boxes_[0][i]->setVisible(true);
             character_names_[0][i]->setVisible(true);
             character_boxes_[1][i]->setVisible(false);
             character_names_[1][i]->setVisible(false);
 
-            // 更新选择框样式
-            QColor boxColor1 = characters_[i].color;
-            if (i == selected_characters_[0]) {
-                boxColor1 = boxColor1.lighter(150);
-            }
-            character_boxes_[0][i]->setBrush(QBrush(boxColor1));
+            // 更新选择框样式 with modern gradients
+            qreal box_x = start_x + i * (CHARACTER_BOX_SIZE + CHARACTER_SPACING);
 
-            QColor boxColor2 = characters_[i].color;
-            if (i == selected_characters_[1]) {
-                boxColor2 = boxColor2.lighter(150);
+            // Update player 1 boxes
+            QLinearGradient box_gradient1(box_x, start_y, box_x, start_y + CHARACTER_BOX_SIZE);
+            QColor base_color = characters_[i].color;
+            if (i == selected_characters_[0]) {
+                box_gradient1.setColorAt(0, base_color.lighter(180));
+                box_gradient1.setColorAt(1, base_color.lighter(120));
+                character_boxes_[0][i]->setPen(QPen(QColor(255, 255, 100), 4));
+            } else {
+                box_gradient1.setColorAt(0, base_color.lighter(130));
+                box_gradient1.setColorAt(1, base_color.darker(110));
+                character_boxes_[0][i]->setPen(QPen(QColor(180, 180, 180), 3));
             }
-            character_boxes_[1][i]->setBrush(QBrush(boxColor2));
+            character_boxes_[0][i]->setBrush(QBrush(box_gradient1));
+
+            // Update player 2 boxes
+            QLinearGradient box_gradient2(box_x, start_y, box_x, start_y + CHARACTER_BOX_SIZE);
+            if (i == selected_characters_[1]) {
+                box_gradient2.setColorAt(0, base_color.lighter(180));
+                box_gradient2.setColorAt(1, base_color.lighter(120));
+                character_boxes_[1][i]->setPen(QPen(QColor(255, 255, 100), 4));
+            } else {
+                box_gradient2.setColorAt(0, base_color.lighter(130));
+                box_gradient2.setColorAt(1, base_color.darker(110));
+                character_boxes_[1][i]->setPen(QPen(QColor(180, 180, 180), 3));
+            }
+            character_boxes_[1][i]->setBrush(QBrush(box_gradient2));
         }
 
         event->accept();
@@ -360,29 +416,59 @@ void character_selection::update_player_display() {
     player_labels_[1]->setVisible(current_player_selecting_ == 1);
 
     // 更新角色选择框显示
+    qreal total_width = GameConstants::CHARACTER_COUNT * CHARACTER_BOX_SIZE + (GameConstants::CHARACTER_COUNT - 1) * CHARACTER_SPACING;
+    qreal start_x = (sceneRect().width() - total_width) / 2;
+    qreal start_y = GameConstants::UI_CHARACTER_BOXES_Y;
+
     for (int i = 0; i < GameConstants::CHARACTER_COUNT; i++) {
         character_boxes_[0][i]->setVisible(current_player_selecting_ == 0);
         character_names_[0][i]->setVisible(current_player_selecting_ == 0);
         character_boxes_[1][i]->setVisible(current_player_selecting_ == 1);
         character_names_[1][i]->setVisible(current_player_selecting_ == 1);
 
-        // 更新选择框样式
-        QColor boxColor = characters_[i].color;
+        // 更新选择框样式 with gradients
+        qreal box_x = start_x + i * (CHARACTER_BOX_SIZE + CHARACTER_SPACING);
+        QLinearGradient box_gradient(box_x, start_y, box_x, start_y + CHARACTER_BOX_SIZE);
+        QColor base_color = characters_[i].color;
+
         if (i == selected_characters_[current_player_selecting_]) {
-            boxColor = boxColor.lighter(150);
+            box_gradient.setColorAt(0, base_color.lighter(180));
+            box_gradient.setColorAt(1, base_color.lighter(120));
+            character_boxes_[current_player_selecting_][i]->setPen(QPen(QColor(255, 255, 100), 4));
+        } else {
+            box_gradient.setColorAt(0, base_color.lighter(130));
+            box_gradient.setColorAt(1, base_color.darker(110));
+            character_boxes_[current_player_selecting_][i]->setPen(QPen(QColor(180, 180, 180), 3));
         }
-        character_boxes_[current_player_selecting_][i]->setBrush(QBrush(boxColor));
+
+        character_boxes_[current_player_selecting_][i]->setBrush(QBrush(box_gradient));
     }
 }
 
 // 更新角色显示
 void character_selection::update_character_display() {
+    qreal total_width = GameConstants::CHARACTER_COUNT * CHARACTER_BOX_SIZE + (GameConstants::CHARACTER_COUNT - 1) * CHARACTER_SPACING;
+    qreal start_x = (sceneRect().width() - total_width) / 2;
+    qreal start_y = GameConstants::UI_CHARACTER_BOXES_Y;
+
     for (int i = 0; i < GameConstants::CHARACTER_COUNT; i++) {
-        QColor boxColor = characters_[i].color;
+        qreal box_x = start_x + i * (CHARACTER_BOX_SIZE + CHARACTER_SPACING);
+        QLinearGradient box_gradient(box_x, start_y, box_x, start_y + CHARACTER_BOX_SIZE);
+        QColor base_color = characters_[i].color;
+
         if (i == selected_characters_[current_player_selecting_]) {
-            boxColor = boxColor.lighter(150);
+            // Selected: brighter gradient with gold border
+            box_gradient.setColorAt(0, base_color.lighter(180));
+            box_gradient.setColorAt(1, base_color.lighter(120));
+            character_boxes_[current_player_selecting_][i]->setPen(QPen(QColor(255, 255, 100), 4));
+        } else {
+            // Normal: darker gradient
+            box_gradient.setColorAt(0, base_color.lighter(130));
+            box_gradient.setColorAt(1, base_color.darker(110));
+            character_boxes_[current_player_selecting_][i]->setPen(QPen(QColor(180, 180, 180), 3));
         }
-        character_boxes_[current_player_selecting_][i]->setBrush(QBrush(boxColor));
+
+        character_boxes_[current_player_selecting_][i]->setBrush(QBrush(box_gradient));
     }
 }
 
@@ -395,20 +481,33 @@ void character_selection::switch_to_player(int player) {
 }
 
 void character_selection::mouseMoveEvent(QGraphicsSceneMouseEvent *event) {
-    ConfigManager& config = ConfigManager::getInstance();
-    QColor buttonHoverColor = config.getButtonHoverColor();
-    QColor buttonColor = config.getButtonColor();
-
     QPointF scene_pos = event->scenePos();
 
-    // 更新所有按钮的悬停效果
+    // Helper lambda to create gradient for button state (matching main menu)
+    auto create_gradient = [](qreal y_pos, qreal height, bool hovered) -> QLinearGradient {
+        QLinearGradient gradient(0, y_pos, 0, y_pos + height);
+        if (hovered) {
+            // Brighter on hover
+            gradient.setColorAt(0, QColor(110, 160, 240));
+            gradient.setColorAt(0.5, QColor(90, 140, 220));
+            gradient.setColorAt(1, QColor(70, 120, 200));
+        } else {
+            // Normal state
+            gradient.setColorAt(0, QColor(80, 120, 200));
+            gradient.setColorAt(0.5, QColor(60, 100, 180));
+            gradient.setColorAt(1, QColor(40, 80, 160));
+        }
+        return gradient;
+    };
+
+    // Update all buttons with modern hover effect
     auto updateButtonHover = [&](QGraphicsRectItem* button) {
-        if (button) {
-            if (button->contains(button->mapFromScene(scene_pos))) {
-                button->setBrush(QBrush(buttonHoverColor));
-            } else {
-                button->setBrush(QBrush(buttonColor));
-            }
+        if (button && button->isVisible()) {
+            bool is_hovered = button->contains(button->mapFromScene(scene_pos));
+            QRectF rect = button->rect();
+            qreal y_pos = button->pos().y();
+            button->setBrush(QBrush(create_gradient(y_pos, rect.height(), is_hovered)));
+            button->setPen(QPen(is_hovered ? QColor(140, 180, 255) : QColor(100, 140, 220), 3));
         }
     };
 

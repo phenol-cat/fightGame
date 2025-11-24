@@ -4,6 +4,7 @@
 #include <QGraphicsScene>
 #include <QGraphicsTextItem>
 #include <QGraphicsRectItem>
+#include <QGraphicsPathItem>
 #include <QKeyEvent>
 #include <QGraphicsSceneMouseEvent>
 #include "../common/game_config.h"
