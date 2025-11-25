@@ -15,6 +15,8 @@ struct CharacterSprites {
     QStringList runFrames;
     QStringList attackFrames;    // 本体攻击动作
     QStringList attackFxFrames;  // 攻击特效序列
+    QStringList hitFrames;       // 新增：受击动画帧
+    QStringList skillHitFrames;  // 新增：强化状态受击动画帧
     QString air1Frame;
     QString air2Frame;
     QString air3Frame;
@@ -68,6 +70,8 @@ static CharacterSprites loadCharacterSprites(int charId) {
     sprites.runFrames = loadFrameList("run");
     sprites.attackFrames = loadFrameList("attack");
     sprites.attackFxFrames = loadFrameList("attackFx");
+    sprites.hitFrames = loadFrameList("attacked");  // 新增：加载受击动画帧
+    sprites.skillHitFrames = loadFrameList("skill_attacked");  // 新增：加载强化状态受击动画帧
     sprites.air1Frame = loadSingleFrame("air1");
     sprites.air2Frame = loadSingleFrame("air2");
     sprites.air3Frame = loadSingleFrame("air3");
@@ -131,6 +135,14 @@ static void loadSpritesFor(player_entity* p, int charId) {
         QFileInfo(sprites.skillAir5Frame).path()
         );
     p->load_attack_fx_sequence(sprites.attackFxFrames);
+
+    // 加载受击动画
+    if (!sprites.hitFrames.isEmpty()) {
+        p->load_hit_frames(sprites.hitFrames);
+    }
+    if (!sprites.skillHitFrames.isEmpty()) {
+        p->load_skill_hit_frames(sprites.skillHitFrames);
+    }
 }
 
 // 清理资源缓存的静态函数（可选，用于内存管理）

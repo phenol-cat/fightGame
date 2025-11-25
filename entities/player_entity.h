@@ -19,12 +19,12 @@ class player_entity : public QObject , public QGraphicsRectItem {
 public:
     // 枚举类型定义
     enum class AnimKind {
-        None, Attack, Run, Idle, Defend, Air1, Air2, Air3, Air4, Air5,
-        Skill , Skill_run , Skill_idle , Skill_defend , Skill_air1 , Skill_air2 , Skill_air3 , Skill_air4 , Skill_air5
+        None, Run, Idle, Defend, Air1, Air2, Air3, Air4, Air5, Hit,
+        Skill, Skill_run, Skill_idle, Skill_defend, Skill_air1, Skill_air2, Skill_air3, Skill_air4, Skill_air5
     };
     enum class AnimState {
-        None, Attack, Run, Idle, Defend, Air1, Air2, Air3, Air4, Air5,
-        Skill , Skill_run , Skill_idle , Skill_defend , Skill_air1 , Skill_air2 , Skill_air3 , Skill_air4 , Skill_air5
+        None, Run, Idle, Defend, Air1, Air2, Air3, Air4, Air5, Hit,
+        Skill, Skill_run, Skill_idle, Skill_defend, Skill_air1, Skill_air2, Skill_air3, Skill_air4, Skill_air5
     };
 
     // 构造函数
@@ -117,6 +117,9 @@ public:
                               const QString& skillAir4Dir,
                               const QString& skillAir5Dir);
     void load_skill_defend_frame(const QString& skillDefendFramePath);
+    // 加载受击动画序列
+    void load_hit_frames(const QStringList &hitFrames);
+    void load_skill_hit_frames(const QStringList &skillHitFrames);
     // 输入处理
     void set_attack_key(bool pressed);
     void set_dash_key(bool pressed);
@@ -151,8 +154,22 @@ public:
         return QPixmap();
     }
 
+    void set_mountain_effect(bool effected);
+    bool is_mountain_effected() const { return mountain_effected_; }
+
     // 获取当前动画状态
     AnimState getCurrentAnimState() const { return last_anim_state_; }
+
+    // 碰撞检测
+    bool check_vertical_collision(qreal new_y, qreal& corrected_y) const;
+    bool check_horizontal_collision(qreal new_x, qreal& corrected_x) const;
+
+    // 大山debuff相关方法
+    void set_mountain_debuff(bool slow, bool no_jump, bool no_dash, qreal duration);
+    bool has_mountain_debuff() const {
+        return mountain_debuff_slow_ || mountain_debuff_no_jump_ || mountain_debuff_no_dash_;
+    }
+    void update_mountain_debuff(qreal delta_time);
 
 signals:
     void bulletFired(BulletEntity* bullet);
@@ -176,16 +193,13 @@ private:
     void init_player();
     void update_defend_color();
 
-    // 碰撞检测
-    bool check_vertical_collision(qreal new_y, qreal& corrected_y) const;
-    bool check_horizontal_collision(qreal new_x, qreal& corrected_x) const;
-
     // 状态更新
     void update_attack(qreal delta_time);
     void update_dash(qreal delta_time);
     void update_skill(qreal delta_time);
     void update_animation(qreal delta_time);
-    // 加载防御图片
+    void update_hit_animation(qreal delta_time);
+    void start_hit_animation();
 
     // 动画辅助
     QPointF attack_fx_local_pos() const;
@@ -280,6 +294,9 @@ private:
     QPixmap frame_skill_air3_;
     QPixmap frame_skill_air4_;
     QPixmap frame_skill_air5_;
+    // 受击动画帧
+    QVector<QPixmap> frames_hit_;
+    QVector<QPixmap> frames_skill_hit_;
 
     // 独立的攻击动画计时器
     qreal body_attack_anim_timer_ = 0.0;
@@ -287,9 +304,26 @@ private:
     int body_attack_anim_index_ = 0;
     int fx_attack_anim_index_ = 0;
 
+    // 受击动画计时器
+    qreal hit_anim_timer_ = 0.0;
+    int hit_anim_index_ = 0;
+    qreal hit_frame_duration_ = 0.0;
+    bool is_hit_anim_playing_ = false;
+
     // 分别的动画持续时间
     qreal body_attack_duration_ = 0.0;
     qreal fx_attack_duration_ = 0.0;
+
+    bool mountain_effected_ = false;
+
+    // 大山debuff状态
+    bool mountain_debuff_slow_ = false;
+    bool mountain_debuff_no_jump_ = false;
+    bool mountain_debuff_no_dash_ = false;
+    qreal mountain_debuff_timer_ = 0.0;
+
+    // 保存原始移动速度，用于debuff恢复
+    qreal original_max_speed_ = 0.0;
 
     // 动画状态
     int anim_index_ = 0;

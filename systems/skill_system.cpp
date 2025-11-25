@@ -4,6 +4,7 @@
 
 #include "skill_system.h"
 #include "../common/debug_shape.h"
+#include "../entities/platform_entity.h"
 #include <QTimer>
 #include <QGraphicsScene>
 #include <QDebug>
@@ -139,7 +140,11 @@ QPainterPath SkillManager::drawSkillHitbox(player_entity *User) {
         }
             break;
         case 3:
-            // TODO
+            // 择玉鹿 - 大山技能范围
+            if (mountains_.contains(User) && mountains_[User].is_active) {
+                QRectF mountain_rect = mountains_[User].rect_item->mapToScene(mountains_[User].rect_item->boundingRect()).boundingRect();
+                path.addRect(mountain_rect);
+            }
             break;
         case 4:
             path.addRect(User->mapToScene(User->get_collision_rect()).boundingRect());
@@ -214,9 +219,16 @@ void SkillManager::skillEffect(player_entity *User, player_entity *target) {
             }
             break;
         }
-        case 3:
-            // TODO
+        case 3: { // 择玉鹿 - 召唤大山
+            if (!target) return;
+
+            // 创建大山
+            createMountain(User, target);
+
+            // 发射技能特效信号
+            emit showSkillEffect(User->get_character_id(), 3);
             break;
+        }
         case 4: {
             User->set_v_x(User->is_facing_right() ? dash_velocity : -dash_velocity);
             User->set_v_y(0.0);
@@ -246,7 +258,7 @@ bool SkillManager::successfulRelease(player_entity *User, player_entity *target)
         case 2:
             return true; // 高雅人士技能直接成功
         case 3:
-            return false;
+            return true; // 择玉鹿技能直接成功
         case 4:
             return true;
         default:
@@ -268,8 +280,8 @@ void SkillManager::checkSkill(player_entity *User, player_entity *target) {
 
     if (skillId == 0) {
         skillEffect(User, target);
-    } else if (skillId == 2) {
-        // 高雅人士的技能直接生效
+    } else if (skillId == 2 || skillId == 3) {
+        // 高雅人士和择玉鹿的技能直接生效
         skillEffect(User, target);
     } else {
         QPainterPath skill_hitbox = drawSkillHitbox(User);
@@ -308,6 +320,10 @@ void SkillManager::resetSkillEffect(player_entity *User) {
         skill_effect_applied_.remove(User);
         // 同时清理钢铁之躯的冲撞状态
         steel_body_charge_states_.remove(User);
+        // 清理大山
+        if (mountains_.contains(User)) {
+            removeMountain(User);
+        }
     }
 }
 
@@ -329,6 +345,12 @@ void SkillManager::restoreOpponentState() {
 
     // 清理所有控制倒置状态
     control_inversion_states_.clear();
+
+    // 清理所有大山
+    for (auto it = mountains_.begin(); it != mountains_.end();) {
+        removeMountain(it.key());
+        it = mountains_.erase(it);
+    }
 }
 
 // 控制倒置相关函数实现
@@ -393,6 +415,13 @@ void SkillManager::updateContinuousEffects(qreal delta_time) {
             updateSteelBodyCharge(user, target, delta_time);
         }
 
+        ++it;
+    }
+
+    // 更新大山
+    for (auto it = mountains_.begin(); it != mountains_.end();) {
+        player_entity* user = it.key();
+        updateMountain(user, delta_time);
         ++it;
     }
 
@@ -553,10 +582,317 @@ void SkillManager::clearAllShadowClones() {
     // 清理所有钢铁之躯冲撞状态
     steel_body_charge_states_.clear();
 
+    // 清理所有大山
+    for (auto it = mountains_.begin(); it != mountains_.end();) {
+        removeMountain(it.key());
+        it = mountains_.erase(it);
+    }
+
     for (auto it = player_skill_states_.begin(); it != player_skill_states_.end(); ++it) {
         clearShadowClones(it.key());
     }
     player_skill_states_.clear();
+}
+
+// 大山管理函数实现
+void SkillManager::createMountain(player_entity* user, player_entity* target) {
+    if (!user || !target) return;
+
+    if (mountains_.contains(user)) {
+        removeMountain(user);
+    }
+
+    Mountain& mountain = mountains_[user];
+    mountain.owner = user;
+    mountain.target = target;
+    mountain.velocity_y = Mountain::INITIAL_VELOCITY;
+    mountain.timer = Mountain::DURATION;
+    mountain.is_active = true;
+    mountain.has_landed = false;
+    mountain.debuff_applied = false;
+    mountain.debuff_timer = 0.0;
+
+    // 计算大山初始位置：在目标正上方
+    QRectF target_rect = target->mapToScene(target->get_collision_rect()).boundingRect();
+    qreal mountain_x = target_rect.center().x() - Mountain::WIDTH / 2;
+    qreal mountain_y = target_rect.top() - Mountain::HEIGHT - 50; // 在目标上方50像素
+
+    // 创建大山图形（绿色矩形）
+    mountain.rect_item = new QGraphicsRectItem(0, 0, Mountain::WIDTH, Mountain::HEIGHT);
+    mountain.rect_item->setPos(mountain_x, mountain_y);
+    mountain.rect_item->setBrush(QBrush(QColor(0, 150, 0, 200))); // 半透明绿色
+    mountain.rect_item->setPen(QPen(Qt::darkGreen, 2));
+    mountain.rect_item->setZValue(10); // 确保在玩家上方
+
+    // 添加到场景
+    if (user->scene()) {
+        user->scene()->addItem(mountain.rect_item);
+    }
+
+    qDebug() << "择玉鹿召唤大山，目标玩家:" << target->get_character_id();
+}
+
+void SkillManager::updateMountain(player_entity* user, qreal delta_time) {
+    if (!mountains_.contains(user)) return;
+
+    Mountain& mountain = mountains_[user];
+    if (!mountain.is_active || !mountain.rect_item || !mountain.target) {
+        removeMountain(user);
+        return;
+    }
+
+    // 更新计时器
+    mountain.timer -= delta_time;
+    if (mountain.timer <= 0.0) {
+        removeMountain(user);
+        return;
+    }
+
+    // 更新debuff计时器
+    mountain.debuff_timer -= delta_time;
+
+    // 如果大山已经落地，只检查debuff效果
+    if (mountain.has_landed) {
+        // 检查目标是否还在大山下方，持续施加效果
+        if (mountain.target && !mountain.target->is_dead()) {
+            applyMountainEffect(mountain.target);
+
+            // 应用持续debuff
+            QRectF mountain_rect = mountain.rect_item->mapToScene(mountain.rect_item->boundingRect()).boundingRect();
+            QRectF target_rect = mountain.target->mapToScene(mountain.target->get_collision_rect()).boundingRect();
+
+            bool overlapping = mountain_rect.intersects(target_rect);
+
+            if (overlapping) {
+                // 检查是否需要应用新的debuff
+                if (mountain.debuff_timer <= 0.0) {
+                    // 应用debuff：减速50%，禁止跳跃，禁止冲刺，持续1.5秒
+                    mountain.target->set_mountain_debuff(
+                        Mountain::DEBUFF_SLOW,
+                        Mountain::DEBUFF_NO_JUMP,
+                        Mountain::DEBUFF_NO_DASH,
+                        Mountain::DEBUFF_DURATION
+                    );
+
+                    // 重置debuff计时器
+                    mountain.debuff_timer = Mountain::DEBUFF_INTERVAL;
+                    mountain.debuff_applied = true;
+
+                    qDebug() << "大山debuff应用到玩家" << mountain.target->get_character_id();
+                }
+            } else if (mountain.debuff_applied) {
+                // 目标离开大山范围，debuff会自然过期
+                mountain.debuff_applied = false;
+            }
+        }
+        return; // 大山已经落地，不需要继续更新物理
+    }
+
+    // 保存前一帧的底部位置
+    QRectF prev_mountain_rect = mountain.rect_item->mapToScene(mountain.rect_item->boundingRect()).boundingRect();
+    qreal previous_bottom = prev_mountain_rect.bottom();
+
+    // 应用重力
+    mountain.velocity_y += Mountain::GRAVITY * delta_time;
+
+    // 限制大山下落的最大速度
+    if (mountain.velocity_y > Mountain::MAX_VELOCITY) {
+        mountain.velocity_y = Mountain::MAX_VELOCITY;
+    }
+
+    // 更新大山位置
+    qreal new_x = mountain.rect_item->x();
+    qreal new_y = mountain.rect_item->y() + mountain.velocity_y * delta_time;
+    mountain.rect_item->setPos(new_x, new_y);
+
+    QRectF mountain_rect = mountain.rect_item->mapToScene(mountain.rect_item->boundingRect()).boundingRect();
+    QRectF target_rect = mountain.target->mapToScene(mountain.target->get_collision_rect()).boundingRect();
+
+    // 首次伤害检测
+    if (!mountain.first_damage_applied && mountain_rect.intersects(target_rect)) {
+        // 计算伤害：目标最大血量的20%
+        int max_health = mountain.target->get_max_health();
+        int damage = static_cast<int>(max_health * 0.2);
+
+        // 造成伤害
+        mountain.target->take_damage(damage);
+
+        // 标记首次伤害已应用
+        mountain.first_damage_applied = true;
+
+        qDebug() << "大山首次碰撞造成伤害:" << damage << "点 (目标最大血量" << max_health << "的20%)";
+    }
+
+    // 改进压制逻辑
+    // 只有当大山底部接触到目标底部时才开始压制
+    if (!mountain.has_landed &&
+        mountain_rect.bottom() >= target_rect.top() &&
+        previous_bottom <= target_rect.top()) {
+
+        // 施加压制效果
+        applyMountainEffect(mountain.target);
+
+        // 大山底部刚好接触目标底部
+        qreal target_new_y = mountain_rect.bottom();
+
+        // 地面碰撞检测
+        qreal ground_corrected_y = target_new_y;
+        bool would_collide_with_ground = checkTargetOnGroundDetailed(mountain.target, target_new_y, ground_corrected_y);
+
+        if (would_collide_with_ground) {
+            // 如果会与地面碰撞，使用地面修正后的位置
+            // 确保目标不会掉到地面以下
+            target_new_y = qMin(target_new_y, ground_corrected_y);
+
+            // 调整大山位置，使其刚好压在目标上方
+            qreal mountain_adjusted_y = target_new_y + target_rect.height() - mountain_rect.height();
+            mountain.rect_item->setPos(mountain_rect.x(), mountain_adjusted_y);
+
+            // 更新大山矩形
+            mountain_rect = mountain.rect_item->mapToScene(mountain.rect_item->boundingRect()).boundingRect();
+
+            qDebug() << "目标在地面上，调整大山位置避免穿透";
+        }
+
+        // 设置目标位置
+        mountain.target->setPos(mountain.target->x(), target_new_y);
+
+        qDebug() << "大山开始压制目标，目标新位置:" << target_new_y;
+    }
+
+    // 持续压制时的位置更新
+    if (mountain.target->is_mountain_effected() && mountain_rect.intersects(target_rect)) {
+        // 大山底部刚好接触目标底部
+        qreal target_new_y = mountain_rect.bottom();
+
+        // 检查地面碰撞
+        qreal ground_corrected_y = target_new_y;
+        bool would_collide_with_ground = checkTargetOnGroundDetailed(mountain.target, target_new_y, ground_corrected_y);
+
+        if (would_collide_with_ground) {
+            // 确保目标不会掉到地面以下
+            target_new_y = qMin(target_new_y, ground_corrected_y);
+        }
+
+        // 设置目标位置
+        mountain.target->setPos(mountain.target->x(), target_new_y);
+    }
+
+    // 地面碰撞检测
+    if (user->scene() && !mountain.has_landed) {
+        // 碰撞检测
+        if (checkMountainGroundCollision(mountain, mountain_rect, previous_bottom)) {
+            mountain.has_landed = true;
+            mountain.velocity_y = 0.0;
+            qDebug() << "大山落地";
+        }
+    }
+}
+
+// 地面碰撞检测函数
+bool SkillManager::checkMountainGroundCollision(Mountain& mountain, const QRectF& mountain_rect, qreal previous_bottom) {
+    if (!mountain.owner || !mountain.owner->scene()) return false;
+
+    // 检查大山底部是否接触到地面
+    QList<QGraphicsItem*> items_below = mountain.owner->scene()->items(
+        QPointF(mountain_rect.center().x(), mountain_rect.bottom() + 1)
+    );
+
+    for (QGraphicsItem* item : items_below) {
+        Platform* platform = dynamic_cast<Platform*>(item);
+        if (platform && platform->getType() == Platform::TerrainType::Ground) {
+            QRectF platform_rect = platform->mapToScene(platform->boundingRect()).boundingRect();
+
+            // 使用精确的碰撞检测逻辑
+            // 当前帧大山底部 >= 平台顶部 且 前一帧大山底部 <= 平台顶部
+            if (mountain_rect.bottom() >= platform_rect.top() &&
+                previous_bottom <= platform_rect.top()) {
+
+                // 修正位置，确保大山刚好在地面上方
+                qreal corrected_y = platform_rect.top() - mountain_rect.height();
+                mountain.rect_item->setPos(mountain_rect.x(), corrected_y);
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// 地面检测函数
+bool SkillManager::checkTargetOnGroundDetailed(player_entity* target, qreal proposed_y, qreal& corrected_y) {
+    if (!target || !target->scene()) return false;
+
+    QRectF target_rect = target->mapToScene(target->get_collision_rect()).boundingRect();
+    qreal current_bottom = target_rect.bottom();
+
+    // 计算提议位置后的目标矩形
+    QRectF proposed_rect = target_rect;
+    proposed_rect.moveTop(proposed_y);
+
+    // 检查目标下方是否有地面平台
+    QList<QGraphicsItem*> items_below = target->scene()->items(proposed_rect);
+
+    for (QGraphicsItem* item : items_below) {
+        Platform* platform = dynamic_cast<Platform*>(item);
+        if (platform && platform->getType() == Platform::TerrainType::Ground) {
+            QRectF platform_rect = platform->mapToScene(platform->boundingRect()).boundingRect();
+
+            // 检查目标底部是否接触到平台顶部
+            if (proposed_rect.bottom() >= platform_rect.top() &&
+                current_bottom <= platform_rect.top()) {
+
+                // 计算修正后的位置：目标底部刚好在平台顶部
+                corrected_y = platform_rect.top() - target_rect.height();
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
+void SkillManager::removeMountain(player_entity* user) {
+    if (!mountains_.contains(user)) return;
+
+    Mountain& mountain = mountains_[user];
+
+    // 移除效果
+    if (mountain.target) {
+        removeMountainEffect(mountain.target);
+
+        // 强制移除任何活跃的debuff
+        mountain.target->set_mountain_debuff(false, false, false, 0.0);
+    }
+
+    // 移除图形
+    if (mountain.rect_item) {
+        if (mountain.rect_item->scene()) {
+            mountain.rect_item->scene()->removeItem(mountain.rect_item);
+        }
+        delete mountain.rect_item;
+        mountain.rect_item = nullptr;
+    }
+
+    mountains_.remove(user);
+    qDebug() << "大山消失，debuff已清理";
+}
+
+void SkillManager::applyMountainEffect(player_entity* target) {
+    if (!target || target->is_dead()) return;
+
+    // 设置大山压制效果标志
+    target->set_mountain_effect(true);
+
+    qDebug() << "大山压制效果生效";
+}
+
+void SkillManager::removeMountainEffect(player_entity* target) {
+    if (!target) return;
+
+    // 移除大山压制效果标志
+    target->set_mountain_effect(false);
+
+    qDebug() << "大山效果移除";
 }
 
 // 辅助函数：获取对手

@@ -110,12 +110,10 @@ void player_entity::set_acc_x(qreal acc_x) {
 
 
 void player_entity::move_left() {
-    // 冲刺期间不能改变移动方向
     if (is_dashing_) {
         return;
     }
 
-    // 缓存Stats避免重复调用
     Character::Stats stats = character_.getStats();
     qreal current_acceleration = stats.acceleration;
 
@@ -128,12 +126,10 @@ void player_entity::move_left() {
 }
 
 void player_entity::move_right() {
-    // 冲刺期间不能改变移动方向
     if (is_dashing_) {
         return;
     }
 
-    // 缓存Stats
     Character::Stats stats = character_.getStats();
     qreal current_acceleration = stats.acceleration;
 
@@ -146,6 +142,9 @@ void player_entity::move_right() {
 }
 
 void player_entity::move_up() {
+    if (mountain_debuff_no_jump_) {
+        return; // 禁止跳跃
+    }
     is_jump_key_held = true;
 }
 
@@ -160,7 +159,6 @@ void player_entity::move_down() {
         is_on_ground = false; // 强制脱离地面，下一帧开始应用重力
     }
 }
-
 
 // 战斗系统
 void player_entity::attack() {
@@ -224,17 +222,13 @@ void player_entity::attack() {
 }
 
 void player_entity::dash() {
-    // 防御状态下不能冲刺
-    if (is_defending_) {
+    if (is_defending_ || mountain_debuff_no_dash_) {
         return;
     }
 
     if (is_dead() || is_dashing_ || is_in_hit_stun()) return;
 
-    // 缓存Stats
     Character::Stats stats = character_.getStats();
-
-    // 检查精力是否足够
     if (!has_enough_energy(stats.dashEnergyCost)) {
         return;
     }
@@ -243,18 +237,11 @@ void player_entity::dash() {
         is_dashing_ = true;
         dash_timer_ = stats.dashDuration;
         dash_cooldown_timer_ = stats.dashCooldown;
-
-        // 消耗精力
         consume_energy(stats.dashEnergyCost);
 
-        // 计算冲刺速度：冲刺距离 / 冲刺持续时间
         qreal dash_velocity = stats.dashDistance / stats.dashDuration;
         velocity_x = facing_right_ ? dash_velocity : -dash_velocity;
-
-        // 重置垂直速度，确保冲刺是水平的
         velocity_y = 0.0;
-
-        // 冲刺期间重置其他可能影响速度的物理量
         acceleration_x = 0.0;
     }
 }
@@ -354,6 +341,9 @@ void player_entity::take_damage(int damage) {
         velocity_x = facing_right_ ? -100.0 : 100.0;
         velocity_y = -50.0;
         hit_stun_timer_ = stats.hitStunDuration;  // 使用角色独有的受击硬直时间
+
+        // 新增：开始播放受击动画
+        start_hit_animation();
     }
 }
 
@@ -427,6 +417,53 @@ void player_entity::handleBulletExploded(const QPointF& position) {
     // 在这里处理子弹爆炸效果
     // 例如：播放爆炸动画、音效等
     qDebug() << "Bullet exploded at position:" << position;
+}
+
+void player_entity::set_mountain_effect(bool effected) {
+    mountain_effected_ = effected;
+
+    if (effected) {
+        // 被大山压制时的效果
+        // 这里可以添加视觉反馈，比如颜色变化等
+        // 暂时用调试信息表示
+        qDebug() << "玩家" << get_character_id() << "被大山压制";
+    } else {
+        // 恢复效果
+        qDebug() << "玩家" << get_character_id() << "大山压制效果解除";
+    }
+}
+
+// 大山debuff相关方法
+void player_entity::set_mountain_debuff(bool slow, bool no_jump, bool no_dash, qreal duration) {
+    mountain_debuff_slow_ = slow;
+    mountain_debuff_no_jump_ = no_jump;
+    mountain_debuff_no_dash_ = no_dash;
+    mountain_debuff_timer_ = duration;
+
+    // 保存原始速度（只在第一次应用debuff时保存）
+    if (slow && original_max_speed_ == 0.0) {
+        original_max_speed_ = character_.getStats().maxSpeed;
+    }
+
+    qDebug() << "玩家" << get_character_id() << "受到大山debuff: 减速=" << slow
+             << ", 禁止跳跃=" << no_jump << ", 禁止冲刺=" << no_dash
+             << ", 持续时间=" << duration;
+}
+
+void player_entity::update_mountain_debuff(qreal delta_time) {
+    if (has_mountain_debuff()) {
+        mountain_debuff_timer_ -= delta_time;
+
+        if (mountain_debuff_timer_ <= 0.0) {
+            // debuff时间结束，恢复状态
+            mountain_debuff_slow_ = false;
+            mountain_debuff_no_jump_ = false;
+            mountain_debuff_no_dash_ = false;
+            mountain_debuff_timer_ = 0.0;
+
+            qDebug() << "玩家" << get_character_id() << "大山debuff结束";
+        }
+    }
 }
 
 // 精力系统
@@ -597,6 +634,9 @@ void player_entity::restore_all_abilities() {
 
 // 物理更新
 void player_entity::update_physics(qreal delta_time) {
+    // 更新debuff计时器
+    update_mountain_debuff(delta_time);
+
     Character::Stats stats = character_.getStats();
 
     // 更新空中时间
@@ -618,6 +658,13 @@ void player_entity::update_physics(qreal delta_time) {
     velocity_x += acceleration_x * delta_time;
     velocity_y += acceleration_y * delta_time;
 
+    // === 新增：限制垂直速度 ===
+    if (velocity_y > GameConstants::SHARED_MAX_VERTICAL_SPEED) {
+        velocity_y = GameConstants::SHARED_MAX_VERTICAL_SPEED;
+    } else if (velocity_y < -GameConstants::SHARED_MAX_VERTICAL_SPEED) {
+        velocity_y = -GameConstants::SHARED_MAX_VERTICAL_SPEED;
+    }
+
     // 更新朝向
     if (velocity_x > 0.1) {
         facing_right_ = true;
@@ -631,7 +678,7 @@ void player_entity::update_physics(qreal delta_time) {
     // 更新冲刺状态
     update_dash(delta_time);
 
-    //更新技能状态
+    // 更新技能状态
     update_skill(delta_time);
 
     // 更新技能禁用计时器
@@ -704,6 +751,11 @@ void player_entity::update_physics(qreal delta_time) {
 
     if (shouldLimitSpeed) {
         qreal current_max_speed = stats.maxSpeed;
+
+        // 应用大山debuff减速效果
+        if (mountain_debuff_slow_) {
+            current_max_speed *= 0.1;
+        }
 
         // 防御状态下降低最大移动速度
         if (is_defending_) {
@@ -933,7 +985,8 @@ void player_entity::load_sprite_sequence(const QStringList &idle, const QStringL
 void player_entity::load_attack_fx_sequence(const QStringList &fxFrames)
 {
     frames_attack_fx_.clear();
-    const QSize target(get_width(), get_height());
+    Character::Stats stats = character_.getStats();
+    const QSize target(stats.attackWidth, stats.attackHeight);
 
     for (const QString &path : fxFrames) {
         QPixmap px(path);
@@ -953,6 +1006,7 @@ void player_entity::load_defend_frame(const QString& defendFramePath) {
                                 Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
     }
 }
+
 void player_entity::load_air_frames(const QString& air1Dir, const QString& air2Dir, const QString& air3Dir, const QString& air4Dir, const QString& air5Dir) {
     auto pickScaled = [&](const QString& dirPath) -> QPixmap {
         QDir d(dirPath);
@@ -1020,6 +1074,95 @@ void player_entity::load_skill_defend_frame(const QString& skillDefendFramePath)
     }
 }
 
+// 受击动画加载函数
+void player_entity::load_hit_frames(const QStringList &hitFrames) {
+    frames_hit_.clear();
+
+    const QSize target(get_width(), get_height());
+
+    for (const QString &path : hitFrames) {
+        QPixmap px(path);
+        if (px.isNull()) continue;
+        frames_hit_.push_back(px.scaled(target, Qt::IgnoreAspectRatio, Qt::SmoothTransformation));
+    }
+
+    if (frames_hit_.size() == 1) {
+        hit_frame_duration_ = get_stats().hitStunDuration;
+    } else if (!frames_hit_.isEmpty()) {
+        hit_frame_duration_ = get_stats().hitStunDuration / frames_hit_.size();
+    }
+}
+
+void player_entity::load_skill_hit_frames(const QStringList &skillHitFrames) {
+    frames_skill_hit_.clear();
+
+    const QSize target(get_width(), get_height());
+
+    for (const QString &path : skillHitFrames) {
+        QPixmap px(path);
+        if (px.isNull()) continue;
+        frames_skill_hit_.push_back(px.scaled(target, Qt::IgnoreAspectRatio, Qt::SmoothTransformation));
+    }
+}
+
+// 开始播放受击动画
+void player_entity::start_hit_animation() {
+    if (frames_hit_.isEmpty() && frames_skill_hit_.isEmpty()) return;
+
+    is_hit_anim_playing_ = true;
+    hit_anim_timer_ = 0.0;
+    hit_anim_index_ = 0;
+
+    // 重置动画状态，确保受击动画能够立即显示
+    last_anim_state_ = AnimState::None;
+}
+
+// 更新受击动画
+void player_entity::update_hit_animation(qreal delta_time) {
+    if (!is_hit_anim_playing_) return;
+
+    hit_anim_timer_ += delta_time;
+
+    // 检查是否还在受击硬直时间内
+    if (hit_stun_timer_ <= 0.0) {
+        is_hit_anim_playing_ = false;
+        return;
+    }
+
+    // 获取可用的受击动画帧
+    const QVector<QPixmap>* hit_frames = nullptr;
+    if (is_strengthened() && !frames_skill_hit_.isEmpty()) {
+        hit_frames = &frames_skill_hit_;
+    } else if (!frames_hit_.isEmpty()) {
+        hit_frames = &frames_hit_;
+    }
+
+    if (!hit_frames || hit_frames->isEmpty()) {
+        return;
+    }
+
+    // 如果只有一帧，在整个硬直时间内都显示这一帧
+    if (hit_frames->size() == 1) {
+        if (hit_anim_index_ == 0 && sprite_item_) {
+            applySpriteTransform(sprite_item_, hit_frames->at(0), facing_right_, collision_rect_);
+            hit_anim_index_ = 1; // 避免重复设置
+        }
+    }
+    // 多帧动画
+    else {
+        // 更新动画帧
+        if (hit_frame_duration_ > 0.0 && hit_anim_timer_ >= hit_frame_duration_) {
+            hit_anim_timer_ = 0.0;
+            hit_anim_index_ = (hit_anim_index_ + 1) % hit_frames->size();
+
+            // 应用当前受击动画帧
+            if (sprite_item_) {
+                applySpriteTransform(sprite_item_, hit_frames->at(hit_anim_index_), facing_right_, collision_rect_);
+            }
+        }
+    }
+}
+
 void player_entity::update_animation(qreal delta_time) {
     if (!sprite_item_) return;
 
@@ -1030,6 +1173,13 @@ void player_entity::update_animation(qreal delta_time) {
 
     AnimState state = AnimState::None;
     const QVector<QPixmap>* seq = nullptr;
+
+    // 受击状态
+    if (is_hit_anim_playing_ && is_in_hit_stun()) {
+        // 更新受击动画
+        update_hit_animation(delta_time);
+        return;
+    }
 
     // 攻击状态
     if (is_attacking_ && !frames_attack_.isEmpty()) {
@@ -1280,9 +1430,21 @@ void player_entity::respawn() {
     body_attack_duration_ = 0.0;
     fx_attack_duration_ = 0.0;
 
+    // 重置受击动画状态
+    is_hit_anim_playing_ = false;
+    hit_anim_timer_ = 0.0;
+    hit_anim_index_ = 0;
+
     // 清理攻击特效
     if (attack_sprite_item_) {
         delete attack_sprite_item_;
         attack_sprite_item_ = nullptr;
     }
+
+    // 重置大山debuff状态
+    mountain_debuff_slow_ = false;
+    mountain_debuff_no_jump_ = false;
+    mountain_debuff_no_dash_ = false;
+    mountain_debuff_timer_ = 0.0;
+    original_max_speed_ = 0.0;
 }

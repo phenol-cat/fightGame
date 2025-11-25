@@ -25,13 +25,13 @@ namespace GameConstants {
     constexpr qreal RESPAWN_DELAY = 2.0;         // 复活延迟时间（秒）
 
     // 玩家初始位置常量
-    constexpr qreal PLAYER1_START_X = SCENE_WIDTH * 0.25;                // 玩家1初始X坐标
+    constexpr qreal PLAYER1_START_X = SCENE_WIDTH * 0.25;               // 玩家1初始X坐标
     constexpr qreal PLAYER1_START_Y = SCENE_HEIGHT * 0.2;               // 玩家1初始Y坐标
     constexpr qreal PLAYER2_START_X = SCENE_WIDTH - PLAYER1_START_X;    // 玩家2初始X坐标
     constexpr qreal PLAYER2_START_Y = PLAYER1_START_Y;                  // 玩家2初始Y坐标
 
     // 平台参数常量
-    constexpr qreal GROUND_HEIGHT = 5.0;                                                 // 地面高度
+    constexpr qreal GROUND_HEIGHT = 20.0;                                                 // 地面高度
     constexpr qreal GROUND_Y_TOP = SCENE_HEIGHT;                         // 地面顶部Y坐标
 
     // 相机参数常量
@@ -73,6 +73,7 @@ namespace GameConstants {
     // 角色相关常量
     constexpr int CHARACTER_COUNT = 5;                         // 角色数量
     constexpr int WIN = 3;                                     // 获胜所需击倒次数
+    constexpr qreal SHARED_MAX_VERTICAL_SPEED = 1200.0;        // 垂直速度上限
 }
 
 #endif

@@ -114,6 +114,38 @@ private:
         static constexpr qreal DAMAGE_INTERVAL = 0.2; // 每0.2秒造成一次伤害
     };
 
+    // 大山结构
+    struct Mountain {
+        QGraphicsRectItem* rect_item = nullptr;
+        player_entity* target = nullptr;
+        player_entity* owner = nullptr;
+        qreal velocity_y = 0.0;
+        qreal timer = 0.0;
+        bool is_active = false;
+        bool has_landed = false;
+
+        // debuff相关
+        bool debuff_applied = false;
+        qreal debuff_timer = 0.0;
+
+        // 新增：首次伤害标志
+        bool first_damage_applied = false;
+
+        static constexpr qreal DURATION = 10.0;
+        static constexpr qreal GRAVITY = 2000.0;
+        static constexpr qreal INITIAL_VELOCITY = 0.0;
+        static constexpr qreal WIDTH = 200.0;
+        static constexpr qreal HEIGHT = 150.0;
+        static constexpr qreal MAX_VELOCITY = 1200.0; // 速度上限
+
+        // debuff配置
+        static constexpr qreal DEBUFF_DURATION = 0.5;       // debuff持续时间
+        static constexpr qreal DEBUFF_INTERVAL = 0.5;       // debuff应用间隔
+        static constexpr bool DEBUFF_SLOW = true;           // 是否减速
+        static constexpr bool DEBUFF_NO_JUMP = true;        // 是否禁止跳跃
+        static constexpr bool DEBUFF_NO_DASH = true;        // 是否禁止冲刺
+    };
+
     // 存储技能持续时间
     qreal skill_duration_ = 5.0;
     // 存储被禁用的对手指针
@@ -131,6 +163,9 @@ private:
     // 钢铁之躯冲撞状态管理
     QMap<player_entity*, SteelBodyChargeState> steel_body_charge_states_;
 
+    // 大山管理
+    QMap<player_entity*, Mountain> mountains_;
+
     PlayerManager* player_manager_ = nullptr;
 
     // 控制倒置相关方法
@@ -140,6 +175,15 @@ private:
 
     // 钢铁之躯冲撞伤害检测
     void updateSteelBodyCharge(player_entity* user, player_entity* target, qreal delta_time);
+
+    // 大山相关方法
+    void createMountain(player_entity* user, player_entity* target);
+    void updateMountain(player_entity* user, qreal delta_time);
+    void removeMountain(player_entity* user);
+    void applyMountainEffect(player_entity* target);
+    void removeMountainEffect(player_entity* target);
+    bool checkMountainGroundCollision(Mountain& mountain, const QRectF& mountain_rect, qreal previous_bottom);
+    bool checkTargetOnGroundDetailed(player_entity* target, qreal proposed_y, qreal& corrected_y);
 
     // 追踪技能是否已经触发效果（防止重复触发）
     QSet<player_entity*> skill_effect_applied_;

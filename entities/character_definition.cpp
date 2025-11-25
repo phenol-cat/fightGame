@@ -44,7 +44,7 @@ Character Character::getDefaultCharacter() {
 
         // 藏狐嘤嘤的其他属性
         2,       // 最大跳跃次数
-        0.4,     // 受击硬直时间
+        0.2,     // 受击硬直时间
         0.048    // 每帧时长
     };
 
@@ -66,8 +66,8 @@ Character Character::getCharacterById(int id) {
                 -700.0,  // 跳跃速度
                 2000,    // 最大生命值
                 200,     // 攻击伤害
-                60.0,    // 攻击宽度
-                20.0,    // 攻击高度
+                80.0,    // 攻击宽度
+                80.0,    // 攻击高度
                 0.5,     // 攻击持续时间
                 1.0,     // 攻击冷却时间
 
@@ -141,7 +141,7 @@ Character Character::getCharacterById(int id) {
 
                 // 高雅人士的其他属性
                 2,       // 最大跳跃次数
-                0.3,     // 受击硬直时间
+                0.2,     // 受击硬直时间
                 0.064    // 每帧时长
             };
             return Character(2, "高雅人士", QColor(34, 139, 34), stats);
@@ -170,7 +170,7 @@ Character Character::getCharacterById(int id) {
                 250.0,   // 冲刺距离
 
                 // 择玉鹿的技能属性
-                0.3,     // 技能持续时间
+                5,     // 技能持续时间
                 8.0,     // 技能冷却时间
 
                 // 择玉鹿的精力属性
