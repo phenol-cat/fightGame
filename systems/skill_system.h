@@ -8,7 +8,36 @@
 #include <QObject>
 #include <QTimer>
 #include <QSet>
-#include "../entities/player_entity.h"
+#include <QGraphicsPixmapItem>
+#include <QMap>
+#include "player_system.h"
+#include "../common/game_config.h"
+
+// 分身类定义
+class ShadowClone : public QObject, public QGraphicsPixmapItem {
+    Q_OBJECT
+public:
+    explicit ShadowClone(player_entity* owner, const QPointF& offset, QGraphicsItem* parent = nullptr);
+
+    // 添加获取拥有者的方法
+    player_entity* getOwner() const { return owner_; }
+
+    void updatePosition();  // 移除参数，使用内部的owner_
+    void updateAnimation(); // 移除参数，使用内部的owner_
+    bool isActive() const { return is_active_; }
+    void setActive(bool active) { is_active_ = active; }
+
+    // 伤害检测
+    void checkDamage(player_entity* target, int damage);
+    QRectF getDamageArea() const;
+
+private:
+    player_entity* owner_;
+    QPointF offset_;
+    bool is_active_;
+    qreal damage_timer_;
+    static constexpr qreal DAMAGE_INTERVAL = 1;
+};
 
 class SkillManager : public QObject {
     Q_OBJECT
@@ -28,11 +57,24 @@ public:
     // 重置技能效果标记（当技能结束时调用）
     void resetSkillEffect(player_entity* User);
 
+    // 分身管理
+    void createShadowClones(player_entity* user);
+    void updateShadowClones(player_entity* user);
+    void clearShadowClones(player_entity* user);
+    void clearAllShadowClones();
+    player_entity* getOpponent(player_entity* user);
+
     // 获取和设置技能持续时间
     qreal getSkillDuration() const { return skill_duration_; }
     void setSkillDuration(qreal duration) { skill_duration_ = duration; }
 
-    signals:
+    // 添加 PlayerManager 设置方法
+    void setPlayerManager(PlayerManager* manager) { player_manager_ = manager; }
+
+    // 控制倒置相关方法
+    bool isControlInverted(player_entity* target) const;
+
+signals:
     // 信号：更换背景图片
     void changeBackground(int backgroundId);
     // 信号：恢复背景图片
@@ -48,12 +90,40 @@ private slots:
     void restoreOpponentState();
 
 private:
+    // 玩家技能状态结构
+    struct PlayerSkillState {
+        QVector<ShadowClone*> shadow_clones;
+        qreal shadow_clone_timer = 0.0;
+        bool shadow_clones_active = false;
+    };
+
+    // 控制倒置状态
+    struct ControlInversionState {
+        bool active = false;
+        qreal timer = 0.0;
+        player_entity* target = nullptr;
+    };
+
     // 存储技能持续时间
     qreal skill_duration_ = 5.0;
     // 存储被禁用的对手指针
     player_entity* disabled_opponent_ = nullptr;
     // 恢复计时器
-    QTimer* restore_timer_ = nullptr;
+    QTimer* restore_timer_;
+
+    // 按玩家管理分身状态
+    QMap<player_entity*, PlayerSkillState> player_skill_states_;
+    qreal shadow_clone_duration_ = 10.0; // 分身持续时间
+
+    // 控制倒置状态管理
+    QMap<player_entity*, ControlInversionState> control_inversion_states_;
+
+    PlayerManager* player_manager_ = nullptr;
+
+    // 控制倒置相关方法
+    void applyControlInversion(player_entity* target);
+    void removeControlInversion(player_entity* target);
+    void updateControlInversion(qreal delta_time);
     // 追踪技能是否已经触发效果（防止重复触发）
     QSet<player_entity*> skill_effect_applied_;
 };

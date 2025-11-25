@@ -458,7 +458,6 @@ bool player_entity::check_vertical_collision(qreal new_y, qreal& corrected_y) co
 
                 // 对于单向平台，只有当玩家从上方落下时才碰撞
                 if (platform->getType() == Platform::TerrainType::OneWayPlatform) {
-                    qreal player_top = new_y + collision_rect.y();  // 玩家顶部位置
                     qreal previous_player_bottom = y() + collision_rect.y() + collision_rect.height();  // 玩家之前的底部位置
 
                     // 只有当玩家从上方穿过平台时才站在平台上
@@ -500,8 +499,6 @@ bool player_entity::check_horizontal_collision(qreal new_x, qreal& corrected_x) 
 
     QRectF horizontal_test_rect = get_next_entity_rect(new_x, y());
     QList<QGraphicsItem *> items_at_new_x = scene()->items(horizontal_test_rect);
-
-    QRectF collision_rect = get_collision_rect();
 
     for (QGraphicsItem *item: items_at_new_x) {
         Platform *platform = dynamic_cast<Platform *>(item);
@@ -595,8 +592,23 @@ void player_entity::update_physics(qreal delta_time) {
     // 更新精力值
     update_energy(delta_time);
 
-    // 施加摩擦和限速（不在冲刺状态下，使用共享摩擦力）
-    if (acceleration_x == 0.0 && !is_dashing_ && !is_using_skill()) {  // 冲刺期间不受摩擦力影响
+    // 施加摩擦力和限速（不在冲刺状态下，使用共享摩擦力）
+    bool shouldApplyFriction = true;
+
+    // 冲刺期间不受摩擦力影响
+    if (is_dashing_) {
+        shouldApplyFriction = false;
+    }
+    // 只有钢铁之躯在技能期间不受摩擦力影响
+    else if (is_using_skill()) {
+        if (get_character_id() == 4) { // 钢铁之躯
+            shouldApplyFriction = false;
+        } else {
+            shouldApplyFriction = true; // 其他角色在技能期间仍然受摩擦力影响
+        }
+    }
+
+    if (acceleration_x == 0.0 && shouldApplyFriction) {
         qreal friction_amount = GameConstants::SHARED_FRICTION * delta_time;
 
         if (velocity_x > 0) {
@@ -906,9 +918,6 @@ void player_entity::update_animation(qreal delta_time) {
 
     // 攻击状态
     if (is_attacking_ && !frames_attack_.isEmpty()) {
-        state = AnimState::Attack;
-        seq = &frames_attack_;
-
         // 独立更新本体攻击动画进度
         if (body_attack_frame_duration_ > 0.0) {
             body_attack_anim_timer_ += delta_time;

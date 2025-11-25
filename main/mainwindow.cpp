@@ -38,7 +38,17 @@ main_window::main_window(QWidget *parent)
     start_scene_ = new main_menu(this);
     settings_scene_ = new settings(this);
     character_select_scene_ = new character_selection(this);
+
+    // 先创建 player_manager_ 和 attack_manager_
+    player_manager_ = new PlayerManager(this);
+    attack_manager_ = new combat_system(this);
+
+    // 然后创建 skill_manager_ 并设置 PlayerManager 引用
     skill_manager_ = new SkillManager(this);
+    skill_manager_->setPlayerManager(player_manager_);
+
+    // 连接 PlayerManager 和 SkillManager
+    player_manager_->setSkillManager(skill_manager_);
 
     connect(skill_manager_, &SkillManager::changePlatformColor, this, &main_window::onChangePlatformColor);
     connect(skill_manager_, &SkillManager::restorePlatformColor, this, &main_window::onRestorePlatformColor);
@@ -65,9 +75,7 @@ main_window::main_window(QWidget *parent)
     game_timer_ = new QTimer(this);
     connect(game_timer_, &QTimer::timeout, this, &main_window::game_loop);
 
-    player_manager_ = new PlayerManager(this);
     connect(player_manager_,&PlayerManager::update_score,this,&main_window::update_board);
-    attack_manager_ = new combat_system(this);
 
     create_pause_overlay();
 }
@@ -202,9 +210,7 @@ void main_window::initialize_scene() {
     game_scene_ = new QGraphicsScene(this);
     game_scene_->setSceneRect(0, 0, GameConstants::SCENE_WIDTH, GameConstants::SCENE_HEIGHT);
 
-    // 使用与菜单一致的默认背景
-    QString bgPath = QString(":/backgrounds/%1.png").arg(default_background_id_);
-    QPixmap bg(bgPath);
+    QPixmap bg(":/backgrounds/0.png");
     if (!bg.isNull()) {
         // 直接缩放图片到场景大小（16:9）
         bg = bg.scaled(GameConstants::SCENE_WIDTH, GameConstants::SCENE_HEIGHT,
@@ -217,7 +223,6 @@ void main_window::initialize_scene() {
     } else {
         // 回退到纯色背景
         game_scene_->setBackgroundBrush(Qt::black);
-        qDebug() << "Background image not found, using fallback color";
     }
 }
 
@@ -259,6 +264,11 @@ void main_window::cleanup_game_environment() {
     floating_platforms_.clear();
     original_platform_colors_.clear();
 
+    // 清理所有分身
+    if (skill_manager_) {
+        skill_manager_->clearAllShadowClones();
+    }
+
     // 只有在游戏已经激活且玩家管理器存在时才清理玩家
     if (game_active_ && player_manager_ && game_scene_) {
         player_manager_->clearPlayers(game_scene_);
@@ -280,10 +290,6 @@ void main_window::cleanup_game_environment() {
 
     // 重置游戏激活状态
     game_active_ = false;
-
-    // 重置技能追踪状态
-    p1_was_using_skill_ = false;
-    p2_was_using_skill_ = false;
 
     // 重置血条和精力条（如果存在）
     if (health_energy_1_) {
@@ -394,17 +400,11 @@ void main_window::onChangeBackground(int backgroundId) {
     QString backgroundPath;
 
     switch(backgroundId) {
-        case 0:
-            backgroundPath = ":/backgrounds/0.png";
-            break;
         case 1: // 藏狐嘤嘤技能背景
-            backgroundPath = ":/backgrounds/1.png";
-            break;
-        case 2: // 默认背景
             backgroundPath = ":/backgrounds/2.png";
             break;
         default:
-            backgroundPath = QString(":/backgrounds/%1.png").arg(default_background_id_);
+            backgroundPath = ":/backgrounds/0.png";
     }
 
     QPixmap bg(backgroundPath);
@@ -425,7 +425,7 @@ void main_window::onChangeBackground(int backgroundId) {
 }
 
 void main_window::onRestoreBackground() {
-    onChangeBackground(default_background_id_);
+    onChangeBackground(0);
 }
 
 void main_window::onShowSkillEffect(int playerId, int skillType) {
@@ -490,27 +490,40 @@ void main_window::game_loop() {
                 skill_manager_->resetSkillEffect(p1);
             }
             p1_was_using_skill_ = p1_using_skill;
+            // 检查技能碰撞
+            if (p1 && p1->is_using_skill()) {
+                skill_manager_->checkSkill(p1, p2);
+            }
+
+            if (p2) {
+                bool p2_using_skill = p2->is_using_skill();
+                if (p2_using_skill) {
+                    skill_manager_->checkSkill(p2, p1);
+                }
+                // 检测技能结束
+                if (p2_was_using_skill_ && !p2_using_skill) {
+                    skill_manager_->resetSkillEffect(p2);
+                }
+                p2_was_using_skill_ = p2_using_skill;
+            }
+
+            // 持续更新分身（即使技能不在激活状态，但分身可能还在）
+            // 分别检查两个玩家的分身
+            if (p1) {
+                skill_manager_->updateShadowClones(p1);
+            }
+            if (p2) {
+                skill_manager_->updateShadowClones(p2);
+            }
         }
 
-        if (p2) {
-            bool p2_using_skill = p2->is_using_skill();
-            if (p2_using_skill) {
-                skill_manager_->checkSkill(p2, p1);
-            }
-            // 检测技能结束
-            if (p2_was_using_skill_ && !p2_using_skill) {
-                skill_manager_->resetSkillEffect(p2);
-            }
-            p2_was_using_skill_ = p2_using_skill;
+        update_health_bars();
+        draw_debug_attack_hitboxes();
+        update_camera();
+
+        if (game_scene_) {
+            game_scene_->update();
         }
-    }
-
-    update_health_bars();
-    draw_debug_attack_hitboxes();
-    update_camera();
-
-    if (game_scene_) {
-        game_scene_->update();
     }
 }
 

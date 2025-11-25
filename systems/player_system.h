@@ -10,6 +10,8 @@
 #include <QObject>
 #include <QMap>
 
+class SkillManager; // 前向声明
+
 // 玩家管理类
 // 负责管理游戏中的玩家对象，包括初始化、输入处理、物理更新、复活逻辑等
 class PlayerManager : public QObject {
@@ -78,7 +80,10 @@ public:
     // 清理精灵缓存（用于内存管理）
     static void clearSpriteCache();
 
-    signals:
+    // 设置技能管理器
+    void setSkillManager(SkillManager* manager) { skill_manager_ = manager; }
+
+signals:
     void update_score();
 
 private:
@@ -103,6 +108,9 @@ private:
 
     // 玩家控制键映射
     QMap<PlayerId, QSet<int>> player_control_keys_;
+
+    // 技能管理器引用
+    SkillManager* skill_manager_ = nullptr;
 
 };
 

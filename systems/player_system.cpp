@@ -1,6 +1,7 @@
 #include "player_system.h"
 #include "../common/game_config.h"
 #include "combat_system.h"
+#include "skill_system.h"  // 包含 SkillManager 的头文件
 #include <QSet>
 #include <QGraphicsScene>
 #include <QStringList>
@@ -71,8 +72,6 @@ static CharacterSprites loadCharacterSprites(int charId) {
 
 // 统一的精灵加载函数
 static void loadSpritesFor(player_entity* p, int charId) {
-    if (!p) return;
-
     CharacterSprites sprites = loadCharacterSprites(charId);
 
     // 加载序列帧
@@ -125,11 +124,10 @@ void PlayerManager::initializePlayers(QGraphicsScene *scene) {
 
     // 创建玩家1（使用选定的角色）
     player_1_ = new player_entity(0, 0, player1_character_);
-    
+
     // 使用玩家实际尺寸计算位置
     qreal player1_width = player_1_->get_width();
-    qreal player1_height = player_1_->get_height();
-    
+
     player_1_->setPos(GameConstants::PLAYER1_START_X - player1_width / 2,
                      GameConstants::PLAYER1_START_Y);
     player_1_->set_initial_position(GameConstants::PLAYER1_START_X - player1_width / 2,
@@ -138,11 +136,10 @@ void PlayerManager::initializePlayers(QGraphicsScene *scene) {
 
     // 创建玩家2（使用选定的角色）
     player_2_ = new player_entity(0, 0, player2_character_);
-    
+
     // 使用玩家实际尺寸计算位置
     qreal player2_width = player_2_->get_width();
-    qreal player2_height = player_2_->get_height();
-    
+
     player_2_->setPos(GameConstants::PLAYER2_START_X - player2_width / 2,
                      GameConstants::PLAYER2_START_Y);
     player_2_->set_initial_position(GameConstants::PLAYER2_START_X - player2_width / 2,
@@ -203,13 +200,39 @@ void PlayerManager::processInput(const QSet<int> &pressed_keys) {
 void PlayerManager::processSinglePlayerInput(player_entity *player, const QSet<int> &player_keys, const QSet<int> &pressed_keys) {
     if (!player || player->is_dead()) return;
 
+    // 检查控制倒置状态
+    bool control_inverted = false;
+    if (skill_manager_) {
+        control_inverted = skill_manager_->isControlInverted(player);
+    }
+
     // 处理防御按键释放（先处理释放）
     bool defend_pressed = false;
 
     // 处理按键按下
     for (int key : player_keys) {
         if (pressed_keys.contains(key)) {
-            switch (key) {
+            // 应用控制倒置映射
+            int processed_key = key;
+            if (control_inverted) {
+                // 左右移动键倒置
+                if (key == Qt::Key_A) processed_key = Qt::Key_D;
+                else if (key == Qt::Key_D) processed_key = Qt::Key_A;
+                else if (key == Qt::Key_Left) processed_key = Qt::Key_Right;
+                else if (key == Qt::Key_Right) processed_key = Qt::Key_Left;
+                // 跳跃键和下落键倒置
+                else if (key == Qt::Key_K) processed_key = Qt::Key_N;
+                else if (key == Qt::Key_N) processed_key = Qt::Key_K;
+                else if (key == Qt::Key_2) processed_key = Qt::Key_0;
+                else if (key == Qt::Key_0) processed_key = Qt::Key_2;
+                // 攻击键和防御键倒置
+                else if (key == Qt::Key_J) processed_key = Qt::Key_S;
+                else if (key == Qt::Key_1) processed_key = Qt::Key_Down;
+                else if (key == Qt::Key_S) processed_key = Qt::Key_J;
+                else if (key == Qt::Key_Down) processed_key = Qt::Key_1;
+            }
+
+            switch (processed_key) {
                 case Qt::Key_K:
                 case Qt::Key_2:
                     player->move_up();

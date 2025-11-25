@@ -110,6 +110,17 @@ public:
     bool is_attack_disabled() const { return is_attack_disabled_; }
     bool is_energy_recovery_disabled() const { return is_energy_recovery_disabled_; }
 
+    // 分身同步
+    QPixmap getCurrentSpriteFrame() const {
+        if (sprite_item_ && sprite_item_->pixmap().isNull() == false) {
+            return sprite_item_->pixmap();
+        }
+        return QPixmap();
+    }
+
+    // 获取当前动画状态
+    AnimState getCurrentAnimState() const { return last_anim_state_; }
+
 protected:
     // 物理状态
     bool is_on_ground = false;
