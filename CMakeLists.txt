@@ -24,6 +24,8 @@ add_executable(fight_game WIN32 main/main.cpp
         entities/character_definition.h
         entities/platform_entity.cpp
         entities/platform_entity.h
+        entities/bullet_entity.cpp
+        entities/bullet_entity.h
         scenes/main_menu.cpp
         scenes/main_menu.h
         scenes/settings.cpp

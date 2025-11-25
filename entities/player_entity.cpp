@@ -1,9 +1,11 @@
 #include "player_entity.h"
 #include "platform_entity.h"
+#include "bullet_entity.h"
 #include <QGraphicsScene>
 #include <QGraphicsPixmapItem>
 #include <QPixmap>
 #include <QDir>
+#include <QObject>
 
 // 统一的精灵变换函数
 static inline void applySpriteTransform(QGraphicsPixmapItem* item,
@@ -34,6 +36,7 @@ player_entity::player_entity(qreal x, qreal y, int characterId, QGraphicsItem *p
     collision_rect_ = QRectF(0, 0, get_width(), get_height());
 
     Character::Stats stats = character_.getStats();
+    if (character_.getId() == 1) skill_locked_ = true;
     max_health_ = stats.maxHealth;
     health_ = max_health_;
     attack_damage_ = stats.attackDamage;
@@ -45,6 +48,9 @@ player_entity::player_entity(qreal x, qreal y, int characterId, QGraphicsItem *p
 
     // 初始化跳跃次数
     jumps_available = stats.maxJumps;
+
+    // 初始化子弹列表
+    active_bullets_.clear();
 
     init_player();
 }
@@ -254,7 +260,8 @@ void player_entity::dash() {
 }
 
 void player_entity::use_skill() {
-    if (is_dead() || is_dashing() || is_defending() || is_in_hit_stun()) return;
+    if (is_dead() || is_dashing() || is_defending() || is_in_hit_stun() ||
+        is_locked() || is_strengthened()) return;
     Character::Stats stats = character_.getStats();
     if (!has_enough_energy(stats.skillEnergyCost)) {
         return;
@@ -300,6 +307,15 @@ void player_entity::set_defend(bool defending) {
 
 void player_entity::set_invincible(bool invincible) {
     is_invincible_ = invincible;
+}
+
+void player_entity::gain_energy() {
+    if (skill_locked_ || !strengthened) attack_energy_++;
+    if (attack_energy_ == 4) skill_locked_ = false;
+}
+
+void player_entity::strengthen() {
+    strengthened = true;
 }
 
 
@@ -361,7 +377,57 @@ void player_entity::mark_damage_dealt_this_skill() {
     has_dealt_damage_this_skill_ = true;
 }
 
+void player_entity::shootBullet() {
+    if (is_dead() || is_dashing() || is_defending()) return;
 
+    Character::Stats stats = character_.getStats();
+    if (!has_enough_energy(stats.attackEnergyCost)) return;
+
+    // 计算发射位置和方向
+    QPointF startPos = pos() + QPointF(get_width() / 2, get_height() / 2);
+    QPointF direction = facing_right_ ? QPointF(1, 0) : QPointF(-1, 0);
+
+    // 创建子弹
+    BulletEntity* bullet = new BulletEntity(this, startPos, direction);
+
+    // 添加到场景
+    if (scene()) {
+        scene()->addItem(bullet);
+
+        // 使用槽函数代替信号连接
+        connect(bullet, &BulletEntity::bulletHit, this, &player_entity::handleBulletHit);
+        connect(bullet, &BulletEntity::bulletExpired, this, &player_entity::handleBulletExpired);
+        connect(bullet, &BulletEntity::bulletExploded, this, &player_entity::handleBulletExploded);
+
+        active_bullets_.append(bullet);
+        bullet->launch();
+
+        // 消耗精力
+        consume_energy(stats.attackEnergyCost);
+    }
+}
+
+// 处理子弹命中
+void player_entity::handleBulletHit(player_entity* target, int damage) {
+    if (target && !target->is_dead()) {
+        target->take_damage(damage);
+    }
+}
+
+// 处理子弹过期
+void player_entity::handleBulletExpired(BulletEntity* bullet) {
+    if (bullet) {
+        active_bullets_.removeAll(bullet);
+        // 可选：在这里处理子弹过期的其他逻辑
+    }
+}
+
+// 处理子弹爆炸
+void player_entity::handleBulletExploded(const QPointF& position) {
+    // 在这里处理子弹爆炸效果
+    // 例如：播放爆炸动画、音效等
+    qDebug() << "Bullet exploded at position:" << position;
+}
 
 // 精力系统
 void player_entity::consume_energy(int amount) {
@@ -905,6 +971,55 @@ void player_entity::load_air_frames(const QString& air1Dir, const QString& air2D
     frame_air5_ = pickScaled(air5Dir);
 }
 
+void player_entity::load_skill_animations(const QStringList &skillIdle, const QStringList &skillRun, const QStringList &skillAttack) {
+    frames_skill_idle_.clear();
+    frames_skill_run_.clear();
+    frames_skill_attack_.clear();
+
+    const QSize target(get_width(), get_height());
+
+    auto loadFrames = [&](const QStringList& paths, QVector<QPixmap>& out){
+        out.clear();
+        out.reserve(paths.size());
+        for (const QString& p : paths) {
+            QPixmap px(p);
+            if (px.isNull()) continue;
+            out.push_back(px.scaled(target, Qt::IgnoreAspectRatio, Qt::SmoothTransformation));
+        }
+    };
+
+    loadFrames(skillIdle, frames_skill_idle_);
+    loadFrames(skillRun, frames_skill_run_);
+    loadFrames(skillAttack, frames_skill_attack_);
+}
+
+
+void player_entity::load_skill_air_frames(const QString &skillAir1Dir, const QString &skillAir2Dir, const QString &skillAir3Dir, const QString &skillAir4Dir, const QString &skillAir5Dir) {
+    auto pickScaled = [&](const QString& dirPath) -> QPixmap {
+        QDir d(dirPath);
+        if (!d.exists()) return {};
+        QStringList files = d.entryList({"*.png","*.PNG"}, QDir::Files, QDir::Name);
+        if (files.isEmpty()) return {};
+        QPixmap px(dirPath + "/" + files.first());
+        if (px.isNull()) return {};
+        return px.scaled(QSize(get_width(), get_height()), Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    };
+
+    frame_skill_air1_ = pickScaled(skillAir1Dir);
+    frame_skill_air2_ = pickScaled(skillAir2Dir);
+    frame_skill_air3_ = pickScaled(skillAir3Dir);
+    frame_skill_air4_ = pickScaled(skillAir4Dir);
+    frame_skill_air5_ = pickScaled(skillAir5Dir);
+}
+
+void player_entity::load_skill_defend_frame(const QString& skillDefendFramePath) {
+    QPixmap px(skillDefendFramePath);
+    if (!px.isNull()) {
+        frame_skill_defend_ = px.scaled(QSize(get_width(), get_height()),
+                                Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    }
+}
+
 void player_entity::update_animation(qreal delta_time) {
     if (!sprite_item_) return;
 
@@ -935,8 +1050,9 @@ void player_entity::update_animation(qreal delta_time) {
     }
 
     // 防御
-    else if (is_defending_ && !frame_defend_.isNull()) {
-        state = AnimState::Defend;
+    if (is_defending_ && !frame_defend_.isNull()) {
+        if (is_strengthened()) state = AnimState::Skill_defend;
+        else state = AnimState::Defend;
     }
     // 空中
     else if (!is_on_ground && air_time_ > GameConstants::SHARED_AIR_ALLOWANCE) {
@@ -944,25 +1060,30 @@ void player_entity::update_animation(qreal delta_time) {
         const qreal eps2 = 750.0;
         const qreal eps3 = 200.0;
         if (velocity_y < -eps1 && !frame_air1_.isNull()) {
-            state = AnimState::Air1;
+            if (is_strengthened()) state = AnimState::Skill_air1;
+            else state = AnimState::Air1;
         } else if (velocity_y > eps2 && !frame_air5_.isNull()) {
-            state = AnimState::Air5;
+            if (is_strengthened()) state = AnimState::Skill_air5;
+            else state = AnimState::Air5;
         } else if (velocity_y < -eps3 && !frame_air2_.isNull()) {
-            state = AnimState::Air2;
+            if (is_strengthened()) state = AnimState::Skill_air2;
+            else state = AnimState::Air2;
         } else if (velocity_y > eps3 && !frame_air4_.isNull()) {
-            state = AnimState::Air4;
+            if (is_strengthened()) state = AnimState::Skill_air4;
+            else state = AnimState::Air4;
         } else if (!frame_air3_.isNull()) {
-            state = AnimState::Air3;
+            if (is_strengthened()) state = AnimState::Skill_air3;
+            else state = AnimState::Air3;
         }
     }
     // 地面
     else {
         if (qAbs(velocity_x) > 0.0 && !frames_run_.isEmpty()) {
-            state = AnimState::Run;
-            seq = &frames_run_;
+            if (is_strengthened()) state = AnimState::Skill_run , seq = &frames_skill_run_;
+            else state = AnimState::Run , seq = &frames_run_;
         } else if (!frames_idle_fx_.isEmpty()) {
-            state = AnimState::Idle;
-            seq = &frames_idle_fx_; // 使用待机特效帧序列
+            if (is_strengthened()) state = AnimState::Skill_idle , seq = &frames_idle_;
+            else state = AnimState::Idle , seq = &frames_idle_fx_; // 使用待机特列
         }
     }
 
@@ -978,26 +1099,48 @@ void player_entity::update_animation(qreal delta_time) {
         applySpriteTransform(sprite_item_, frame_defend_, facing_right_, collision_rect_);
         return;
     }
+    if (state == AnimState::Skill_defend) {
+        applySpriteTransform(sprite_item_ , frame_defend_, facing_right_, collision_rect_);
+    }
 
     // 空中状态
     if (state == AnimState::Air1) {
         applyPixmap(frame_air1_);
         return;
     }
+    if (state == AnimState::Skill_air1) {
+        applyPixmap(frame_skill_air1_);
+    }
     if (state == AnimState::Air2) {
         applyPixmap(frame_air2_);
+        return;
+    }
+    if (state == AnimState::Skill_air2) {
+        applyPixmap(frame_skill_air2_);
         return;
     }
     if (state == AnimState::Air3)  {
         applyPixmap(frame_air3_);
         return;
     }
+    if (state == AnimState::Skill_air3) {
+        applyPixmap(frame_skill_air3_);
+        return;
+    }
     if (state == AnimState::Air4) {
         applyPixmap(frame_air4_);
         return;
     }
+    if (state == AnimState::Skill_air4) {
+        applyPixmap(frame_skill_air4_);
+        return;
+    }
     if (state == AnimState::Air5) {
         applyPixmap(frame_air5_);
+        return;
+    }
+    if (state == AnimState::Skill_air5) {
+        applyPixmap(frame_skill_air5_);
         return;
     }
 
@@ -1031,7 +1174,8 @@ QPointF player_entity::attack_fx_local_pos() const {
 // 输入处理
 void player_entity::set_attack_key(bool pressed) {
     if (pressed) {
-        attack();
+        if (get_character_id() == 1 && is_strengthened()) shootBullet();
+        else attack();
     }
 }
 

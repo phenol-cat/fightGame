@@ -1,0 +1,68 @@
+#ifndef BULLET_ENTITY_H
+#define BULLET_ENTITY_H
+
+#include <QGraphicsPixmapItem>
+#include <QTimer>
+#include <QObject>
+#include "character_definition.h"
+#include "player_entity.h"
+
+class player_entity;
+
+class BulletEntity : public QObject, public QGraphicsPixmapItem {
+    Q_OBJECT
+
+public:
+
+    BulletEntity(player_entity* owner, const QPointF& startPos,
+                 const QPointF& direction,
+                 QGraphicsItem* parent = nullptr);
+    ~BulletEntity();
+
+    // 基本信息
+    player_entity* getOwner() const { return owner_; }
+    int getDamage() const { return damage_; }
+    qreal getSpeed() const { return speed_; }
+    qreal getRange() const { return max_range_; }
+
+    // 子弹控制
+    void launch();
+    void explode();
+    void destroy();
+
+    // 碰撞检测
+    QRectF getHitbox() const;
+
+    signals:
+    void bulletHit(player_entity* target, int damage);
+    void bulletExpired(BulletEntity* bullet);
+    void bulletExploded(const QPointF& position);
+
+private slots:
+    void updatePosition();
+
+private:
+    void initBullet();
+    void updateVisual();
+    bool checkCollision();
+    void handleCollision(player_entity* target);
+    void applyHoming();
+
+    player_entity* owner_;
+    QPointF direction_;
+    QPointF velocity_;
+    qreal speed_;
+    qreal max_range_;
+    qreal traveled_distance_;
+    int damage_;
+    bool is_active_;
+
+    // 特殊效果属性
+    qreal explosion_radius_;     // 爆炸半径
+    int pierce_count_;           // 穿透次数
+    QVector<player_entity*> hit_targets_; // 已命中的目标
+
+    QTimer* update_timer_;
+};
+
+#endif // BULLET_ENTITY_H

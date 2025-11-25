@@ -569,6 +569,7 @@ void main_window::check_attack_collisions() {
 
         if (attack_hitbox.intersects(target_collision_rect)) {
             target->take_damage(attacker->get_attack_damage());
+            if (attacker->get_character_id() == 1) attacker->gain_energy();
             // 标记本次攻击已造成伤害
             attacker->mark_damage_dealt_this_attack();
         }

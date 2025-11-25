@@ -7,12 +7,25 @@
 #include <QPixmap>
 #include "character_definition.h"
 #include "../common/game_config.h"
+#include "bullet_entity.h"
+#include <QTimer>
+#include <QObject>
 
-class player_entity : public QGraphicsRectItem {
+class BulletEntity;
+
+class player_entity : public QObject , public QGraphicsRectItem {
+    Q_OBJECT
+
 public:
     // 枚举类型定义
-    enum class AnimKind {None, Attack, Run, Idle, Defend, Air1, Air2, Air3, Air4, Air5};
-    enum class AnimState {None, Attack, Run, Idle, Defend, Air1, Air2, Air3, Air4, Air5};
+    enum class AnimKind {
+        None, Attack, Run, Idle, Defend, Air1, Air2, Air3, Air4, Air5,
+        Skill , Skill_run , Skill_idle , Skill_defend , Skill_air1 , Skill_air2 , Skill_air3 , Skill_air4 , Skill_air5
+    };
+    enum class AnimState {
+        None, Attack, Run, Idle, Defend, Air1, Air2, Air3, Air4, Air5,
+        Skill , Skill_run , Skill_idle , Skill_defend , Skill_air1 , Skill_air2 , Skill_air3 , Skill_air4 , Skill_air5
+    };
 
     // 构造函数
     player_entity(qreal x, qreal y, int characterId, QGraphicsItem *parent = nullptr);
@@ -55,12 +68,16 @@ public:
     void use_skill();
     void set_defend(bool defending);
     void set_invincible(bool invincible);
+    void strengthen();
+    void gain_energy();
     bool is_attacking() const { return is_attacking_; }
     bool is_dashing() const { return is_dashing_; }
     bool is_using_skill() const{ return using_skill;}
     bool is_defending() const { return is_defending_; }
     bool is_in_hit_stun() const { return hit_stun_timer_ > 0.0; }
     bool is_invincible() const { return is_invincible_ ;}
+    bool is_locked() const{ return skill_locked_;}
+    bool is_strengthened() const{ return strengthened;}
 
     // 攻击伤害判定
     bool can_deal_damage_this_attack() const;
@@ -68,6 +85,11 @@ public:
     int get_attack_damage() const { return attack_damage_; }
     bool can_deal_damage_this_skill() const;
     void mark_damage_dealt_this_skill();
+
+    //子弹相关
+    void shootBullet();
+    QVector<BulletEntity*> getActiveBullets() const { return active_bullets_; }
+
 
     // 物理和状态更新
     void update_physics(qreal delta_time);
@@ -85,6 +107,16 @@ public:
     // 加载攻击特效序列（用于代替攻击框）
     void load_attack_fx_sequence(const QStringList &fxFrames);
     void load_defend_frame(const QString& defendFramePath);
+    // 添加强化动画加载方法
+    void load_skill_animations(const QStringList &skillIdle,
+                              const QStringList &skillRun,
+                              const QStringList &skillAttack);
+    void load_skill_air_frames(const QString& skillAir1Dir,
+                              const QString& skillAir2Dir,
+                              const QString& skillAir3Dir,
+                              const QString& skillAir4Dir,
+                              const QString& skillAir5Dir);
+    void load_skill_defend_frame(const QString& skillDefendFramePath);
     // 输入处理
     void set_attack_key(bool pressed);
     void set_dash_key(bool pressed);
@@ -122,6 +154,9 @@ public:
     // 获取当前动画状态
     AnimState getCurrentAnimState() const { return last_anim_state_; }
 
+signals:
+    void bulletFired(BulletEntity* bullet);
+
 protected:
     // 物理状态
     bool is_on_ground = false;
@@ -130,6 +165,11 @@ protected:
     qreal velocity_y = 0.0;
     qreal acceleration_x = 0.0;
     qreal acceleration_y = 0.0;
+
+private slots :
+    void handleBulletExpired(BulletEntity* bullet);
+    void handleBulletHit(player_entity* target, int damage);
+    void handleBulletExploded(const QPointF& position);
 
 private:
     // 初始化
@@ -165,6 +205,8 @@ private:
     bool has_dealt_damage_this_attack_ = false;
     bool is_invincible_ = false;
     bool has_dealt_damage_this_skill_ = false;
+    bool skill_locked_ = false;
+    bool strengthened = false;
 
     // 计时器
     qreal attack_timer_ = 0.0;
@@ -197,6 +239,11 @@ private:
     bool is_energy_recovery_disabled_ = false;
     qreal attack_disable_timer_ = 0.0;
     qreal energy_recovery_disable_timer_ = 0.0;
+    int attack_energy_ = 0;
+
+    //子弹管理
+    QVector<BulletEntity*> active_bullets_;
+    void cleanupBullets();
 
     // 输入状态
     bool is_jump_key_held = false;
@@ -223,6 +270,16 @@ private:
     QPixmap frame_air3_;
     QPixmap frame_air4_;
     QPixmap frame_air5_;
+    // 添加强化动画帧存储
+    QVector<QPixmap> frames_skill_idle_;
+    QVector<QPixmap> frames_skill_run_;
+    QVector<QPixmap> frames_skill_attack_;
+    QPixmap frame_skill_defend_;
+    QPixmap frame_skill_air1_;
+    QPixmap frame_skill_air2_;
+    QPixmap frame_skill_air3_;
+    QPixmap frame_skill_air4_;
+    QPixmap frame_skill_air5_;
 
     // 独立的攻击动画计时器
     qreal body_attack_anim_timer_ = 0.0;

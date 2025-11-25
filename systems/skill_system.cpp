@@ -107,7 +107,6 @@ QPainterPath SkillManager::drawSkillHitbox(player_entity *User) {
 
     QPainterPath path;
 
-    QPainterPath hitbox = QPainterPath();
     switch (id) {
         case 0: { // 藏狐嘤嘤 - 全屏范围
             // 使用游戏常量获取场景尺寸
@@ -120,7 +119,7 @@ QPainterPath SkillManager::drawSkillHitbox(player_entity *User) {
             break;
         }
         case 1:
-            //TODO 其他角色的技能范围
+            //向日葵女皇的技能范围
             break;
         case 2: {
             // 高雅人士 - 分身技能范围
@@ -139,14 +138,13 @@ QPainterPath SkillManager::drawSkillHitbox(player_entity *User) {
             // TODO
             break;
         case 4:
-           hitbox.addRect(User->mapToScene(User->get_collision_rect()).boundingRect());
+            path.addRect(User->mapToScene(User->get_collision_rect()).boundingRect());
             break;
         default:
             break;
     }
 
     return path;
-    return hitbox;
 }
 
 void SkillManager::skillEffect(player_entity *User, player_entity *target) {
@@ -189,7 +187,9 @@ void SkillManager::skillEffect(player_entity *User, player_entity *target) {
             break;
         }
         case 1:
-            //TODO 其他角色的技能效果
+            //向日葵女皇的技能  - “女皇加冕"
+            if (User->is_strengthened()) return;
+            User->strengthen();
             break;
         case 2: { // 高雅人士 - 幻影分身 + 控制倒置
             // 检查该玩家是否已经有活跃的分身
@@ -241,7 +241,7 @@ bool SkillManager::successfulRelease(player_entity *User, player_entity *target)
         case 0:
             return true;
         case 1:
-            return false;
+            return true;
         case 2:
             return true; // 高雅人士技能直接成功
         case 3:

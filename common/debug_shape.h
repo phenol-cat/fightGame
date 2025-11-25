@@ -22,11 +22,11 @@ public:
 
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *) override {
         // 设置画笔和画刷
-        // painter->setPen(QPen(color_, 2));
-        // painter->setBrush(QBrush(color_.lighter(150)));
-        //
-        // 绘制路径
-        // painter->drawPath(shape_path_);
+        //painter->setPen(QPen(color_, 2));
+        //painter->setBrush(QBrush(color_.lighter(150)));
+
+        //绘制路径
+        //painter->drawPath(shape_path_);
     }
 
 private:

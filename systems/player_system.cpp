@@ -21,6 +21,15 @@ struct CharacterSprites {
     QString air4Frame;
     QString air5Frame;
     QString defendFrame;
+    QStringList skillFrame;
+    QStringList skillIdleFrames;
+    QStringList skillRunFrames;
+    QString skillAir1Frame;
+    QString skillAir2Frame;
+    QString skillAir3Frame;
+    QString skillAir4Frame;
+    QString skillAir5Frame;
+    QString skillDefendFrame;
 };
 
 // 全局缓存，避免重复加载
@@ -65,6 +74,14 @@ static CharacterSprites loadCharacterSprites(int charId) {
     sprites.air4Frame = loadSingleFrame("air4");
     sprites.air5Frame = loadSingleFrame("air5");
     sprites.defendFrame = loadSingleFrame("defend");
+    sprites.skillIdleFrames = loadFrameList("skill_idle");
+    sprites.skillRunFrames = loadFrameList("skill_run");
+    sprites.skillAir1Frame = loadSingleFrame("skill_air1");
+    sprites.skillAir2Frame = loadSingleFrame("skill_air2");
+    sprites.skillAir3Frame = loadSingleFrame("skill_air3");
+    sprites.skillAir4Frame = loadSingleFrame("skill_air4");
+    sprites.skillAir5Frame = loadSingleFrame("skill_air5");
+    sprites.skillDefendFrame = loadSingleFrame("skill_defend");
     // 存入缓存
     s_characterSpriteCache[charId] = sprites;
     return sprites;
@@ -80,10 +97,22 @@ static void loadSpritesFor(player_entity* p, int charId) {
         sprites.runFrames,
         sprites.attackFrames
     );
+    if (!sprites.skillIdleFrames.isEmpty() ||
+     !sprites.skillRunFrames.isEmpty() ||
+     !sprites.attackFrames.isEmpty()) {
+        p->load_skill_animations(
+            sprites.skillIdleFrames,
+            sprites.skillRunFrames,
+            sprites.attackFrames
+        );
+     }
 
     // 加载防御
     if (!sprites.defendFrame.isEmpty()) {
         p->load_defend_frame(sprites.defendFrame);
+    }
+    if (!sprites.skillDefendFrame.isEmpty()) {
+        p->load_skill_defend_frame(sprites.skillDefendFrame);
     }
 
     // 加载空中帧
@@ -94,6 +123,13 @@ static void loadSpritesFor(player_entity* p, int charId) {
         QFileInfo(sprites.air4Frame).path(),
         QFileInfo(sprites.air5Frame).path()
     );
+    p->load_skill_air_frames(
+        QFileInfo(sprites.skillAir1Frame).path(),
+        QFileInfo(sprites.skillAir2Frame).path(),
+        QFileInfo(sprites.skillAir3Frame).path(),
+        QFileInfo(sprites.skillAir4Frame).path(),
+        QFileInfo(sprites.skillAir5Frame).path()
+        );
     p->load_attack_fx_sequence(sprites.attackFxFrames);
 }
 
