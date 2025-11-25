@@ -26,6 +26,7 @@ struct CharacterSprites {
     QStringList skillFrame;
     QStringList skillIdleFrames;
     QStringList skillRunFrames;
+    QStringList skillAttackFrames;
     QString skillAir1Frame;
     QString skillAir2Frame;
     QString skillAir3Frame;
@@ -80,6 +81,7 @@ static CharacterSprites loadCharacterSprites(int charId) {
     sprites.defendFrame = loadSingleFrame("defend");
     sprites.skillIdleFrames = loadFrameList("skill_idle");
     sprites.skillRunFrames = loadFrameList("skill_run");
+    sprites.skillAttackFrames = loadFrameList("skill_attack");
     sprites.skillAir1Frame = loadSingleFrame("skill_air1");
     sprites.skillAir2Frame = loadSingleFrame("skill_air2");
     sprites.skillAir3Frame = loadSingleFrame("skill_air3");
@@ -103,11 +105,11 @@ static void loadSpritesFor(player_entity* p, int charId) {
     );
     if (!sprites.skillIdleFrames.isEmpty() ||
      !sprites.skillRunFrames.isEmpty() ||
-     !sprites.attackFrames.isEmpty()) {
+     !sprites.skillAttackFrames.isEmpty()) {
         p->load_skill_animations(
             sprites.skillIdleFrames,
             sprites.skillRunFrames,
-            sprites.attackFrames
+            sprites.skillAttackFrames
         );
      }
 

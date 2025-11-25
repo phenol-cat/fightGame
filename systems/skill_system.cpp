@@ -142,7 +142,7 @@ QPainterPath SkillManager::drawSkillHitbox(player_entity *User) {
         case 3:
             // 择玉鹿 - 大山技能范围
             if (mountains_.contains(User) && mountains_[User].is_active) {
-                QRectF mountain_rect = mountains_[User].rect_item->mapToScene(mountains_[User].rect_item->boundingRect()).boundingRect();
+                QRectF mountain_rect = mountains_[User].pixmap_item->mapToScene(mountains_[User].pixmap_item->boundingRect()).boundingRect();
                 path.addRect(mountain_rect);
             }
             break;
@@ -614,29 +614,40 @@ void SkillManager::createMountain(player_entity* user, player_entity* target) {
 
     // 计算大山初始位置：在目标正上方
     QRectF target_rect = target->mapToScene(target->get_collision_rect()).boundingRect();
-    qreal mountain_x = target_rect.center().x() - Mountain::WIDTH / 2;
-    qreal mountain_y = target_rect.top() - Mountain::HEIGHT - 50; // 在目标上方50像素
+    qreal mountain_x = target_rect.center().x() - Mountain::WIDTH / 2 + target_rect.width() / 2;
+    qreal mountain_y = target_rect.top() - Mountain::HEIGHT - 200;
 
-    // 创建大山图形（绿色矩形）
-    mountain.rect_item = new QGraphicsRectItem(0, 0, Mountain::WIDTH, Mountain::HEIGHT);
-    mountain.rect_item->setPos(mountain_x, mountain_y);
-    mountain.rect_item->setBrush(QBrush(QColor(0, 150, 0, 200))); // 半透明绿色
-    mountain.rect_item->setPen(QPen(Qt::darkGreen, 2));
-    mountain.rect_item->setZValue(10); // 确保在玩家上方
+    // 创建大山图片项
+    QPixmap mountainPixmap(":/characters/3/skill_mountain/0.png");
+    if (mountainPixmap.isNull()) {
+        qDebug() << "Failed to load mountain image!";
+        return;
+    }
+
+    // 缩放图片到合适尺寸
+    mountainPixmap = mountainPixmap.scaled(Mountain::WIDTH, Mountain::HEIGHT,
+                                         Qt::KeepAspectRatio, Qt::SmoothTransformation);
+
+    mountain.pixmap_item = new QGraphicsPixmapItem(mountainPixmap);
+    mountain.pixmap_item->setPos(mountain_x, mountain_y);
+    mountain.pixmap_item->setZValue(10);
+
+    // 设置透明度
+    mountain.pixmap_item->setOpacity(0.7);
 
     // 添加到场景
     if (user->scene()) {
-        user->scene()->addItem(mountain.rect_item);
+        user->scene()->addItem(mountain.pixmap_item);
     }
 
-    qDebug() << "择玉鹿召唤大山，目标玩家:" << target->get_character_id();
+    qDebug() << "择玉鹿召唤图片大山，目标玩家:" << target->get_character_id();
 }
 
 void SkillManager::updateMountain(player_entity* user, qreal delta_time) {
     if (!mountains_.contains(user)) return;
 
     Mountain& mountain = mountains_[user];
-    if (!mountain.is_active || !mountain.rect_item || !mountain.target) {
+    if (!mountain.is_active || !mountain.pixmap_item || !mountain.target) {
         removeMountain(user);
         return;
     }
@@ -658,7 +669,7 @@ void SkillManager::updateMountain(player_entity* user, qreal delta_time) {
             applyMountainEffect(mountain.target);
 
             // 应用持续debuff
-            QRectF mountain_rect = mountain.rect_item->mapToScene(mountain.rect_item->boundingRect()).boundingRect();
+            QRectF mountain_rect = mountain.pixmap_item->mapToScene(mountain.pixmap_item->boundingRect()).boundingRect();
             QRectF target_rect = mountain.target->mapToScene(mountain.target->get_collision_rect()).boundingRect();
 
             bool overlapping = mountain_rect.intersects(target_rect);
@@ -689,7 +700,7 @@ void SkillManager::updateMountain(player_entity* user, qreal delta_time) {
     }
 
     // 保存前一帧的底部位置
-    QRectF prev_mountain_rect = mountain.rect_item->mapToScene(mountain.rect_item->boundingRect()).boundingRect();
+    QRectF prev_mountain_rect = mountain.pixmap_item->mapToScene(mountain.pixmap_item->boundingRect()).boundingRect();
     qreal previous_bottom = prev_mountain_rect.bottom();
 
     // 应用重力
@@ -701,11 +712,11 @@ void SkillManager::updateMountain(player_entity* user, qreal delta_time) {
     }
 
     // 更新大山位置
-    qreal new_x = mountain.rect_item->x();
-    qreal new_y = mountain.rect_item->y() + mountain.velocity_y * delta_time;
-    mountain.rect_item->setPos(new_x, new_y);
+    qreal new_x = mountain.pixmap_item->x();
+    qreal new_y = mountain.pixmap_item->y() + mountain.velocity_y * delta_time;
+    mountain.pixmap_item->setPos(new_x, new_y);
 
-    QRectF mountain_rect = mountain.rect_item->mapToScene(mountain.rect_item->boundingRect()).boundingRect();
+    QRectF mountain_rect = mountain.pixmap_item->mapToScene(mountain.pixmap_item->boundingRect()).boundingRect();
     QRectF target_rect = mountain.target->mapToScene(mountain.target->get_collision_rect()).boundingRect();
 
     // 首次伤害检测
@@ -746,10 +757,10 @@ void SkillManager::updateMountain(player_entity* user, qreal delta_time) {
 
             // 调整大山位置，使其刚好压在目标上方
             qreal mountain_adjusted_y = target_new_y + target_rect.height() - mountain_rect.height();
-            mountain.rect_item->setPos(mountain_rect.x(), mountain_adjusted_y);
+            mountain.pixmap_item->setPos(mountain_rect.x(), mountain_adjusted_y);
 
             // 更新大山矩形
-            mountain_rect = mountain.rect_item->mapToScene(mountain.rect_item->boundingRect()).boundingRect();
+            mountain_rect = mountain.pixmap_item->mapToScene(mountain.pixmap_item->boundingRect()).boundingRect();
 
             qDebug() << "目标在地面上，调整大山位置避免穿透";
         }
@@ -810,7 +821,7 @@ bool SkillManager::checkMountainGroundCollision(Mountain& mountain, const QRectF
 
                 // 修正位置，确保大山刚好在地面上方
                 qreal corrected_y = platform_rect.top() - mountain_rect.height();
-                mountain.rect_item->setPos(mountain_rect.x(), corrected_y);
+                mountain.pixmap_item->setPos(mountain_rect.x(), corrected_y);
                 return true;
             }
         }
@@ -864,17 +875,17 @@ void SkillManager::removeMountain(player_entity* user) {
         mountain.target->set_mountain_debuff(false, false, false, 0.0);
     }
 
-    // 移除图形
-    if (mountain.rect_item) {
-        if (mountain.rect_item->scene()) {
-            mountain.rect_item->scene()->removeItem(mountain.rect_item);
+    // 移除图形（图片项）
+    if (mountain.pixmap_item) {  // 修改这里
+        if (mountain.pixmap_item->scene()) {  // 修改这里
+            mountain.pixmap_item->scene()->removeItem(mountain.pixmap_item);  // 修改这里
         }
-        delete mountain.rect_item;
-        mountain.rect_item = nullptr;
+        delete mountain.pixmap_item;  // 修改这里
+        mountain.pixmap_item = nullptr;  // 修改这里
     }
 
     mountains_.remove(user);
-    qDebug() << "大山消失，debuff已清理";
+    qDebug() << "图片大山消失，debuff已清理";
 }
 
 void SkillManager::applyMountainEffect(player_entity* target) {

@@ -116,7 +116,7 @@ private:
 
     // 大山结构
     struct Mountain {
-        QGraphicsRectItem* rect_item = nullptr;
+        QGraphicsPixmapItem* pixmap_item = nullptr;
         player_entity* target = nullptr;
         player_entity* owner = nullptr;
         qreal velocity_y = 0.0;
@@ -134,8 +134,8 @@ private:
         static constexpr qreal DURATION = 10.0;
         static constexpr qreal GRAVITY = 2000.0;
         static constexpr qreal INITIAL_VELOCITY = 0.0;
-        static constexpr qreal WIDTH = 200.0;
-        static constexpr qreal HEIGHT = 150.0;
+        static constexpr qreal WIDTH = 600.0;
+        static constexpr qreal HEIGHT = 450.0;
         static constexpr qreal MAX_VELOCITY = 1200.0; // 速度上限
 
         // debuff配置

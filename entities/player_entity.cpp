@@ -1129,7 +1129,7 @@ void player_entity::update_hit_animation(qreal delta_time) {
         return;
     }
 
-    // 获取可用的受击动画帧
+    // 获取可用的受击动画帧 - 根据强化状态选择
     const QVector<QPixmap>* hit_frames = nullptr;
     if (is_strengthened() && !frames_skill_hit_.isEmpty()) {
         hit_frames = &frames_skill_hit_;

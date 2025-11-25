@@ -73,7 +73,21 @@
         <file alias="1/attack/8.png">assets/characters/1/attack/8.png</file>
         <file alias="1/attack/9.png">assets/characters/1/attack/9.png</file>
 
+        <file alias="1/skill_attack/0.png">assets/characters/1/skill_attack/0.png</file>
+        <file alias="1/skill_attack/1.png">assets/characters/1/skill_attack/1.png</file>
+        <file alias="1/skill_attack/2.png">assets/characters/1/skill_attack/2.png</file>
+        <file alias="1/skill_attack/3.png">assets/characters/1/skill_attack/3.png</file>
+        <file alias="1/skill_attack/4.png">assets/characters/1/skill_attack/4.png</file>
+        <file alias="1/skill_attack/5.png">assets/characters/1/skill_attack/5.png</file>
+        <file alias="1/skill_attack/6.png">assets/characters/1/skill_attack/6.png</file>
+        <file alias="1/skill_attack/7.png">assets/characters/1/skill_attack/7.png</file>
+        <file alias="1/skill_attack/8.png">assets/characters/1/skill_attack/8.png</file>
+        <file alias="1/skill_attack/9.png">assets/characters/1/skill_attack/9.png</file>
+        <file alias="1/skill_attack/10.png">assets/characters/1/skill_attack/10.png</file>
+        <file alias="1/skill_attack/11.png">assets/characters/1/skill_attack/11.png</file>
+
         <file alias="1/attacked/0.png">assets/characters/1/attacked/0.png</file>
+        <file alias="1/skill_attacked/0.png">assets/characters/1/skill_attacked/0.png</file>
 
         <file alias="1/attackFx/0.png">assets/characters/1/attackFx/0.png</file>
         <file alias="1/attackFx/1.png">assets/characters/1/attackFx/1.png</file>
@@ -161,6 +175,8 @@
         <file alias="3/attack/4.png">assets/characters/3/attack/4.png</file>
 
         <file alias="3/attacked/0.png">assets/characters/3/attacked/0.png</file>
+
+        <file alias="3/skill_mountain/0.png">assets/characters/3/skill_mountain/0.png</file>
 
         <file alias="3/idle/0.png">assets/characters/3/idle/0.png</file>
 
