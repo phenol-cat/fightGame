@@ -685,7 +685,7 @@ void main_window::update_single_health_bar(PlayerManager::PlayerId player_id, He
     int target_health = health_percent * 100;
     widget->setTargetHealth(target_health);
 
-    bool is_low_health = health_percent < 0.3f;
+    bool is_low_health = health_percent < 0.2f;
 
     // 获取血条是否反转的信息
     bool inverted = (player_id == PlayerManager::PlayerId::Player2);
@@ -717,7 +717,7 @@ void main_window::update_single_health_bar(PlayerManager::PlayerId player_id, He
 }
 
 QString main_window::create_health_bar_style(const QColor& main_color, bool is_low_health, bool inverted) {
-    const QColor chunk_color = is_low_health ? QColor(255, 180, 0) : main_color;
+    const QColor chunk_color = is_low_health ? QColor(220, 20, 60) : main_color;
     QColor glow_color = chunk_color.lighter(150);
     QColor dark_color = chunk_color.darker(120);
 
