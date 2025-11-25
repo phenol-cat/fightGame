@@ -131,6 +131,13 @@ private:
     // 平台颜色管理
     QVector<Platform*> floating_platforms_;
     QMap<Platform*, QColor> original_platform_colors_;
+
+    // 背景管理
+    int default_background_id_ = 1;  // 默认背景ID (与菜单保持一致)
+
+    // 追踪技能状态（用于检测技能结束）
+    bool p1_was_using_skill_ = false;
+    bool p2_was_using_skill_ = false;
 };
 
 #endif

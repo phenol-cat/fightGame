@@ -2,6 +2,7 @@
     <qresource prefix="/backgrounds">
         <file alias="0.png">assets/backgrounds/0.png</file>
         <file alias="1.png">assets/backgrounds/1.png</file>
+        <file alias="2.png">assets/backgrounds/2.png</file>
     </qresource>
 
     <qresource prefix="/fonts">

@@ -147,11 +147,17 @@ bool SkillManager::successfulRelease(player_entity *User, player_entity *target)
 void SkillManager::checkSkill(player_entity *User, player_entity *target) {
     if (!User || !target || !User->is_using_skill() || target->is_dead()) return;
 
+    // 检查该玩家的技能效果是否已经应用过
+    if (skill_effect_applied_.contains(User)) {
+        return;  // 已经应用过，不再重复应用
+    }
+
     // 对于全屏技能，直接应用效果，无需碰撞检测
     int skillId = User->get_character_id();
 
     if (skillId == 0) {
         skillEffect(User, target);
+        skill_effect_applied_.insert(User);  // 标记已应用
     } else {
         QPainterPath skill_hitbox = drawSkillHitbox(User);
         QPainterPath target_collision_rect;
@@ -159,10 +165,18 @@ void SkillManager::checkSkill(player_entity *User, player_entity *target) {
 
         if (skill_hitbox.intersects(target_collision_rect)) {
             skillEffect(User, target);
+            skill_effect_applied_.insert(User);  // 标记已应用
         }
         if (successfulRelease(User, target)) {
             skillEffect(User, target);
+            skill_effect_applied_.insert(User);  // 标记已应用
         }
+    }
+}
+
+void SkillManager::resetSkillEffect(player_entity *User) {
+    if (User) {
+        skill_effect_applied_.remove(User);
     }
 }
 

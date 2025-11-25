@@ -10,12 +10,25 @@ main_menu::main_menu(QObject *parent)
     : QGraphicsScene(parent) {
     setSceneRect(0, 0, GameConstants::UI_SCENE_WIDTH, GameConstants::UI_SCENE_HEIGHT);
 
-    // Create gradient background
-    QLinearGradient gradient(0, 0, 0, GameConstants::UI_SCENE_HEIGHT);
-    gradient.setColorAt(0, QColor(15, 20, 35));      // Dark blue-grey at top
-    gradient.setColorAt(0.5, QColor(25, 30, 45));    // Slightly lighter in middle
-    gradient.setColorAt(1, QColor(10, 15, 25));      // Darker at bottom
-    setBackgroundBrush(QBrush(gradient));
+    // Load and set background image
+    QPixmap backgroundPixmap(":/backgrounds/1.png");
+    if (!backgroundPixmap.isNull()) {
+        // Scale background to fit scene
+        QPixmap scaledBackground = backgroundPixmap.scaled(
+            GameConstants::UI_SCENE_WIDTH,
+            GameConstants::UI_SCENE_HEIGHT,
+            Qt::IgnoreAspectRatio,
+            Qt::SmoothTransformation
+        );
+        setBackgroundBrush(QBrush(scaledBackground));
+    } else {
+        // Fallback to gradient if image fails to load
+        QLinearGradient gradient(0, 0, 0, GameConstants::UI_SCENE_HEIGHT);
+        gradient.setColorAt(0, QColor(15, 20, 35));
+        gradient.setColorAt(0.5, QColor(25, 30, 45));
+        gradient.setColorAt(1, QColor(10, 15, 25));
+        setBackgroundBrush(QBrush(gradient));
+    }
 
     init_ui();
 }

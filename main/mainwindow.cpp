@@ -202,7 +202,9 @@ void main_window::initialize_scene() {
     game_scene_ = new QGraphicsScene(this);
     game_scene_->setSceneRect(0, 0, GameConstants::SCENE_WIDTH, GameConstants::SCENE_HEIGHT);
 
-    QPixmap bg(":/backgrounds/0.png");
+    // 使用与菜单一致的默认背景
+    QString bgPath = QString(":/backgrounds/%1.png").arg(default_background_id_);
+    QPixmap bg(bgPath);
     if (!bg.isNull()) {
         // 直接缩放图片到场景大小（16:9）
         bg = bg.scaled(GameConstants::SCENE_WIDTH, GameConstants::SCENE_HEIGHT,
@@ -278,6 +280,10 @@ void main_window::cleanup_game_environment() {
 
     // 重置游戏激活状态
     game_active_ = false;
+
+    // 重置技能追踪状态
+    p1_was_using_skill_ = false;
+    p2_was_using_skill_ = false;
 
     // 重置血条和精力条（如果存在）
     if (health_energy_1_) {
@@ -388,11 +394,17 @@ void main_window::onChangeBackground(int backgroundId) {
     QString backgroundPath;
 
     switch(backgroundId) {
+        case 0:
+            backgroundPath = ":/backgrounds/0.png";
+            break;
         case 1: // 藏狐嘤嘤技能背景
             backgroundPath = ":/backgrounds/1.png";
             break;
+        case 2: // 默认背景
+            backgroundPath = ":/backgrounds/2.png";
+            break;
         default:
-            backgroundPath = ":/backgrounds/0.png";
+            backgroundPath = QString(":/backgrounds/%1.png").arg(default_background_id_);
     }
 
     QPixmap bg(backgroundPath);
@@ -413,7 +425,7 @@ void main_window::onChangeBackground(int backgroundId) {
 }
 
 void main_window::onRestoreBackground() {
-    onChangeBackground(0);
+    onChangeBackground(default_background_id_);
 }
 
 void main_window::onShowSkillEffect(int playerId, int skillType) {
@@ -468,11 +480,28 @@ void main_window::game_loop() {
         player_entity* p1 = player_manager_->player1();
         player_entity* p2 = player_manager_->player2();
 
-        if (p1 && p1->is_using_skill()) {
-            skill_manager_->checkSkill(p1, p2);
+        if (p1) {
+            bool p1_using_skill = p1->is_using_skill();
+            if (p1_using_skill) {
+                skill_manager_->checkSkill(p1, p2);
+            }
+            // 检测技能结束
+            if (p1_was_using_skill_ && !p1_using_skill) {
+                skill_manager_->resetSkillEffect(p1);
+            }
+            p1_was_using_skill_ = p1_using_skill;
         }
-        if (p2 && p2->is_using_skill()) {
-            skill_manager_->checkSkill(p2, p1);
+
+        if (p2) {
+            bool p2_using_skill = p2->is_using_skill();
+            if (p2_using_skill) {
+                skill_manager_->checkSkill(p2, p1);
+            }
+            // 检测技能结束
+            if (p2_was_using_skill_ && !p2_using_skill) {
+                skill_manager_->resetSkillEffect(p2);
+            }
+            p2_was_using_skill_ = p2_using_skill;
         }
     }
 

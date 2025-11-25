@@ -36,9 +36,11 @@ private:
     void init_ui();
     void create_title();
     void create_character_selection();
+    void create_avatar_frames();  // 创建头像框
     void create_buttons();
     void update_player_display();  // 更新玩家显示
     void update_character_display(); // 更新角色显示
+    void update_avatar_frames();  // 更新头像框
     void switch_to_player(int player); // 切换到指定玩家
 
     QGraphicsTextItem *title_text_ = nullptr;
@@ -58,6 +60,12 @@ private:
     int current_player_selecting_ = 0;
     QGraphicsTextItem *player_labels_[2];
     bool player_confirmed_[2] = {false, false};  // 记录玩家确认状态
+
+    // Avatar frames
+    QGraphicsRectItem *avatar_frames_[2] = {nullptr, nullptr};  // 头像框边框
+    QGraphicsPixmapItem *avatar_images_[2] = {nullptr, nullptr};  // 头像图片
+    QGraphicsTextItem *avatar_labels_[2] = {nullptr, nullptr};  // 头像框标签
+    QGraphicsTextItem *avatar_character_names_[2] = {nullptr, nullptr};  // 选中角色名称
 
     QGraphicsRectItem *start_button_ = nullptr;
     QGraphicsTextItem *start_text_ = nullptr;
