@@ -515,6 +515,9 @@ void main_window::game_loop() {
             if (p2) {
                 skill_manager_->updateShadowClones(p2);
             }
+
+            // 新增：更新持续伤害效果（包括钢铁之躯冲撞）
+            skill_manager_->updateContinuousEffects(DELTA_TIME);
         }
 
         update_health_bars();

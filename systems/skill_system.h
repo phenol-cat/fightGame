@@ -74,6 +74,9 @@ public:
     // 控制倒置相关方法
     bool isControlInverted(player_entity* target) const;
 
+    // 添加持续伤害更新方法
+    void updateContinuousEffects(qreal delta_time);
+
 signals:
     // 信号：更换背景图片
     void changeBackground(int backgroundId);
@@ -104,6 +107,13 @@ private:
         player_entity* target = nullptr;
     };
 
+    // 钢铁之躯冲撞伤害状态
+    struct SteelBodyChargeState {
+        bool active = false;
+        qreal damage_timer = 0.0;
+        static constexpr qreal DAMAGE_INTERVAL = 0.2; // 每0.2秒造成一次伤害
+    };
+
     // 存储技能持续时间
     qreal skill_duration_ = 5.0;
     // 存储被禁用的对手指针
@@ -118,12 +128,19 @@ private:
     // 控制倒置状态管理
     QMap<player_entity*, ControlInversionState> control_inversion_states_;
 
+    // 钢铁之躯冲撞状态管理
+    QMap<player_entity*, SteelBodyChargeState> steel_body_charge_states_;
+
     PlayerManager* player_manager_ = nullptr;
 
     // 控制倒置相关方法
     void applyControlInversion(player_entity* target);
     void removeControlInversion(player_entity* target);
     void updateControlInversion(qreal delta_time);
+
+    // 钢铁之躯冲撞伤害检测
+    void updateSteelBodyCharge(player_entity* user, player_entity* target, qreal delta_time);
+
     // 追踪技能是否已经触发效果（防止重复触发）
     QSet<player_entity*> skill_effect_applied_;
 };

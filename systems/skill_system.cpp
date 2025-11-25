@@ -6,6 +6,7 @@
 #include "../common/debug_shape.h"
 #include <QTimer>
 #include <QGraphicsScene>
+#include <QDebug>
 
 // ShadowClone 实现
 ShadowClone::ShadowClone(player_entity* owner, const QPointF& offset, QGraphicsItem* parent)
@@ -98,6 +99,9 @@ SkillManager::SkillManager(QObject *parent): QObject(parent) {
     restore_timer_ = new QTimer(this);
     restore_timer_->setSingleShot(true);
     connect(restore_timer_, &QTimer::timeout, this, &SkillManager::restoreOpponentState);
+
+    // 初始化状态映射
+    steel_body_charge_states_.clear();
 }
 
 QPainterPath SkillManager::drawSkillHitbox(player_entity *User) {
@@ -187,7 +191,7 @@ void SkillManager::skillEffect(player_entity *User, player_entity *target) {
             break;
         }
         case 1:
-            //向日葵女皇的技能  - “女皇加冕"
+            //向日葵女皇的技能  - "女皇加冕"
             if (User->is_strengthened()) return;
             User->strengthen();
             break;
@@ -213,23 +217,20 @@ void SkillManager::skillEffect(player_entity *User, player_entity *target) {
         case 3:
             // TODO
             break;
-        case 4:
+        case 4: {
             User->set_v_x(User->is_facing_right() ? dash_velocity : -dash_velocity);
-            // 重置垂直速度，确保冲刺是水平的
             User->set_v_y(0.0);
-            // 冲刺期间重置其他可能影响速度的物理量
             User->set_acc_x(0.0);
-            //设置无敌状态
             User->set_invincible(true);
-            if (User->can_deal_damage_this_skill()) {
-                QPainterPath me = drawSkillHitbox(User) , other;
-                other.addRect(target->mapToScene(target->get_collision_rect()).boundingRect());
-                if (me.intersects(other)) {
-                    target->take_damage(User->get_attack_damage());
-                    User->mark_damage_dealt_this_skill();
-                }
-            }
+
+            // 初始化钢铁之躯冲撞状态
+            SteelBodyChargeState& charge_state = steel_body_charge_states_[User];
+            charge_state.active = true;
+            charge_state.damage_timer = 0.0;
+
+            qDebug() << "钢铁之躯冲撞技能激活，开始持续伤害检测";
             break;
+        }
         default:
             break;
     }
@@ -279,10 +280,17 @@ void SkillManager::checkSkill(player_entity *User, player_entity *target) {
             skillEffect(User, target);
             skill_effect_applied_.insert(User);  // 标记已应用
         }
+    }
+
+    // 对于钢铁之躯，我们需要持续检测伤害，所以不在这里标记为已应用
+    if (skillId != 4) { // 钢铁之躯是持续伤害，不在这里标记
         if (successfulRelease(User, target)) {
             skillEffect(User, target);
             skill_effect_applied_.insert(User);  // 标记已应用
         }
+    } else {
+        // 钢铁之躯直接应用效果，但不标记为已应用，因为需要持续检测
+        skillEffect(User, target);
     }
 
     // 更新控制倒置状态
@@ -298,6 +306,8 @@ void SkillManager::checkSkill(player_entity *User, player_entity *target) {
 void SkillManager::resetSkillEffect(player_entity *User) {
     if (User) {
         skill_effect_applied_.remove(User);
+        // 同时清理钢铁之躯的冲撞状态
+        steel_body_charge_states_.remove(User);
     }
 }
 
@@ -363,6 +373,74 @@ void SkillManager::updateControlInversion(qreal delta_time) {
 bool SkillManager::isControlInverted(player_entity* target) const {
     return control_inversion_states_.contains(target) &&
            control_inversion_states_[target].active;
+}
+
+// 持续伤害更新方法
+void SkillManager::updateContinuousEffects(qreal delta_time) {
+    // 更新钢铁之躯冲撞伤害
+    for (auto it = steel_body_charge_states_.begin(); it != steel_body_charge_states_.end();) {
+        player_entity* user = it.key();
+        SteelBodyChargeState& state = it.value();
+
+        if (!user || !user->is_using_skill() || !state.active) {
+            // 技能结束或用户无效，清理状态
+            it = steel_body_charge_states_.erase(it);
+            continue;
+        }
+
+        player_entity* target = getOpponent(user);
+        if (target) {
+            updateSteelBodyCharge(user, target, delta_time);
+        }
+
+        ++it;
+    }
+
+    // 更新控制倒置状态（如果之前没有调用的话）
+    updateControlInversion(delta_time);
+}
+
+// 钢铁之躯冲撞伤害检测实现
+void SkillManager::updateSteelBodyCharge(player_entity* user, player_entity* target, qreal delta_time) {
+    if (!user || !target || target->is_dead() || target->is_invincible()) {
+        return;
+    }
+
+    SteelBodyChargeState& state = steel_body_charge_states_[user];
+    state.damage_timer += delta_time;
+
+    // 检查伤害间隔
+    if (state.damage_timer >= SteelBodyChargeState::DAMAGE_INTERVAL) {
+        // 计算扩展的伤害范围（包含冲刺路径）
+        QRectF user_rect = user->mapToScene(user->get_collision_rect()).boundingRect();
+        qreal extend_distance = 60.0; // 向前延伸的距离
+
+        QRectF damage_rect;
+        if (user->is_facing_right()) {
+            damage_rect = QRectF(user_rect.x(), user_rect.y(),
+                                user_rect.width() + extend_distance, user_rect.height());
+        } else {
+            damage_rect = QRectF(user_rect.x() - extend_distance, user_rect.y(),
+                                user_rect.width() + extend_distance, user_rect.height());
+        }
+
+        QRectF target_rect = target->mapToScene(target->get_collision_rect()).boundingRect();
+
+        if (damage_rect.intersects(target_rect)) {
+            // 造成伤害（减半伤害避免太强）
+            int damage = user->get_attack_damage() / 2;
+            target->take_damage(damage);
+
+            // 添加击退效果
+            target->set_v_x(user->is_facing_right() ? 150.0 : -150.0);
+            target->set_v_y(-80.0);
+
+            qDebug() << "钢铁之躯冲撞造成伤害:" << damage;
+
+            // 重置伤害计时器
+            state.damage_timer = 0.0;
+        }
+    }
 }
 
 // 分身管理函数
@@ -471,6 +549,9 @@ void SkillManager::clearAllShadowClones() {
         if (state.active && state.target) {state.active = false;}
         it = control_inversion_states_.erase(it);
     }
+
+    // 清理所有钢铁之躯冲撞状态
+    steel_body_charge_states_.clear();
 
     for (auto it = player_skill_states_.begin(); it != player_skill_states_.end(); ++it) {
         clearShadowClones(it.key());

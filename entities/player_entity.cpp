@@ -1033,6 +1033,21 @@ void player_entity::update_animation(qreal delta_time) {
 
     // 攻击状态
     if (is_attacking_ && !frames_attack_.isEmpty()) {
+        if (is_strengthened() && !frames_skill_attack_.isEmpty()) {
+            // 独立更新本体攻击动画进度
+            if (body_attack_frame_duration_ > 0.0) {
+                body_attack_anim_timer_ += delta_time;
+                while (body_attack_anim_timer_ >= body_attack_frame_duration_ && body_attack_anim_index_ < frames_skill_attack_.size() - 1) {
+                    body_attack_anim_timer_ -= body_attack_frame_duration_;
+                    body_attack_anim_index_++;
+                }
+            }
+
+            // 应用当前帧
+            applyPixmap(frames_skill_attack_.at(body_attack_anim_index_));
+            return; // 攻击状态下优先显示攻击动画
+        }
+
         // 独立更新本体攻击动画进度
         if (body_attack_frame_duration_ > 0.0) {
             body_attack_anim_timer_ += delta_time;
@@ -1043,16 +1058,14 @@ void player_entity::update_animation(qreal delta_time) {
         }
 
         // 应用当前帧
-        if (!frames_attack_.isEmpty()) {
-            applyPixmap(frames_attack_.at(body_attack_anim_index_));
-        }
+        applyPixmap(frames_attack_.at(body_attack_anim_index_));
         return; // 攻击状态下优先显示攻击动画
     }
 
     // 防御
     if (is_defending_ && !frame_defend_.isNull()) {
-        if (is_strengthened()) state = AnimState::Skill_defend;
-        else state = AnimState::Defend;
+        if (is_strengthened() && !frame_skill_defend_.isNull()) {state = AnimState::Skill_defend;}
+        else {state = AnimState::Defend;}
     }
     // 空中
     else if (!is_on_ground && air_time_ > GameConstants::SHARED_AIR_ALLOWANCE) {
@@ -1060,30 +1073,42 @@ void player_entity::update_animation(qreal delta_time) {
         const qreal eps2 = 750.0;
         const qreal eps3 = 200.0;
         if (velocity_y < -eps1 && !frame_air1_.isNull()) {
-            if (is_strengthened()) state = AnimState::Skill_air1;
-            else state = AnimState::Air1;
+            if (is_strengthened() && !frame_skill_air1_.isNull()) {state = AnimState::Skill_air1;}
+            else {state = AnimState::Air1;}
         } else if (velocity_y > eps2 && !frame_air5_.isNull()) {
-            if (is_strengthened()) state = AnimState::Skill_air5;
-            else state = AnimState::Air5;
+            if (is_strengthened() && !frame_skill_air5_.isNull()) {state = AnimState::Skill_air5;}
+            else {state = AnimState::Air5;}
         } else if (velocity_y < -eps3 && !frame_air2_.isNull()) {
-            if (is_strengthened()) state = AnimState::Skill_air2;
-            else state = AnimState::Air2;
+            if (is_strengthened() && !frame_skill_air2_.isNull()) {state = AnimState::Skill_air2;}
+            else {state = AnimState::Air2;}
         } else if (velocity_y > eps3 && !frame_air4_.isNull()) {
-            if (is_strengthened()) state = AnimState::Skill_air4;
-            else state = AnimState::Air4;
+            if (is_strengthened() && !frame_skill_air4_.isNull()) {state = AnimState::Skill_air4;}
+            else {state = AnimState::Air4;}
         } else if (!frame_air3_.isNull()) {
-            if (is_strengthened()) state = AnimState::Skill_air3;
-            else state = AnimState::Air3;
+            if (is_strengthened() && !frame_skill_air3_.isNull()) {state = AnimState::Skill_air3;}
+            else {state = AnimState::Air3;}
         }
     }
     // 地面
     else {
         if (qAbs(velocity_x) > 0.0 && !frames_run_.isEmpty()) {
-            if (is_strengthened()) state = AnimState::Skill_run , seq = &frames_skill_run_;
-            else state = AnimState::Run , seq = &frames_run_;
+            if (is_strengthened() && !frames_skill_run_.isEmpty()) {
+                state = AnimState::Skill_run;
+                seq = &frames_skill_run_;
+            }
+            else {
+                state = AnimState::Run;
+                seq = &frames_run_;
+            }
         } else if (!frames_idle_fx_.isEmpty()) {
-            if (is_strengthened()) state = AnimState::Skill_idle , seq = &frames_idle_;
-            else state = AnimState::Idle , seq = &frames_idle_fx_; // 使用待机特列
+            if (is_strengthened() && !frames_skill_idle_.isEmpty()) {
+                state = AnimState::Skill_idle;
+                seq = &frames_skill_idle_;
+            }
+            else {
+                state = AnimState::Idle;
+                seq = &frames_idle_fx_;
+            }
         }
     }
 
@@ -1100,7 +1125,7 @@ void player_entity::update_animation(qreal delta_time) {
         return;
     }
     if (state == AnimState::Skill_defend) {
-        applySpriteTransform(sprite_item_ , frame_defend_, facing_right_, collision_rect_);
+        applySpriteTransform(sprite_item_ , frame_skill_defend_, facing_right_, collision_rect_);
     }
 
     // 空中状态
