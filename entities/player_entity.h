@@ -100,6 +100,7 @@ public:
 
     // 冷却时间获取
     qreal get_attack_cooldown() const { return attack_cooldown_timer_; }
+    qreal get_skill_cooldown() const { return skill_cooldown_timer; }
 
     // 禁用/恢复攻击和精力恢复
     void disable_attack(qreal duration);

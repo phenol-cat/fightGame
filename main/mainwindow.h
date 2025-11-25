@@ -87,6 +87,7 @@ private:
     void update_single_health_bar(PlayerManager::PlayerId player_id, HealthEnergyWidget *widget);
     QString create_health_bar_style(const QColor& main_color, bool is_low_health = false, bool inverted = false);
     QString create_energy_bar_style(bool is_recovery_delayed = false, bool inverted = false);
+    QString create_cooldown_bar_style(bool is_cooling_down = false, bool inverted = false);
 
     // 调试系统
     void draw_debug_attack_hitboxes();

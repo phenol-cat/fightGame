@@ -42,7 +42,8 @@ namespace GameConstants {
     // UI界面参数常量
     constexpr int HEALTH_BAR_HEIGHT = 22;                                       // 血条高度
     constexpr int ENERGY_BAR_HEIGHT = 12;                                       // 精力条高度
-    constexpr int STATUS_WIDGET_HEIGHT = HEALTH_BAR_HEIGHT + ENERGY_BAR_HEIGHT; // 状态条高度
+    constexpr int COOLDOWN_BAR_HEIGHT = 10;                                     // 技能冷却条高度
+    constexpr int STATUS_WIDGET_HEIGHT = HEALTH_BAR_HEIGHT + ENERGY_BAR_HEIGHT + COOLDOWN_BAR_HEIGHT; // 状态条高度
     constexpr int STATUS_WIDGET_WIDTH = WINDOW_WIDTH * 0.4;                     // 状态条宽度
     constexpr int STATUS_WIDGET_VERTICAL_MARGIN = 30;                           // 状态条垂直边距
     constexpr int STATUS_WIDGET_HORIZONTAL_MARGIN = 30;                         // 状态条水平边距

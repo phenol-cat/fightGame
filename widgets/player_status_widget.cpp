@@ -6,7 +6,7 @@
 #include "../common/game_config.h"
 
 HealthEnergyWidget::HealthEnergyWidget(bool inverted, QWidget *parent)
-    : QWidget(parent), inverted_(inverted), target_health_(100), target_energy_(100)
+    : QWidget(parent), inverted_(inverted), target_health_(100), target_energy_(100), target_cooldown_(100)
 {
     setAttribute(Qt::WA_TransparentForMouseEvents);
 
@@ -30,9 +30,18 @@ HealthEnergyWidget::HealthEnergyWidget(bool inverted, QWidget *parent)
     energy_bar_->setTextVisible(false);
     energy_bar_->setInvertedAppearance(inverted);
 
+    // 创建技能冷却条
+    cooldown_bar_ = new QProgressBar();
+    cooldown_bar_->setRange(0, 100);
+    cooldown_bar_->setValue(100);
+    cooldown_bar_->setFixedSize(GameConstants::STATUS_WIDGET_WIDTH, GameConstants::COOLDOWN_BAR_HEIGHT);
+    cooldown_bar_->setTextVisible(false);
+    cooldown_bar_->setInvertedAppearance(inverted);
+
     // 添加到布局
     layout->addWidget(health_bar_);
     layout->addWidget(energy_bar_);
+    layout->addWidget(cooldown_bar_);
 
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setAlignment(Qt::AlignTop);
@@ -45,6 +54,10 @@ HealthEnergyWidget::HealthEnergyWidget(bool inverted, QWidget *parent)
     energy_animation_ = new QPropertyAnimation(energy_bar_, "value", this);
     energy_animation_->setDuration(200);
     energy_animation_->setEasingCurve(QEasingCurve::OutCubic);
+
+    cooldown_animation_ = new QPropertyAnimation(cooldown_bar_, "value", this);
+    cooldown_animation_->setDuration(200);
+    cooldown_animation_->setEasingCurve(QEasingCurve::OutCubic);
 }
 
 void HealthEnergyWidget::setHealth(int value)
@@ -95,4 +108,29 @@ void HealthEnergyWidget::updateHealthBarStyle(const QString& style_sheet)
 void HealthEnergyWidget::updateEnergyBarStyle(const QString& style_sheet)
 {
     energy_bar_->setStyleSheet(style_sheet);
+}
+
+void HealthEnergyWidget::setCooldown(int value)
+{
+    cooldown_bar_->setValue(value);
+}
+
+void HealthEnergyWidget::setTargetCooldown(int value)
+{
+    if (value != target_cooldown_) {
+        target_cooldown_ = value;
+
+        if (cooldown_animation_->state() == QPropertyAnimation::Running) {
+            cooldown_animation_->stop();
+        }
+
+        cooldown_animation_->setStartValue(cooldown_bar_->value());
+        cooldown_animation_->setEndValue(target_cooldown_);
+        cooldown_animation_->start();
+    }
+}
+
+void HealthEnergyWidget::updateCooldownBarStyle(const QString& style_sheet)
+{
+    cooldown_bar_->setStyleSheet(style_sheet);
 }

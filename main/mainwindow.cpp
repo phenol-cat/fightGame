@@ -700,6 +700,20 @@ void main_window::update_single_health_bar(PlayerManager::PlayerId player_id, He
     // 简化的精力恢复延迟检测
     bool is_recovery_delayed = (player->get_energy() == 0);
     widget->updateEnergyBarStyle(create_energy_bar_style(is_recovery_delayed, inverted));
+
+    // 更新技能冷却条
+    qreal max_cooldown = player->get_stats().skillCooldown;
+    qreal current_cooldown = player->get_skill_cooldown();
+    float cooldown_percent = 1.0f;
+    if (max_cooldown > 0) {
+        cooldown_percent = (max_cooldown - current_cooldown) / max_cooldown;
+        cooldown_percent = qMax(0.0f, qMin(1.0f, cooldown_percent));
+    }
+    int target_cooldown = cooldown_percent * 100;
+    widget->setTargetCooldown(target_cooldown);
+
+    bool is_cooling_down = (current_cooldown > 0);
+    widget->updateCooldownBarStyle(create_cooldown_bar_style(is_cooling_down, inverted));
 }
 
 QString main_window::create_health_bar_style(const QColor& main_color, bool is_low_health, bool inverted) {
@@ -750,6 +764,55 @@ QString main_window::create_energy_bar_style(bool is_recovery_delayed, bool inve
         main_color = QColor(150, 150, 150);
     } else {
         main_color = QColor(70, 130, 255);
+    }
+
+    QColor glow_color = main_color.lighter(150);
+    QColor dark_color = main_color.darker(120);
+
+    // 根据是否反转调整渐变方向
+    QString gradient_direction;
+    if (inverted) {
+        gradient_direction = "x1:0, y1:0, x2:1, y2:0";
+    } else {
+        gradient_direction = "x1:1, y1:0, x2:0, y2:0";
+    }
+
+    return QString(
+        "QProgressBar {"
+        "    border: 2px solid #1A1A1A;"
+        "    border-top-left-radius: 0px;"
+        "    border-top-right-radius: 0px;"
+        "    border-bottom-left-radius: 10px;"
+        "    border-bottom-right-radius: 10px;"
+        "    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,"
+        "                               stop:0 #333333, stop:1 #1A1A1A);"
+        "    text-align: center;"
+        "    color: white;"
+        "    font-weight: bold;"
+        "    font-size: 10px;"
+        "    padding: 3px;"
+        "    margin-top: -10px;"
+        "}"
+        "QProgressBar::chunk {"
+        "    border-top-left-radius: 0px;"
+        "    border-top-right-radius: 0px;"
+        "    border-bottom-left-radius: 6px;"
+        "    border-bottom-right-radius: 6px;"
+        "    background: qlineargradient(%1,"
+        "                               stop:0 %2, stop:0.5 %3, stop:1 %4);"
+        "    border: 1px solid %5;"
+        "    box-shadow: 0 0 6px %5, 0 0 10px %5;"
+        "}"
+    ).arg(gradient_direction, glow_color.name(), main_color.name(), dark_color.name(), main_color.name());
+}
+
+QString main_window::create_cooldown_bar_style(bool is_cooling_down, bool inverted) {
+    QColor main_color;
+
+    if (is_cooling_down) {
+        main_color = QColor(150, 150, 150);
+    } else {
+        main_color = QColor(255, 200, 50);
     }
 
     QColor glow_color = main_color.lighter(150);
