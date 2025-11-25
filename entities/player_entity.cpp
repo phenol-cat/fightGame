@@ -168,55 +168,88 @@ void player_entity::attack() {
     Character::Stats stats = character_.getStats();
     if (!has_enough_energy(stats.attackEnergyCost)) return;
 
-    if (attack_cooldown_timer_ <= 0.0 && !is_attacking_) {
-        is_attacking_ = true;
+    // 向日葵女皇强化状态下使用远程攻击
+    if (get_character_id() == 1 && is_strengthened()) {
+        if (attack_cooldown_timer_ <= 0.0 && !is_attacking_) {
+            is_attacking_ = true;
+            attack_timer_ = stats.attackDuration;
 
-        attack_timer_ = stats.attackDuration;
+            // 使用强化攻击动画
+            if (!frames_skill_attack_.isEmpty()) {
+                body_attack_frame_duration_ = stats.attackDuration / frames_skill_attack_.size();
+            } else if (!frames_attack_.isEmpty()) {
+                body_attack_frame_duration_ = stats.attackDuration / frames_attack_.size();
+            } else {
+                body_attack_frame_duration_ = 0.0;
+            }
 
-        // 动态计算攻击动画每帧时长
-        if (!frames_attack_.isEmpty()) {
-            body_attack_frame_duration_ = stats.attackDuration / frames_attack_.size();
-        } else {
-            body_attack_frame_duration_ = 0.0;
+            attack_cooldown_timer_ = stats.attackCooldown;
+            consume_energy(stats.attackEnergyCost);
+
+            // 重置动画状态
+            body_attack_anim_index_ = 0;
+            body_attack_anim_timer_ = 0.0;
+
+            // 发射子弹
+            shootBullet();
+
+            // 标记本次攻击已造成伤害（子弹会单独处理伤害）
+            has_dealt_damage_this_attack_ = true;
         }
+    }
+    // 其他情况使用近战攻击
+    else {
+        // 原有的近战攻击逻辑保持不变
+        if (attack_cooldown_timer_ <= 0.0 && !is_attacking_) {
+            is_attacking_ = true;
+            attack_timer_ = stats.attackDuration;
 
-        // 动态计算攻击特效每帧时长
-        if (!frames_attack_fx_.isEmpty()) {
-            fx_attack_frame_duration_ = stats.attackDuration / frames_attack_fx_.size();
-        } else {
-            fx_attack_frame_duration_ = 0.0;
-        }
+            // 动态计算攻击动画每帧时长
+            if (!frames_attack_.isEmpty()) {
+                body_attack_frame_duration_ = stats.attackDuration / frames_attack_.size();
+            } else {
+                body_attack_frame_duration_ = 0.0;
+            }
 
-        attack_cooldown_timer_ = stats.attackCooldown;
-        consume_energy(stats.attackEnergyCost);
-        has_dealt_damage_this_attack_ = false;
+            // 动态计算攻击特效每帧时长
+            if (!frames_attack_fx_.isEmpty()) {
+                fx_attack_frame_duration_ = stats.attackDuration / frames_attack_fx_.size();
+            } else {
+                fx_attack_frame_duration_ = 0.0;
+            }
 
-        // 重置动画状态
-        body_attack_anim_index_ = 0;
-        body_attack_anim_timer_ = 0.0;
-        fx_attack_anim_index_ = 0;
-        fx_attack_anim_timer_ = 0.0;
+            attack_cooldown_timer_ = stats.attackCooldown;
+            consume_energy(stats.attackEnergyCost);
+            has_dealt_damage_this_attack_ = false;
 
-        if (!attack_sprite_item_) {
-            attack_sprite_item_ = new QGraphicsPixmapItem(this);
-            attack_sprite_item_->setZValue(2);
-        }
+            // 重置动画状态
+            body_attack_anim_index_ = 0;
+            body_attack_anim_timer_ = 0.0;
+            fx_attack_anim_index_ = 0;
+            fx_attack_anim_timer_ = 0.0;
 
-        // 初始化特效显示
-        if (!frames_attack_fx_.isEmpty()) {
-            const QPixmap &px = frames_attack_fx_.first();
-            const int w = px.width(), h = px.height();
-            attack_sprite_item_->setPixmap(px);
-            attack_sprite_item_->setOffset(-w/2.0, -h/2.0);
-            attack_sprite_item_->setTransformOriginPoint(0.0, 0.0);
-            attack_sprite_item_->setTransform(QTransform().scale(
-                facing_right_ ? 1.0 : -1.0, 1.0));
+            // 创建攻击特效（仅近战需要）
+            if (!attack_sprite_item_) {
+                attack_sprite_item_ = new QGraphicsPixmapItem(this);
+                attack_sprite_item_->setZValue(2);
+            }
 
-            QPointF topLeft = attack_fx_local_pos();
-            QPointF center  = topLeft + QPointF(stats.attackWidth/2.0,
-                                                stats.attackHeight/2.0);
-            attack_sprite_item_->setPos(center);
-            attack_sprite_item_->setVisible(true);
+            // 初始化特效显示
+            if (!frames_attack_fx_.isEmpty()) {
+                const QPixmap &px = frames_attack_fx_.first();
+                const int w = px.width(), h = px.height();
+                attack_sprite_item_->setPixmap(px);
+                attack_sprite_item_->setOffset(-w/2.0, -h/2.0);
+                attack_sprite_item_->setTransformOriginPoint(0.0, 0.0);
+                attack_sprite_item_->setTransform(QTransform().scale(
+                    facing_right_ ? 1.0 : -1.0, 1.0));
+
+                QPointF topLeft = attack_fx_local_pos();
+                QPointF center  = topLeft + QPointF(stats.attackWidth/2.0,
+                                                    stats.attackHeight/2.0);
+                attack_sprite_item_->setPos(center);
+                attack_sprite_item_->setVisible(true);
+            }
         }
     }
 }
@@ -248,7 +281,7 @@ void player_entity::dash() {
 
 void player_entity::use_skill() {
     if (is_dead() || is_dashing() || is_defending() || is_in_hit_stun() ||
-        is_locked() || is_strengthened()) return;
+        is_locked() || is_strengthened() || is_attacking()) return;
     Character::Stats stats = character_.getStats();
     if (!has_enough_energy(stats.skillEnergyCost)) {
         return;
@@ -368,17 +401,22 @@ void player_entity::mark_damage_dealt_this_skill() {
 }
 
 void player_entity::shootBullet() {
-    if (is_dead() || is_dashing() || is_defending()) return;
-
-    Character::Stats stats = character_.getStats();
-    if (!has_enough_energy(stats.attackEnergyCost)) return;
-
     // 计算发射位置和方向
     QPointF startPos = pos() + QPointF(get_width() / 2, get_height() / 2);
     QPointF direction = facing_right_ ? QPointF(1, 0) : QPointF(-1, 0);
 
     // 创建子弹
     BulletEntity* bullet = new BulletEntity(this, startPos, direction);
+
+    // 如果是向日葵女皇且处于强化状态，设置攻击特效动画
+    if (get_character_id() == 1 && is_strengthened() && !frames_attack_fx_.isEmpty()) {
+        bullet->setAnimationFrames(frames_attack_fx_);
+
+        // 设置动画间隔与攻击动画一致
+        Character::Stats stats = character_.getStats();
+        qreal frameDuration = stats.attackDuration / frames_attack_fx_.size();
+        bullet->setAnimationInterval(frameDuration * 1000); // 转换为毫秒
+    }
 
     // 添加到场景
     if (scene()) {
@@ -391,9 +429,6 @@ void player_entity::shootBullet() {
 
         active_bullets_.append(bullet);
         bullet->launch();
-
-        // 消耗精力
-        consume_energy(stats.attackEnergyCost);
     }
 }
 
@@ -837,8 +872,11 @@ void player_entity::update_attack(qreal delta_time) {
 
     attack_timer_ -= delta_time;
 
-    // 更新特效动画（如果存在）- 使用动态计算的每帧时长
-    if (attack_sprite_item_ && !frames_attack_fx_.isEmpty() && fx_attack_frame_duration_ > 0.0) {
+    // 更新特效动画
+    // 远程攻击没有攻击特效，其他情况正常处理
+    bool is_ranged_attack = (get_character_id() == 1 && is_strengthened());
+
+    if (!is_ranged_attack && attack_sprite_item_ && !frames_attack_fx_.isEmpty() && fx_attack_frame_duration_ > 0.0) {
         fx_attack_anim_timer_ += delta_time;
         while (fx_attack_anim_timer_ >= fx_attack_frame_duration_ && fx_attack_anim_index_ < frames_attack_fx_.size() - 1) {
             fx_attack_anim_timer_ -= fx_attack_frame_duration_;
@@ -861,12 +899,32 @@ void player_entity::update_attack(qreal delta_time) {
         attack_sprite_item_->setPos(center);
     }
 
+    // 更新本体攻击动画进度
+    if (body_attack_frame_duration_ > 0.0) {
+        body_attack_anim_timer_ += delta_time;
+
+        // 根据当前状态选择合适的动画帧数
+        int max_frames = 0;
+        if (get_character_id() == 1 && is_strengthened() && !frames_skill_attack_.isEmpty()) {
+            max_frames = frames_skill_attack_.size();
+        } else if (!frames_attack_.isEmpty()) {
+            max_frames = frames_attack_.size();
+        }
+
+        while (body_attack_anim_timer_ >= body_attack_frame_duration_ &&
+               body_attack_anim_index_ < max_frames - 1 && max_frames > 0) {
+            body_attack_anim_timer_ -= body_attack_frame_duration_;
+            body_attack_anim_index_++;
+        }
+    }
+
     // 攻击结束
     if (attack_timer_ <= 0.0) {
         is_attacking_ = false;
         has_dealt_damage_this_attack_ = false;
 
-        if (attack_sprite_item_) {
+        // 清理攻击特效（仅近战攻击需要）
+        if (!is_ranged_attack && attack_sprite_item_) {
             delete attack_sprite_item_;
             attack_sprite_item_ = nullptr;
         }
@@ -1181,34 +1239,27 @@ void player_entity::update_animation(qreal delta_time) {
         return;
     }
 
-    // 攻击状态
-    if (is_attacking_ && !frames_attack_.isEmpty()) {
-        if (is_strengthened() && !frames_skill_attack_.isEmpty()) {
-            // 独立更新本体攻击动画进度
-            if (body_attack_frame_duration_ > 0.0) {
-                body_attack_anim_timer_ += delta_time;
-                while (body_attack_anim_timer_ >= body_attack_frame_duration_ && body_attack_anim_index_ < frames_skill_attack_.size() - 1) {
-                    body_attack_anim_timer_ -= body_attack_frame_duration_;
-                    body_attack_anim_index_++;
-                }
-            }
-
-            // 应用当前帧
-            applyPixmap(frames_skill_attack_.at(body_attack_anim_index_));
-            return; // 攻击状态下优先显示攻击动画
-        }
-
-        // 独立更新本体攻击动画进度
-        if (body_attack_frame_duration_ > 0.0) {
-            body_attack_anim_timer_ += delta_time;
-            while (body_attack_anim_timer_ >= body_attack_frame_duration_ && body_attack_anim_index_ < frames_attack_.size() - 1) {
-                body_attack_anim_timer_ -= body_attack_frame_duration_;
-                body_attack_anim_index_++;
+    // 攻击状态（远程和近战统一处理）
+    if (is_attacking_) {
+        // 向日葵女皇强化状态下使用技能攻击动画，其他情况使用普通攻击动画
+        if (get_character_id() == 1 && is_strengthened() && !frames_skill_attack_.isEmpty()) {
+            // 使用强化攻击动画
+            if (body_attack_anim_index_ < frames_skill_attack_.size()) {
+                applyPixmap(frames_skill_attack_.at(body_attack_anim_index_));
             }
         }
-
-        // 应用当前帧
-        applyPixmap(frames_attack_.at(body_attack_anim_index_));
+        // 其他角色的强化攻击动画
+        else if (is_strengthened() && !frames_skill_attack_.isEmpty()) {
+            if (body_attack_anim_index_ < frames_skill_attack_.size()) {
+                applyPixmap(frames_skill_attack_.at(body_attack_anim_index_));
+            }
+        }
+        // 普通攻击动画
+        else if (!frames_attack_.isEmpty()) {
+            if (body_attack_anim_index_ < frames_attack_.size()) {
+                applyPixmap(frames_attack_.at(body_attack_anim_index_));
+            }
+        }
         return; // 攻击状态下优先显示攻击动画
     }
 
@@ -1349,8 +1400,7 @@ QPointF player_entity::attack_fx_local_pos() const {
 // 输入处理
 void player_entity::set_attack_key(bool pressed) {
     if (pressed) {
-        if (get_character_id() == 1 && is_strengthened()) shootBullet();
-        else attack();
+        attack();  // 统一调用attack()，内部处理具体逻辑
     }
 }
 

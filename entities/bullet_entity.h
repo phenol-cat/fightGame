@@ -13,9 +13,9 @@ class BulletEntity : public QObject, public QGraphicsPixmapItem {
     Q_OBJECT
 
 public:
-
     BulletEntity(player_entity* owner, const QPointF& startPos,
                  const QPointF& direction,
+                 const QVector<QPixmap>& animationFrames = QVector<QPixmap>(),
                  QGraphicsItem* parent = nullptr);
     ~BulletEntity();
 
@@ -33,13 +33,18 @@ public:
     // 碰撞检测
     QRectF getHitbox() const;
 
+    // 设置动画帧
+    void setAnimationFrames(const QVector<QPixmap>& frames);
+    void setAnimationInterval(qreal interval);
+
     signals:
-    void bulletHit(player_entity* target, int damage);
+        void bulletHit(player_entity* target, int damage);
     void bulletExpired(BulletEntity* bullet);
     void bulletExploded(const QPointF& position);
 
 private slots:
     void updatePosition();
+    void updateAnimation();
 
 private:
     void initBullet();
@@ -63,6 +68,12 @@ private:
     QVector<player_entity*> hit_targets_; // 已命中的目标
 
     QTimer* update_timer_;
+
+    // 动画相关
+    QVector<QPixmap> animation_frames_;
+    int current_frame_index_;
+    QTimer* animation_timer_;
+    qreal animation_interval_;
 };
 
-#endif // BULLET_ENTITY_H
+#endif
