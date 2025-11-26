@@ -18,6 +18,7 @@ class ShadowClone : public QObject, public QGraphicsPixmapItem {
     Q_OBJECT
 public:
     explicit ShadowClone(player_entity* owner, const QPointF& offset, QGraphicsItem* parent = nullptr);
+    virtual ~ShadowClone();
 
     // 添加获取拥有者的方法
     player_entity* getOwner() const { return owner_; }
@@ -31,12 +32,45 @@ public:
     void checkDamage(player_entity* target, int damage);
     QRectF getDamageArea() const;
 
+    // 新增：分身攻击相关方法
+    void startAttack();
+    void updateAttack(qreal delta_time);
+    bool isAttacking() const { return is_attacking_; }
+    QRectF getAttackRange() const;
+
+    // 新增：攻击特效相关方法
+    void loadAttackFxFrames(const QVector<QPixmap>& frames);
+    void setAttackFxSize(const QSize& size) { attack_fx_size_ = size; }
+
+    void setHasDealtAttackDamage(bool dealt) { has_dealt_attack_damage_ = dealt; }
+    bool hasDealtAttackDamage() const { return has_dealt_attack_damage_; }
+
 private:
     player_entity* owner_;
     QPointF offset_;
     bool is_active_;
     qreal damage_timer_;
     static constexpr qreal DAMAGE_INTERVAL = 1;
+
+    // 新增：分身自己的朝向状态
+    bool clone_facing_right_ = true;
+
+    // 分身攻击状态
+    bool is_attacking_ = false;
+    qreal attack_timer_ = 0.0;
+    qreal attack_duration_ = 0.3; // 攻击持续时间
+    bool has_dealt_attack_damage_ = false;  // 标记是否已造成攻击伤害
+
+    // 新增：攻击特效相关成员
+    QGraphicsPixmapItem* attack_fx_item_ = nullptr;
+    QVector<QPixmap> attack_fx_frames_;
+    qreal attack_fx_timer_ = 0.0;
+    int attack_fx_index_ = 0;
+    qreal attack_fx_frame_duration_ = 0.05; // 攻击特效每帧持续时间
+    QSize attack_fx_size_ = QSize(80, 80); // 攻击特效尺寸
+
+    // 新增：更新攻击特效位置
+    void updateAttackFxPosition();
 };
 
 class SkillManager : public QObject {
@@ -114,6 +148,7 @@ private:
         QVector<ShadowClone*> shadow_clones;
         qreal shadow_clone_timer = 0.0;
         bool shadow_clones_active = false;
+        bool last_attack_state = false; // 新增：记录上一次攻击状态
     };
 
     // 控制倒置状态

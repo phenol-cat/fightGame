@@ -567,8 +567,8 @@ void player_entity::take_damage(int damage) {
     health_ -= final_damage;
     if (health_ < 0) health_ = 0;
 
-    // 只有单次伤害超过50才进入受击状态
-    if (final_damage > 50) {
+    // 只有单次伤害超过5才进入受击状态
+    if (final_damage > 5) {
         should_enter_hit_state = true;
     }
 

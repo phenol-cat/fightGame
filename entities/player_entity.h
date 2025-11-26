@@ -90,6 +90,8 @@ public:
     void shootBullet();
     QVector<BulletEntity*> getActiveBullets() const { return active_bullets_; }
 
+    // 新增：获取攻击特效帧（用于分身）
+    QVector<QPixmap> getAttackFxFrames() const { return frames_attack_fx_; }
 
     // 物理和状态更新
     void update_physics(qreal delta_time);

@@ -14,12 +14,34 @@
 ShadowClone::ShadowClone(player_entity* owner, const QPointF& offset, QGraphicsItem* parent)
     : QGraphicsPixmapItem(parent), owner_(owner), offset_(offset), is_active_(true), damage_timer_(0.0) {
 
+    // 初始化分身朝向与本体一致
+    clone_facing_right_ = owner_->is_facing_right();
+
     setOpacity(0.7);
     setZValue(owner_->zValue() - 1); // 在主体后面
+
+    // 创建攻击特效项 - 改为场景的直接子项
+    attack_fx_item_ = new QGraphicsPixmapItem();
+    attack_fx_item_->setZValue(1000); // 与本体相同的层级，确保在最上面
+    attack_fx_item_->setVisible(false);
+
+    // 设置攻击特效的变换原点为中心点
+    attack_fx_item_->setTransformOriginPoint(attack_fx_size_.width() / 2, attack_fx_size_.height() / 2);
 
     // 初始位置设置
     updatePosition();
     updateAnimation();
+}
+
+ShadowClone::~ShadowClone() {
+    // 清理攻击特效
+    if (attack_fx_item_) {
+        if (attack_fx_item_->scene()) {
+            attack_fx_item_->scene()->removeItem(attack_fx_item_);
+        }
+        delete attack_fx_item_;
+        attack_fx_item_ = nullptr;
+    }
 }
 
 void ShadowClone::updatePosition() {
@@ -36,10 +58,16 @@ void ShadowClone::updatePosition() {
 
     QPointF new_pos = owner_pos + adjusted_offset;
     setPos(new_pos);
+
+    // 更新攻击特效位置
+    updateAttackFxPosition();
 }
 
 void ShadowClone::updateAnimation() {
     if (!is_active_ || !owner_) return;
+
+    // 更新分身朝向与本体一致
+    clone_facing_right_ = owner_->is_facing_right();
 
     QPixmap frame = owner_->getCurrentSpriteFrame();
     if (frame.isNull()) return;
@@ -52,7 +80,9 @@ void ShadowClone::updateAnimation() {
     // 统一使用中心对齐 + 中心镜像（与本体完全一致）
     setOffset(-w/2.0, -h/2.0);
     setTransformOriginPoint(0.0, 0.0);
-    setTransform(QTransform().scale(owner_->is_facing_right() ? 1.0 : -1.0, 1.0));
+
+    // 使用分身的朝向进行翻转
+    setTransform(QTransform().scale(clone_facing_right_ ? 1.0 : -1.0, 1.0));
 
     // 对齐到碰撞框中心（与本体完全一致）
     QRectF collision_rect = owner_->get_collision_rect();
@@ -61,10 +91,13 @@ void ShadowClone::updateAnimation() {
 
     // 然后再加上偏移量
     QPointF adjusted_offset = offset_;
-    if (!owner_->is_facing_right()) {
+    if (!clone_facing_right_) {
         adjusted_offset.setX(-offset_.x());
     }
     setPos(pos() + adjusted_offset);
+
+    // 更新攻击特效位置（每次动画更新都要调用）
+    updateAttackFxPosition();
 }
 
 QRectF ShadowClone::getDamageArea() const {
@@ -93,6 +126,158 @@ void ShadowClone::checkDamage(player_entity* target, int damage) {
 
         damage_timer_ = 0.0;
     }
+}
+
+// 新增：分身攻击相关方法
+void ShadowClone::startAttack() {
+    if (!is_active_) return;
+
+    is_attacking_ = true;
+    attack_timer_ = attack_duration_;
+    has_dealt_attack_damage_ = false;
+
+    // 使用与本体相同的帧持续时间计算方式
+    if (!attack_fx_frames_.isEmpty()) {
+        attack_fx_frame_duration_ = attack_duration_ / attack_fx_frames_.size();
+    } else {
+        attack_fx_frame_duration_ = 0.05; // 回退值
+    }
+
+    // 显示攻击特效 - 确保添加到场景
+    if (attack_fx_item_ && !attack_fx_frames_.isEmpty()) {
+        // 如果特效不在场景中，添加到场景
+        if (!attack_fx_item_->scene() && scene()) {
+            scene()->addItem(attack_fx_item_);
+        }
+
+        attack_fx_item_->setVisible(true);
+        attack_fx_index_ = 0;
+        attack_fx_timer_ = 0.0;
+        attack_fx_item_->setPixmap(attack_fx_frames_.first());
+        updateAttackFxPosition();
+    }
+}
+
+void ShadowClone::updateAttack(qreal delta_time) {
+    if (!is_attacking_) {
+        // 隐藏攻击特效但不从场景移除
+        if (attack_fx_item_) {
+            attack_fx_item_->setVisible(false);
+        }
+        return;
+    }
+
+    attack_timer_ -= delta_time;
+
+    // 更新攻击特效动画
+    if (attack_fx_item_ && attack_fx_item_->isVisible() && !attack_fx_frames_.isEmpty()) {
+        attack_fx_timer_ += delta_time;
+
+        // 使用本体的 while 循环机制确保帧率稳定
+        while (attack_fx_timer_ >= attack_fx_frame_duration_ &&
+               attack_fx_index_ < attack_fx_frames_.size() - 1) {
+            attack_fx_timer_ -= attack_fx_frame_duration_;
+            attack_fx_index_++;
+
+            if (attack_fx_index_ < attack_fx_frames_.size()) {
+                attack_fx_item_->setPixmap(attack_fx_frames_.at(attack_fx_index_));
+                updateAttackFxPosition();
+            }
+               }
+    }
+
+    if (attack_timer_ <= 0.0) {
+        is_attacking_ = false;
+        has_dealt_attack_damage_ = false;
+
+        // 攻击结束后隐藏特效
+        if (attack_fx_item_) {
+            attack_fx_item_->setVisible(false);
+        }
+
+        // 重置动画状态
+        attack_fx_index_ = 0;
+        attack_fx_timer_ = 0.0;
+    }
+}
+
+QRectF ShadowClone::getAttackRange() const {
+    if (!is_active_ || !is_attacking_) return QRectF();
+
+    // 分身的攻击范围 - 基于分身位置和朝向
+    QRectF bounds = boundingRect();
+    QPointF center = pos() + bounds.center();
+
+    qreal attack_width = 80.0;
+    qreal attack_height = 80.0;
+
+    // 根据分身朝向决定攻击方向
+    qreal offset_x;
+    if (clone_facing_right_) {
+        offset_x = bounds.width() / 2;
+    } else {
+        offset_x = -bounds.width() / 2 - attack_width;
+    }
+
+    return QRectF(center.x() + offset_x,
+                  center.y() - attack_height / 2,
+                  attack_width, attack_height);
+}
+
+// 新增：攻击特效相关方法
+void ShadowClone::loadAttackFxFrames(const QVector<QPixmap>& frames) {
+    attack_fx_frames_ = frames;
+
+    // 缩放特效帧到合适尺寸
+    for (QPixmap& frame : attack_fx_frames_) {
+        if (!frame.isNull()) {
+            frame = frame.scaled(attack_fx_size_, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+        }
+    }
+
+    // 如果有特效帧，设置攻击特效的初始位置
+    if (!attack_fx_frames_.isEmpty() && attack_fx_item_) {
+        attack_fx_item_->setPixmap(attack_fx_frames_.first());
+        updateAttackFxPosition();
+    }
+}
+
+void ShadowClone::updateAttackFxPosition() {
+    if (!attack_fx_item_ || !owner_) return;
+
+    // 获取分身碰撞框
+    QRectF collision_rect = owner_->get_collision_rect();
+    qreal clone_width = collision_rect.width();
+    qreal clone_height = collision_rect.height();
+
+    // 计算攻击特效位置（局部坐标）
+    qreal offset_x, offset_y;
+
+    if (clone_facing_right_) {
+        // 面向右时，攻击特效在右侧
+        offset_x = clone_width / 2;
+    } else {
+        // 面向左时，攻击特效在左侧
+        offset_x =  attack_fx_size_.width();
+    }
+
+    // 垂直居中
+    offset_y = (clone_height - attack_fx_size_.height()) / 2 - clone_height / 2;
+
+    // 转换为场景坐标
+    QPointF local_pos(offset_x, offset_y);
+    QPointF scene_pos = mapToScene(local_pos);
+
+    // 设置攻击特效位置（场景坐标）
+    attack_fx_item_->setPos(scene_pos);
+
+    // 重置变换原点为中心
+    attack_fx_item_->setTransformOriginPoint(attack_fx_size_.width() / 2, attack_fx_size_.height() / 2);
+
+    // 根据分身朝向设置攻击特效的翻转
+    attack_fx_item_->setTransform(QTransform().scale(clone_facing_right_ ? 1.0 : -1.0, 1.0));
+
+    qDebug() << "分身攻击特效场景位置:" << scene_pos << "，朝向:" << (clone_facing_right_ ? "右" : "左");
 }
 
 // SkillManager 实现
@@ -807,8 +992,20 @@ void SkillManager::createShadowClones(player_entity* user) {
     QGraphicsScene* scene = user->scene();
     if (!scene) return;
 
+    // 获取本体的攻击特效帧
+    QVector<QPixmap> attack_fx_frames = user->getAttackFxFrames();
+
     for (const QPointF& offset : offsets) {
         ShadowClone* clone = new ShadowClone(user, offset);
+
+        // 为分身设置攻击特效
+        if (!attack_fx_frames.isEmpty()) {
+            clone->loadAttackFxFrames(attack_fx_frames);
+            // 设置攻击特效尺寸与本体攻击范围一致
+            Character::Stats stats = user->get_stats();
+            clone->setAttackFxSize(QSize(stats.attackWidth, stats.attackHeight));
+        }
+
         player_skill_states_[user].shadow_clones.append(clone);
         scene->addItem(clone);
     }
@@ -836,6 +1033,16 @@ void SkillManager::updateShadowClones(player_entity* user) {
         return;
     }
 
+    // 检查是否需要同步攻击
+    bool shouldSyncAttack = false;
+    if (user->is_attacking() && !state.last_attack_state) {
+        shouldSyncAttack = true;
+
+        // 调试信息
+        qDebug() << "高雅人士本体攻击，触发分身同步攻击，本体朝向:" << (user->is_facing_right() ? "右" : "左");
+    }
+    state.last_attack_state = user->is_attacking();
+
     // 更新每个分身的位置和动画
     for (ShadowClone* clone : state.shadow_clones) {
         if (clone && clone->isActive()) {
@@ -843,10 +1050,41 @@ void SkillManager::updateShadowClones(player_entity* user) {
             clone->updatePosition();
             clone->updateAnimation();
 
+            // 同步攻击
+            if (shouldSyncAttack) {
+                clone->startAttack();
+
+                // 调试信息
+                qDebug() << "分身开始攻击，分身位置:" << clone->pos() << "，分身朝向:" << (user->is_facing_right() ? "右" : "左");
+            }
+
+            // 更新分身攻击状态
+            clone->updateAttack(GameConstants::FRAME_RATE_MS / 1000.0);
+
             // 检查并造成伤害 - 目标应该是技能使用者的对手
             player_entity* target = getOpponent(clone->getOwner());
             if (target) {
+                // 持续伤害
                 clone->checkDamage(target, clone->getOwner()->get_attack_damage() / 10);
+
+                // 修复攻击伤害：只在攻击开始时造成一次伤害
+                if (clone->isAttacking() && !clone->hasDealtAttackDamage()) {
+                    QRectF attack_range = clone->getAttackRange();
+                    QRectF target_rect = target->mapToScene(target->get_collision_rect()).boundingRect();
+
+                    if (attack_range.intersects(target_rect)) {
+                        int clone_damage = static_cast<int>(clone->getOwner()->get_attack_damage() * 0.1);
+                        target->take_damage(clone_damage);
+                        clone->setHasDealtAttackDamage(true);  // 标记已造成伤害
+
+                        qDebug() << "分身攻击造成伤害:" << clone_damage;
+                    }
+                }
+
+                // 在攻击结束时重置伤害标记
+                if (!clone->isAttacking() && clone->hasDealtAttackDamage()) {
+                    clone->setHasDealtAttackDamage(false);
+                }
             }
         }
     }
@@ -865,15 +1103,18 @@ void SkillManager::clearShadowClones(player_entity* user) {
 
     for (ShadowClone* clone : state.shadow_clones) {
         if (clone) {
+            // 从场景中移除分身
             if (clone->scene()) {
                 clone->scene()->removeItem(clone);
             }
+            // 删除分身（会调用析构函数清理攻击特效）
             delete clone;
         }
     }
     state.shadow_clones.clear();
     state.shadow_clones_active = false;
     state.shadow_clone_timer = 0.0;
+    state.last_attack_state = false;
 }
 
 void SkillManager::clearAllShadowClones() {
