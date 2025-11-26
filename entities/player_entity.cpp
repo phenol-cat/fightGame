@@ -162,6 +162,11 @@ void player_entity::move_down() {
 
 // 开始蓄力
 void player_entity::start_charging() {
+    // 检查是否在强制释放冷却期内
+    if (force_release_cooldown_) {
+        return;
+    }
+
     if (is_charging_ || !has_enough_energy(1)) return;
 
     is_charging_ = true;
@@ -184,7 +189,6 @@ void player_entity::start_charging() {
         scene()->addItem(charging_bullet_);
     }
 
-    // 播放蓄力开始音效或特效（可选）
     qDebug() << "开始蓄力攻击";
 }
 
@@ -194,20 +198,25 @@ void player_entity::update_charging(qreal delta_time) {
 
     Character::Stats stats = character_.getStats();
 
-    // 先消耗精力，再检查状态
-    float energy_cost = charge_energy_cost_rate_ * delta_time;
+    // 先检查强化状态是否即将结束
+    if (is_strengthened() && strengthen_timer_ < 0.2) { // 提前一点检测
+        qDebug() << "强化状态即将结束，强制释放蓄力攻击";
+        release_charged_attack(true); // true 表示强制释放
+        return;
+    }
 
-    // 如果精力不足以支持这一帧的消耗
+    // 然后检查精力
+    float energy_cost = charge_energy_cost_rate_ * delta_time;
     if (!has_enough_energy(static_cast<int>(energy_cost))) {
-        release_charged_attack();
+        release_charged_attack(false);
         return;
     }
 
     consume_energy(static_cast<int>(energy_cost));
 
-    // 然后检查其他结束条件
-    if (!is_strengthened() || strengthen_timer_ < 0.1) {
-        release_charged_attack();
+    // 检查其他结束条件
+    if (!is_strengthened()) {
+        release_charged_attack(false);
         return;
     }
 
@@ -281,12 +290,28 @@ QPointF player_entity::calculate_charging_bullet_position() {
 }
 
 // 释放蓄力攻击
-void player_entity::release_charged_attack() {
+void player_entity::release_charged_attack(bool is_force_release) {
     if (!is_charging_ || !charging_bullet_) return;
+
+    // 如果是强制释放，设置冷却时间
+    if (is_force_release) {
+        force_release_cooldown_ = true;
+        force_release_cooldown_timer_ = FORCE_RELEASE_COOLDOWN;
+        qDebug() << "强制释放蓄力攻击，进入冷却期";
+    }
 
     // 设置子弹为发射状态
     charging_bullet_->setChargingState(false);
     charging_bullet_->setDamageInterval(1.0);
+
+    // 确保子弹有正确的贴图
+    if (charging_bullet_->pixmap().isNull() && !frames_attack_fx_.isEmpty()) {
+        QPixmap default_frame = frames_attack_fx_.first();
+        QSize bullet_size = charging_bullet_->getBulletSize();
+        default_frame = default_frame.scaled(bullet_size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+        charging_bullet_->setPixmap(default_frame);
+        charging_bullet_->updateTransformOrigin();
+    }
 
     // 发射子弹
     QPointF direction = facing_right_ ? QPointF(1, 0) : QPointF(-1, 0);
@@ -300,9 +325,17 @@ void player_entity::release_charged_attack() {
     connect(charging_bullet_, &BulletEntity::bulletHit, this, &player_entity::handleBulletHit);
     connect(charging_bullet_, &BulletEntity::bulletExpired, this, &player_entity::handleBulletExpired);
 
+    qDebug() << "释放蓄力攻击，伤害:" << charging_bullet_->getDamage()
+             << (is_force_release ? " (强制释放)" : "");
+
     // 重置状态
     is_charging_ = false;
     charge_timer_ = 0.0;
+    charging_bullet_ = nullptr;
+}
+
+void player_entity::release_charged_attack() {
+    release_charged_attack(false);
 }
 
 // 强制取消蓄力
@@ -833,6 +866,17 @@ void player_entity::restore_all_abilities() {
 
 // 物理更新
 void player_entity::update_physics(qreal delta_time) {
+
+    // 更新强制释放冷却计时器
+    if (force_release_cooldown_) {
+        force_release_cooldown_timer_ -= delta_time;
+        if (force_release_cooldown_timer_ <= 0.0) {
+            force_release_cooldown_ = false;
+            force_release_cooldown_timer_ = 0.0;
+            qDebug() << "强制释放冷却结束";
+        }
+    }
+
     // 更新debuff计时器
     update_mountain_debuff(delta_time);
 
@@ -1615,6 +1659,10 @@ void player_entity::set_skill_key(bool pressed) {
 // 状态重置
 void player_entity::respawn() {
     Character::Stats stats = character_.getStats();
+
+    // 重置强制释放冷却状态
+    force_release_cooldown_ = false;
+    force_release_cooldown_timer_ = 0.0;
 
     health_ = max_health_;
     energy_ = max_energy_;

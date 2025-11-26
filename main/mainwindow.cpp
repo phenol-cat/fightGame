@@ -485,65 +485,60 @@ void main_window::game_loop() {
             if (p1_using_skill) {
                 skill_manager_->checkSkill(p1, p2);
             }
+
             // 检测技能结束
             if (p1_was_using_skill_ && !p1_using_skill) {
                 skill_manager_->resetSkillEffect(p1);
             }
             p1_was_using_skill_ = p1_using_skill;
 
-            // 检查向日葵女皇的蓄力状态
+            // 检查向日葵女皇的蓄力状态 - 简化逻辑，依赖 player_entity 内部处理
             if (p1->get_character_id() == 1 && p1->is_strengthened()) {
-                // 如果强化状态即将结束，强制释放蓄力攻击
-                if (p1->is_charging() && p1->get_strengthen_timer() < 0.1) {
-                    p1->release_charged_attack();
-                }
+                // 不再需要强制释放逻辑，由 player_entity 内部处理
             }
 
             // 检查技能碰撞
             if (p1 && p1->is_using_skill()) {
                 skill_manager_->checkSkill(p1, p2);
             }
-
-            if (p2) {
-                bool p2_using_skill = p2->is_using_skill();
-                if (p2_using_skill) {
-                    skill_manager_->checkSkill(p2, p1);
-                }
-                // 检测技能结束
-                if (p2_was_using_skill_ && !p2_using_skill) {
-                    skill_manager_->resetSkillEffect(p2);
-                }
-                p2_was_using_skill_ = p2_using_skill;
-
-                // 检查向日葵女皇的蓄力状态
-                if (p2->get_character_id() == 1 && p2->is_strengthened()) {
-                    // 如果强化状态即将结束，强制释放蓄力攻击
-                    if (p2->is_charging() && p2->get_strengthen_timer() < 0.1) {
-                        p2->release_charged_attack();
-                    }
-                }
-            }
-
-            // 持续更新分身（即使技能不在激活状态，但分身可能还在）
-            // 分别检查两个玩家的分身
-            if (p1) {
-                skill_manager_->updateShadowClones(p1);
-            }
-            if (p2) {
-                skill_manager_->updateShadowClones(p2);
-            }
-
-            // 更新持续伤害效果（包括钢铁之躯冲撞）
-            skill_manager_->updateContinuousEffects(DELTA_TIME);
         }
 
-        update_health_bars();
-        draw_debug_attack_hitboxes();
-        update_camera();
+        if (p2) {
+            bool p2_using_skill = p2->is_using_skill();
+            if (p2_using_skill) {
+                skill_manager_->checkSkill(p2, p1);
+            }
 
-        if (game_scene_) {
-            game_scene_->update();
+            // 检测技能结束
+            if (p2_was_using_skill_ && !p2_using_skill) {
+                skill_manager_->resetSkillEffect(p2);
+            }
+            p2_was_using_skill_ = p2_using_skill;
+
+            // 检查向日葵女皇的蓄力状态 - 简化逻辑
+            if (p2->get_character_id() == 1 && p2->is_strengthened()) {
+                // 不再需要强制释放逻辑，由 player_entity 内部处理
+            }
         }
+
+        // 持续更新分身
+        if (p1) {
+            skill_manager_->updateShadowClones(p1);
+        }
+        if (p2) {
+            skill_manager_->updateShadowClones(p2);
+        }
+
+        // 更新持续伤害效果
+        skill_manager_->updateContinuousEffects(DELTA_TIME);
+    }
+
+    update_health_bars();
+    draw_debug_attack_hitboxes();
+    update_camera();
+
+    if (game_scene_) {
+        game_scene_->update();
     }
 }
 

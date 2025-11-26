@@ -176,7 +176,9 @@ public:
     void update_charging(qreal delta_time);
     QPointF calculate_charging_bullet_position();
     void release_charged_attack();
+    void release_charged_attack(bool is_force_release);
     void cancel_charging();
+    bool is_charging_bullet_active() const {return is_charging_ && charging_bullet_ != nullptr;}
 
 signals:
     void bulletFired(BulletEntity* bullet);
@@ -338,18 +340,23 @@ private:
     qreal anim_timer_ = 0.0;
     AnimState last_anim_state_ = AnimState::None;
 
-    // 蓄力攻击相关
+    // 蓄力相关状态
+    BulletEntity* charging_bullet_ = nullptr;
     bool is_charging_ = false;
     qreal charge_timer_ = 0.0;
-    qreal max_charge_time_ = 2.0; // 最大蓄力时间
-    BulletEntity* charging_bullet_ = nullptr;
-    qreal charge_energy_cost_rate_ = 20.0; // 每秒消耗的精力
 
-    // 蓄力子弹属性
+    // 新增：强制释放后的冷却时间
+    bool force_release_cooldown_ = false;
+    qreal force_release_cooldown_timer_ = 0.0;
+    static constexpr qreal FORCE_RELEASE_COOLDOWN = 0.3; // 0.3秒冷却
+
+    // 蓄力攻击参数
     QSize min_bullet_size_ = QSize(20, 20);
     QSize max_bullet_size_ = QSize(80, 80);
     int min_charge_damage_ = 50;
     int max_charge_damage_ = 200;
+    qreal max_charge_time_ = 2.0;
+    float charge_energy_cost_rate_ = 20.0f;
 
 };
 
