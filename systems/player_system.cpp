@@ -24,6 +24,7 @@ struct CharacterSprites {
     QString air5Frame;
     QString defendFrame;
     QStringList skillFrame;
+    QStringList skillUseFrames;
     QStringList skillIdleFrames;
     QStringList skillRunFrames;
     QStringList skillAttackFrames;
@@ -71,14 +72,15 @@ static CharacterSprites loadCharacterSprites(int charId) {
     sprites.runFrames = loadFrameList("run");
     sprites.attackFrames = loadFrameList("attack");
     sprites.attackFxFrames = loadFrameList("attackFx");
-    sprites.hitFrames = loadFrameList("attacked");  // 新增：加载受击动画帧
-    sprites.skillHitFrames = loadFrameList("skill_attacked");  // 新增：加载强化状态受击动画帧
+    sprites.hitFrames = loadFrameList("attacked");
+    sprites.skillHitFrames = loadFrameList("skill_attacked");
     sprites.air1Frame = loadSingleFrame("air1");
     sprites.air2Frame = loadSingleFrame("air2");
     sprites.air3Frame = loadSingleFrame("air3");
     sprites.air4Frame = loadSingleFrame("air4");
     sprites.air5Frame = loadSingleFrame("air5");
     sprites.defendFrame = loadSingleFrame("defend");
+    sprites.skillUseFrames = loadFrameList("skill");
     sprites.skillIdleFrames = loadFrameList("skill_idle");
     sprites.skillRunFrames = loadFrameList("skill_run");
     sprites.skillAttackFrames = loadFrameList("skill_attack");
@@ -138,16 +140,18 @@ static void loadSpritesFor(player_entity* p, int charId) {
         );
     p->load_attack_fx_sequence(sprites.attackFxFrames);
 
-    // 加载受击动画
     if (!sprites.hitFrames.isEmpty()) {
         p->load_hit_frames(sprites.hitFrames);
     }
     if (!sprites.skillHitFrames.isEmpty()) {
         p->load_skill_hit_frames(sprites.skillHitFrames);
     }
+    if (!sprites.skillUseFrames.isEmpty()) {
+        p->load_skill_use_frames(sprites.skillUseFrames);
+    }
 }
 
-// 清理资源缓存的静态函数（可选，用于内存管理）
+// 清理资源缓存的静态函数
 void PlayerManager::clearSpriteCache() {
     s_characterSpriteCache.clear();
 }

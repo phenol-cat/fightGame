@@ -108,6 +108,9 @@ public:
     void load_attack_fx_sequence(const QStringList &fxFrames);
     void load_defend_frame(const QString& defendFramePath);
     // 添加强化动画加载方法
+    void load_skill_use_frames(const QStringList &skillFrames);
+    void start_skill_use_animation();
+    void update_skill_use_animation(qreal delta_time);
     void load_skill_animations(const QStringList &skillIdle,
                               const QStringList &skillRun,
                               const QStringList &skillAttack);
@@ -358,6 +361,11 @@ private:
     int max_charge_damage_ = 1000;
     float charge_energy_cost_rate_ = 20.0f;
 
+    QVector<QPixmap> frames_skill_use_;
+    bool is_skill_use_anim_playing_ = false;
+    qreal skill_use_anim_timer_ = 0.0;
+    int skill_use_anim_index_ = 0;
+    qreal skill_use_frame_duration_ = 0.0;
 };
 
 #endif

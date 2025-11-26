@@ -467,10 +467,11 @@ void player_entity::use_skill() {
         skill_cooldown_timer = stats.skillCooldown;
         consume_energy(stats.skillEnergyCost);
 
-        // 向日葵女皇：设置强化状态和计时器
+        // 向日葵女皇：播放技能动画，然后设置强化状态
         if (get_character_id() == 1) {
+            start_skill_use_animation();
             strengthened = true;
-            strengthen_timer_ = stats.skillDuration;  // 使用技能持续时间作为强化时间
+            strengthen_timer_ = stats.skillDuration;
         }
     }
 }
@@ -1186,7 +1187,10 @@ void player_entity::update_skill(qreal delta_time) {
 
     // 更新向日葵女皇的强化状态计时器
     if (id == 1 && strengthened) {
-        strengthen_timer_ -= delta_time;
+        // 如果正在播放技能动画，不减少强化计时器
+        if (!is_skill_use_anim_playing_) {
+            strengthen_timer_ -= delta_time;
+        }
         if (strengthen_timer_ <= 0.0) {
             strengthened = false;
             strengthen_timer_ = 0.0;
@@ -1309,6 +1313,61 @@ void player_entity::load_air_frames(const QString& air1Dir, const QString& air2D
     frame_air3_  = pickScaled(air3Dir);
     frame_air4_ = pickScaled(air4Dir);
     frame_air5_ = pickScaled(air5Dir);
+}
+
+// 技能使用动画序列
+void player_entity::load_skill_use_frames(const QStringList &skillFrames) {
+    frames_skill_use_.clear();
+
+    const QSize target(get_width(), get_height());
+
+    for (const QString &path : skillFrames) {
+        QPixmap px(path);
+        if (px.isNull()) continue;
+        frames_skill_use_.push_back(px.scaled(target, Qt::IgnoreAspectRatio, Qt::SmoothTransformation));
+    }
+
+    // 设置每帧持续时间
+    if (!frames_skill_use_.isEmpty()) {
+        skill_use_frame_duration_ = 1.0 / frames_skill_use_.size();
+    }
+}
+
+// 开始播放技能使用动画
+void player_entity::start_skill_use_animation() {
+    if (frames_skill_use_.isEmpty()) return;
+
+    is_skill_use_anim_playing_ = true;
+    skill_use_anim_timer_ = 0.0;
+    skill_use_anim_index_ = 0;
+
+    // 重置动画状态，确保技能动画能够立即显示
+    last_anim_state_ = AnimState::None;
+}
+
+// 更新技能使用动画
+void player_entity::update_skill_use_animation(qreal delta_time) {
+    if (!is_skill_use_anim_playing_) return;
+
+    skill_use_anim_timer_ += delta_time;
+
+    // 更新动画帧
+    if (skill_use_frame_duration_ > 0.0 && skill_use_anim_timer_ >= skill_use_frame_duration_) {
+        skill_use_anim_timer_ = 0.0;
+        skill_use_anim_index_++;
+
+        // 动画播放完毕
+        if (skill_use_anim_index_ >= frames_skill_use_.size()) {
+            is_skill_use_anim_playing_ = false;
+            skill_use_anim_index_ = 0;
+            return;
+        }
+
+        // 应用当前技能动画帧
+        if (sprite_item_) {
+            applySpriteTransform(sprite_item_, frames_skill_use_.at(skill_use_anim_index_), facing_right_, collision_rect_);
+        }
+    }
 }
 
 void player_entity::load_skill_animations(const QStringList &skillIdle, const QStringList &skillRun, const QStringList &skillAttack) {
@@ -1456,6 +1515,12 @@ void player_entity::update_animation(qreal delta_time) {
     auto applyPixmap = [&](const QPixmap& px) {
         applySpriteTransform(sprite_item_, px, facing_right_, collision_rect_);
     };
+
+    // 优先处理技能使用动画
+    if (is_skill_use_anim_playing_) {
+        update_skill_use_animation(delta_time);
+        return;
+    }
 
     AnimState state = AnimState::None;
     const QVector<QPixmap>* seq = nullptr;
@@ -1724,6 +1789,11 @@ void player_entity::respawn() {
 
     // 重置受击硬直
     hit_stun_timer_ = 0.0;
+
+    // 重置技能使用动画状态
+    is_skill_use_anim_playing_ = false;
+    skill_use_anim_timer_ = 0.0;
+    skill_use_anim_index_ = 0;
 
     // 重置动画状态
     anim_index_ = 0;
