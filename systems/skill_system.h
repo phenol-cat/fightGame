@@ -80,6 +80,16 @@ public:
     // 藏狐瞬移方法
     void triggerFoxShadowDash(player_entity* user);
 
+    // 检查藏狐是否可以使用瞬移
+    bool canFoxShadowDash(player_entity* user) const {
+        if (!user || user->get_character_id() != 0) return false;
+
+        auto it = fox_shadow_dash_states_.find(user);
+        if (it == fox_shadow_dash_states_.end()) return false;
+
+        return it->can_shadow_dash && it->shadow_dash_timer > 0.0;
+    }
+
 signals:
     // 信号：更换背景图片
     void changeBackground(int backgroundId);

@@ -365,13 +365,19 @@ void SkillManager::skillEffect(player_entity *User, player_entity *target) {
                 // 保存被禁用的对手
                 disabled_opponent_ = target;
             }
+
+            qDebug() << "藏狐技能激活，瞬移状态设置，持续时间:" << skill_duration;
             break;
         }
-        case 1:
+        case 1: {
             // 向日葵女皇 - 女皇加冕
             // 发射技能特效信号
             emit showSkillEffect(User->get_character_id(), 1);
+
+            // 向日葵女皇的技能逻辑在 player_entity 的 use_skill 中处理
+            // 这里主要是视觉效果
             break;
+        }
         case 2: { // 高雅人士 - 影流之主
             // 检查该玩家是否已经有活跃的分身
             if (!player_skill_states_.contains(User) ||
@@ -520,7 +526,18 @@ void SkillManager::restoreOpponentState() {
     // 清理所有控制倒置状态
     control_inversion_states_.clear();
 
-    // 清理藏狐的瞬移状态
+    // === 新增：强制清理所有藏狐的瞬移状态 ===
+    for (auto it = fox_shadow_dash_states_.begin(); it != fox_shadow_dash_states_.end();) {
+        player_entity* user = it.key();
+        FoxShadowDashState& state = it.value();
+
+        // 强制禁用瞬移能力
+        state.can_shadow_dash = false;
+        state.shadow_dash_timer = 0.0;
+
+        qDebug() << "强制清理藏狐瞬移状态，玩家:" << (user ? user->get_character_id() : -1);
+        it = fox_shadow_dash_states_.erase(it);
+    }
     fox_shadow_dash_states_.clear();
 
     // 清理所有大山
@@ -582,6 +599,10 @@ void SkillManager::updateContinuousEffects(qreal delta_time) {
         FoxShadowDashState& state = it.value();
 
         if (!user || state.shadow_dash_timer <= 0.0) {
+            // === 修改：确保状态完全清理 ===
+            state.can_shadow_dash = false;
+            state.shadow_dash_timer = 0.0;
+            qDebug() << "藏狐瞬移状态过期，完全清理";
             it = fox_shadow_dash_states_.erase(it);
             continue;
         }
@@ -589,7 +610,7 @@ void SkillManager::updateContinuousEffects(qreal delta_time) {
         state.shadow_dash_timer -= delta_time;
         if (state.shadow_dash_timer <= 0.0) {
             state.can_shadow_dash = false;
-            qDebug() << "藏狐嘤嘤瞬移能力结束";
+            qDebug() << "藏狐嘤嘤瞬移能力自然结束";
             it = fox_shadow_dash_states_.erase(it);
             continue;
         }

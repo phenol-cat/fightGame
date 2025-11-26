@@ -312,7 +312,12 @@ void PlayerManager::processSinglePlayerInput(player_entity *player, const QSet<i
                 case Qt::Key_3:      // 玩家2冲刺
                     // 检查是否是藏狐嘤嘤且在技能期间，如果是则触发瞬移
                     if (skill_manager_ && player->get_character_id() == 0) {
-                        skill_manager_->triggerFoxShadowDash(player);
+                        if (skill_manager_->canFoxShadowDash(player)) {
+                            skill_manager_->triggerFoxShadowDash(player);
+                        } else {
+                            // 瞬移状态已结束，恢复为正常冲刺
+                            player->set_dash_key(true);
+                        }
                     } else {
                         player->set_dash_key(true);
                     }
