@@ -68,14 +68,17 @@ public:
     qreal getSkillDuration() const { return skill_duration_; }
     void setSkillDuration(qreal duration) { skill_duration_ = duration; }
 
-    // 添加 PlayerManager 设置方法
+    // PlayerManager 设置方法
     void setPlayerManager(PlayerManager* manager) { player_manager_ = manager; }
 
     // 控制倒置相关方法
     bool isControlInverted(player_entity* target) const;
 
-    // 添加持续伤害更新方法
+    // 持续伤害更新方法
     void updateContinuousEffects(qreal delta_time);
+
+    // 藏狐瞬移方法
+    void triggerFoxShadowDash(player_entity* user);
 
 signals:
     // 信号：更换背景图片
@@ -113,6 +116,21 @@ private:
         qreal damage_timer = 0.0;
         static constexpr qreal DAMAGE_INTERVAL = 0.2; // 每0.2秒造成一次伤害
     };
+
+    // 藏狐嘤嘤瞬移状态
+    struct FoxShadowDashState {
+        bool can_shadow_dash = false;
+        qreal shadow_dash_timer = 0.0;
+        static constexpr qreal SHADOW_DASH_DURATION = 0.3; // 瞬移过程持续时间
+    };
+
+    // 瞬移状态管理
+    QMap<player_entity*, FoxShadowDashState> fox_shadow_dash_states_;
+
+    // 瞬移相关方法
+    void triggerFoxShadowDash(player_entity* user, player_entity* target);
+    QPointF calculateDashPosition(player_entity* user, player_entity* target);
+    bool isValidPosition(const QPointF& position) const;
 
     // 大山结构
     struct Mountain {

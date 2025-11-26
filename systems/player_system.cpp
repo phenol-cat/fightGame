@@ -310,7 +310,12 @@ void PlayerManager::processSinglePlayerInput(player_entity *player, const QSet<i
                     break;
                 case Qt::Key_L:      // 玩家1冲刺
                 case Qt::Key_3:      // 玩家2冲刺
-                    player->set_dash_key(true);
+                    // 检查是否是藏狐嘤嘤且在技能期间，如果是则触发瞬移
+                    if (skill_manager_ && player->get_character_id() == 0) {
+                        skill_manager_->triggerFoxShadowDash(player);
+                    } else {
+                        player->set_dash_key(true);
+                    }
                     break;
                 case Qt::Key_S:      // 玩家1防御
                 case Qt::Key_Down:   // 玩家2防御

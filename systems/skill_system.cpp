@@ -8,6 +8,7 @@
 #include <QTimer>
 #include <QGraphicsScene>
 #include <QDebug>
+#include <QRandomGenerator>
 
 // ShadowClone 实现
 ShadowClone::ShadowClone(player_entity* owner, const QPointF& offset, QGraphicsItem* parent)
@@ -100,7 +101,6 @@ SkillManager::SkillManager(QObject *parent): QObject(parent) {
     restore_timer_ = new QTimer(this);
     restore_timer_->setSingleShot(true);
     connect(restore_timer_, &QTimer::timeout, this, &SkillManager::restoreOpponentState);
-
     // 初始化状态映射
     steel_body_charge_states_.clear();
 }
@@ -156,6 +156,174 @@ QPainterPath SkillManager::drawSkillHitbox(player_entity *User) {
     return path;
 }
 
+// 触发瞬移
+void SkillManager::triggerFoxShadowDash(player_entity* user) {
+    if (!user || user->get_character_id() != 0) return;
+
+    player_entity* target = getOpponent(user);
+    if (target) {
+        triggerFoxShadowDash(user, target);
+    }
+}
+
+void SkillManager::triggerFoxShadowDash(player_entity* user, player_entity* target) {
+    if (!user || !target || target->is_dead()) return;
+
+    // 检查是否在技能持续期间并且可以瞬移
+    if (!fox_shadow_dash_states_.contains(user) ||
+        !fox_shadow_dash_states_[user].can_shadow_dash) {
+        return;
+        }
+
+    // 保存瞬移前的位置
+    QPointF original_pos = user->pos();
+
+    // 计算瞬移位置
+    QPointF dash_position = calculateDashPosition(user, target);
+
+    // 执行瞬移
+    user->setPos(dash_position);
+
+    // 重置速度避免滑动
+    user->set_v_x(0.0);
+    user->set_v_y(0.0);
+
+    // 设置面向：始终面对对手
+    // 比较瞬移后位置与对手位置的相对关系
+    QRectF user_rect = user->mapToScene(user->get_collision_rect()).boundingRect();
+    QRectF target_rect = target->mapToScene(target->get_collision_rect()).boundingRect();
+
+    qreal user_center_x = user_rect.center().x();
+    qreal target_center_x = target_rect.center().x();
+
+    // 如果用户在对手左侧，应该面向右
+    // 如果用户在对手右侧，应该面向左
+    bool should_face_right = (user_center_x < target_center_x);
+    user->set_facing(should_face_right);
+
+    // 修改：只在非技能状态下消耗精力
+    // 检查是否在技能状态下（藏狐嘤嘤的技能状态）
+    if (!user->is_using_skill()) {
+        user->consume_energy(15);
+        qDebug() << "藏狐嘤嘤非技能状态下瞬移，消耗精力";
+    } else {
+        qDebug() << "藏狐嘤嘤技能状态下瞬移，不消耗精力";
+    }
+
+    qDebug() << "藏狐嘤嘤瞬移成功，位置:" << dash_position
+             << "面向:" << (should_face_right ? "右" : "左");
+}
+
+// 计算瞬移位置
+QPointF SkillManager::calculateDashPosition(player_entity* user, player_entity* target) {
+    if (!target) return user->pos();
+
+    QRectF target_rect = target->mapToScene(target->get_collision_rect()).boundingRect();
+    QRectF user_rect = user->mapToScene(user->get_collision_rect()).boundingRect();
+
+    // 缩短瞬移距离，更靠近对手
+    qreal dash_distance = target_rect.width() / 2 + user_rect.width() / 2 + 30;
+
+    QPointF target_center = target_rect.center();
+
+    // 首先尝试对手背后位置
+    QPointF behind_position;
+    if (target->is_facing_right()) {
+        behind_position = QPointF(target_center.x() - dash_distance, target_rect.y());
+    } else {
+        behind_position = QPointF(target_center.x() + dash_distance - user_rect.width(), target_rect.y());
+    }
+
+    // 调整Y坐标
+    behind_position.setY(target_rect.y() + (target_rect.height() - user_rect.height()) / 2);
+
+    // 检查背后位置是否有效
+    if (isValidPosition(behind_position)) {
+        return behind_position;
+    }
+
+    // 背后位置无效，尝试对手面前位置（另一侧）
+    QPointF front_position;
+    if (target->is_facing_right()) {
+        front_position = QPointF(target_center.x() + dash_distance - user_rect.width(), target_rect.y());
+    } else {
+        front_position = QPointF(target_center.x() - dash_distance, target_rect.y());
+    }
+
+    // 调整Y坐标
+    front_position.setY(target_rect.y() + (target_rect.height() - user_rect.height()) / 2);
+
+    // 检查面前位置是否有效
+    if (isValidPosition(front_position)) {
+        qDebug() << "背后位置无效，瞬移到对手面前";
+        return front_position;
+    }
+
+    // 两个位置都无效，尝试侧面安全位置
+    QPointF side_position;
+    qreal side_distance = target_rect.width() + 20;
+
+    // 选择有更多空间的一侧
+    qreal left_space = target_center.x();
+    qreal right_space = GameConstants::SCENE_WIDTH - target_center.x();
+
+    if (left_space >= right_space) {
+        side_position = QPointF(target_center.x() - side_distance, target_rect.y());
+    } else {
+        side_position = QPointF(target_center.x() + side_distance - user_rect.width(), target_rect.y());
+    }
+
+    // 调整Y坐标
+    side_position.setY(target_rect.y() + (target_rect.height() - user_rect.height()) / 2);
+
+    if (isValidPosition(side_position)) {
+        qDebug() << "前后位置都无效，瞬移到对手侧面";
+        return side_position;
+    }
+
+    // 所有位置都无效，返回当前位置
+    qDebug() << "所有瞬移位置都无效，保持原位";
+    return user->pos();
+}
+
+// 检查位置是否有效
+bool SkillManager::isValidPosition(const QPointF& position) const {
+    if (!player_manager_) return false;
+
+    qreal scene_width = GameConstants::SCENE_WIDTH;
+    qreal scene_height = GameConstants::SCENE_HEIGHT;
+
+    // 基本边界检查
+    if (position.x() < 0 || position.y() < 0 ||
+        position.x() > scene_width || position.y() > scene_height) {
+        return false;
+        }
+
+    // 获取玩家1来检查场景碰撞（因为我们需要一个玩家实体来调用碰撞检测）
+    player_entity* temp_player = player_manager_->player1();
+    if (!temp_player) return true; // 如果没有玩家，默认位置有效
+
+    // 保存原始位置
+    QPointF original_pos = temp_player->pos();
+
+    // 临时设置位置来检测碰撞
+    temp_player->setPos(position);
+
+    // 检查水平碰撞
+    qreal corrected_x = position.x();
+    bool has_horizontal_collision = temp_player->check_horizontal_collision(position.x(), corrected_x);
+
+    // 检查垂直碰撞
+    qreal corrected_y = position.y();
+    bool has_vertical_collision = temp_player->check_vertical_collision(position.y(), corrected_y);
+
+    // 恢复原始位置
+    temp_player->setPos(original_pos);
+
+    // 如果有碰撞，位置无效
+    return !has_horizontal_collision && !has_vertical_collision;
+}
+
 void SkillManager::skillEffect(player_entity *User, player_entity *target) {
     if (!User || !target) return;
 
@@ -173,6 +341,11 @@ void SkillManager::skillEffect(player_entity *User, player_entity *target) {
             // 悬空平台变色
             QColor foxColor(0, 200, 50);
             emit changePlatformColor(User->get_character_id(), foxColor);
+
+            // 启用瞬移能力
+            FoxShadowDashState& dash_state = fox_shadow_dash_states_[User];
+            dash_state.can_shadow_dash = true;
+            dash_state.shadow_dash_timer = skill_duration;
 
             // 禁用对手的攻击和精力恢复
             if (target) {
@@ -317,9 +490,11 @@ void SkillManager::checkSkill(player_entity *User, player_entity *target) {
 void SkillManager::resetSkillEffect(player_entity *User) {
     if (User) {
         skill_effect_applied_.remove(User);
-        // 同时清理钢铁之躯的冲撞状态
+        // 清理钢铁之躯的冲撞状态
         steel_body_charge_states_.remove(User);
-        // 清理大山
+        // 清理藏狐瞬移状态
+        fox_shadow_dash_states_.remove(User);
+        // 清理绿色大山
         if (mountains_.contains(User)) {
             removeMountain(User);
         }
@@ -344,6 +519,9 @@ void SkillManager::restoreOpponentState() {
 
     // 清理所有控制倒置状态
     control_inversion_states_.clear();
+
+    // 清理藏狐的瞬移状态
+    fox_shadow_dash_states_.clear();
 
     // 清理所有大山
     for (auto it = mountains_.begin(); it != mountains_.end();) {
@@ -398,6 +576,26 @@ bool SkillManager::isControlInverted(player_entity* target) const {
 
 // 持续伤害更新方法
 void SkillManager::updateContinuousEffects(qreal delta_time) {
+    // 更新藏狐嘤嘤瞬移状态
+    for (auto it = fox_shadow_dash_states_.begin(); it != fox_shadow_dash_states_.end();) {
+        player_entity* user = it.key();
+        FoxShadowDashState& state = it.value();
+
+        if (!user || state.shadow_dash_timer <= 0.0) {
+            it = fox_shadow_dash_states_.erase(it);
+            continue;
+        }
+
+        state.shadow_dash_timer -= delta_time;
+        if (state.shadow_dash_timer <= 0.0) {
+            state.can_shadow_dash = false;
+            qDebug() << "藏狐嘤嘤瞬移能力结束";
+            it = fox_shadow_dash_states_.erase(it);
+            continue;
+        }
+
+        ++it;
+    }
     // 更新钢铁之躯冲撞伤害
     for (auto it = steel_body_charge_states_.begin(); it != steel_body_charge_states_.end();) {
         player_entity* user = it.key();
@@ -413,18 +611,15 @@ void SkillManager::updateContinuousEffects(qreal delta_time) {
         if (target) {
             updateSteelBodyCharge(user, target, delta_time);
         }
-
         ++it;
     }
-
-    // 更新大山
+    // 更新绿色大山
     for (auto it = mountains_.begin(); it != mountains_.end();) {
         player_entity* user = it.key();
         updateMountain(user, delta_time);
         ++it;
     }
-
-    // 更新控制倒置状态（如果之前没有调用的话）
+    // 更新控制倒置状态
     updateControlInversion(delta_time);
 }
 
