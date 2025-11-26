@@ -354,7 +354,7 @@ private:
     // 蓄力攻击参数
     QSize min_bullet_size_ = QSize(20, 20);
     QSize max_bullet_size_ = QSize(500, 500);
-    int min_charge_damage_ = 1;
+    int min_charge_damage_ = 0;
     int max_charge_damage_ = 1000;
     float charge_energy_cost_rate_ = 20.0f;
 
