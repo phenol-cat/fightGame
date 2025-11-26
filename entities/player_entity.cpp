@@ -1522,15 +1522,53 @@ void player_entity::update_animation(qreal delta_time) {
         return;
     }
 
-    AnimState state = AnimState::None;
-    const QVector<QPixmap>* seq = nullptr;
-
     // 受击状态
     if (is_hit_anim_playing_ && is_in_hit_stun()) {
-        // 更新受击动画
         update_hit_animation(delta_time);
         return;
     }
+
+    // === 修复：蓄力状态检查（放在攻击状态之前）===
+    if (is_charging_) {
+        // 向日葵女皇强化状态下的蓄力使用技能攻击动画
+        if (get_character_id() == 1 && is_strengthened()) {
+            // 安全检查：确保动画资源存在
+            if (!frames_skill_attack_.isEmpty()) {
+                // 使用独立的蓄力动画计时器，避免与其他状态冲突
+                static qreal charge_anim_timer = 0.0;
+                static int charge_anim_index = 0;
+
+                charge_anim_timer += delta_time;
+                Character::Stats stats = character_.getStats();
+
+                // 计算动画帧索引
+                if (charge_anim_timer >= stats.animInterval) {
+                    charge_anim_timer = 0.0;
+                    charge_anim_index = (charge_anim_index + 1) % frames_skill_attack_.size();
+                }
+
+                // 安全检查：确保索引在有效范围内
+                if (charge_anim_index >= 0 && charge_anim_index < frames_skill_attack_.size()) {
+                    applyPixmap(frames_skill_attack_.at(charge_anim_index));
+                } else {
+                    // 索引异常，重置到第一帧
+                    charge_anim_index = 0;
+                    if (!frames_skill_attack_.isEmpty()) {
+                        applyPixmap(frames_skill_attack_.first());
+                    }
+                }
+            } else {
+                // 如果没有技能攻击动画，使用普通攻击动画作为回退
+                if (!frames_attack_.isEmpty() && !frames_attack_.first().isNull()) {
+                    applyPixmap(frames_attack_.first());
+                }
+            }
+            return; // 蓄力状态下优先显示蓄力动画
+        }
+    }
+
+    AnimState state = AnimState::None;
+    const QVector<QPixmap>* seq = nullptr;
 
     // 攻击状态（远程和近战统一处理）
     if (is_attacking_) {

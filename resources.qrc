@@ -83,9 +83,7 @@
         <file alias="1/skill_attack/7.png">assets/characters/1/skill_attack/7.png</file>
         <file alias="1/skill_attack/8.png">assets/characters/1/skill_attack/8.png</file>
         <file alias="1/skill_attack/9.png">assets/characters/1/skill_attack/9.png</file>
-        <file alias="1/skill_attack/10.png">assets/characters/1/skill_attack/10.png</file>
-        <file alias="1/skill_attack/11.png">assets/characters/1/skill_attack/11.png</file>
-
+        
         <file alias="1/attacked/0.png">assets/characters/1/attacked/0.png</file>
         <file alias="1/skill_attacked/0.png">assets/characters/1/skill_attacked/0.png</file>
 
