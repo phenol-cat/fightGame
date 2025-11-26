@@ -196,12 +196,10 @@ void player_entity::start_charging() {
 void player_entity::update_charging(qreal delta_time) {
     if (!is_charging_ || !charging_bullet_) return;
 
-    Character::Stats stats = character_.getStats();
-
     // 先检查强化状态是否即将结束
-    if (is_strengthened() && strengthen_timer_ < 0.2) { // 提前一点检测
+    if (is_strengthened() && strengthen_timer_ < 0.2) {
         qDebug() << "强化状态即将结束，强制释放蓄力攻击";
-        release_charged_attack(true); // true 表示强制释放
+        release_charged_attack(true);
         return;
     }
 
@@ -226,7 +224,7 @@ void player_entity::update_charging(qreal delta_time) {
         charge_timer_ = max_charge_time_;
     }
 
-    // 计算蓄力比例 (0.0 - 1.0)
+    // 计算蓄力比例
     float charge_ratio = charge_timer_ / max_charge_time_;
 
     // 更新子弹大小
@@ -247,10 +245,17 @@ void player_entity::update_charging(qreal delta_time) {
     QPointF new_pos = pos() + local_offset;
     charging_bullet_->setPos(new_pos);
 
-    // 如果有攻击特效帧，根据蓄力比例选择帧
+    // 按时间循环播放动画
     if (!frames_attack_fx_.isEmpty()) {
-        int frame_index = static_cast<int>(charge_ratio * (frames_attack_fx_.size() - 1));
-        frame_index = qMin(frame_index, frames_attack_fx_.size() - 1);
+        // 定义动画播放速度（秒/帧）
+        static constexpr qreal ANIMATION_FRAME_RATE = 0.1;
+
+        // 更新动画计时器
+        static qreal animation_timer = 0.0;
+        animation_timer += delta_time;
+
+        // 计算当前帧索引
+        int frame_index = static_cast<int>(animation_timer / ANIMATION_FRAME_RATE) % frames_attack_fx_.size();
 
         // 缩放特效帧到当前子弹尺寸
         QPixmap frame = frames_attack_fx_.at(frame_index);
@@ -275,15 +280,16 @@ QPointF player_entity::calculate_charging_bullet_position() {
 
     qreal offset_x;
     if (facing_right_) {
-        // 面向右时，子弹在碰撞框右侧
-        offset_x = collision_rect.width() + bullet_size.width() / 2;
+        // 面向右时：子弹左上角在碰撞框右侧边界
+        offset_x = collision_rect.width();
     } else {
-        // 面向左时，子弹在碰撞框左侧
-        offset_x = -bullet_size.width() / 2;
+        // 面向左时：子弹左上角在碰撞框左侧边界外一个子弹宽度的距离
+        offset_x = -bullet_size.width();
     }
 
-    // 垂直方向：在碰撞框中心
-    qreal offset_y = collision_rect.height() / 2 - bullet_size.height() / 2;
+    // 垂直方向：居中于碰撞框（与近战特效相同的计算方式）
+    qreal offset_y = collision_rect.y() +
+                    (collision_rect.height() - bullet_size.height()) / 2.0;
 
     // 返回相对于玩家位置的局部坐标
     return QPointF(offset_x, offset_y);

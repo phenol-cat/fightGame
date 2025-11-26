@@ -18,7 +18,7 @@ BulletEntity::BulletEntity(player_entity* owner, const QPointF& startPos,
       current_frame_index_(0),
       animation_timer_(nullptr),
       animation_interval_(50.0),
-      bullet_size_(QSize(20, 10)) { // 默认尺寸
+      bullet_size_(QSize(10, 10)) {
 
     // 设置初始位置
     setPos(startPos);
@@ -124,7 +124,7 @@ void BulletEntity::launch() {
     }
 
     // 开始更新
-    update_timer_->start(16); // ~60 FPS
+    update_timer_->start(16);
 
     // 开始动画
     if (!animation_frames_.isEmpty() && animation_timer_) {
@@ -215,7 +215,7 @@ void BulletEntity::setAnimationInterval(qreal interval) {
 }
 
 bool BulletEntity::checkCollision() {
-    if (!scene() || is_charging_) return false; // 蓄力状态下不检测碰撞
+    if (!scene() || is_charging_) return false;
 
     // 获取场景中的所有玩家
     QList<player_entity*> players;
@@ -258,39 +258,6 @@ void BulletEntity::handleCollision(player_entity* target) {
 
     // 发射命中信号
     emit bulletHit(target, damage_);
-}
-
-void BulletEntity::explode() {
-    if (!scene()) return;
-
-    // 发射爆炸信号
-    emit bulletExploded(pos());
-
-    // 对爆炸范围内的所有敌人造成伤害
-    QList<QGraphicsItem*> items = scene()->items(QRectF(
-        pos().x() - explosion_radius_, pos().y() - explosion_radius_,
-        explosion_radius_ * 2, explosion_radius_ * 2
-    ));
-
-    for (QGraphicsItem* item : items) {
-        player_entity* target = dynamic_cast<player_entity*>(item);
-        if (target && target != owner_ && !target->is_dead()) {
-            qreal distance = QLineF(pos(), target->pos()).length();
-            if (distance <= explosion_radius_) {
-                // 距离越近伤害越高
-                qreal damageMultiplier = 1.0 - (distance / explosion_radius_);
-                int explosionDamage = static_cast<int>(damage_ * (1.0 + damageMultiplier));
-                emit bulletHit(target, explosionDamage);
-            }
-        }
-    }
-
-    // 移除子弹
-    emit bulletExpired(this);
-    if (scene()) {
-        scene()->removeItem(this);
-    }
-    deleteLater();
 }
 
 QRectF BulletEntity::getHitbox() const {

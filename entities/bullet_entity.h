@@ -27,7 +27,6 @@ public:
 
     // 子弹控制
     void launch();
-    void explode();
     void destroy();
 
     // 碰撞检测

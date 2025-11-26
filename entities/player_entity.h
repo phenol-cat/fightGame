@@ -344,18 +344,18 @@ private:
     BulletEntity* charging_bullet_ = nullptr;
     bool is_charging_ = false;
     qreal charge_timer_ = 0.0;
+    qreal max_charge_time_ = 10.0;
 
-    // 新增：强制释放后的冷却时间
+    // 强制释放后的冷却时间
     bool force_release_cooldown_ = false;
     qreal force_release_cooldown_timer_ = 0.0;
-    static constexpr qreal FORCE_RELEASE_COOLDOWN = 0.3; // 0.3秒冷却
+    static constexpr qreal FORCE_RELEASE_COOLDOWN = 0.3;
 
     // 蓄力攻击参数
     QSize min_bullet_size_ = QSize(20, 20);
-    QSize max_bullet_size_ = QSize(80, 80);
-    int min_charge_damage_ = 50;
-    int max_charge_damage_ = 200;
-    qreal max_charge_time_ = 2.0;
+    QSize max_bullet_size_ = QSize(500, 500);
+    int min_charge_damage_ = 1;
+    int max_charge_damage_ = 1000;
     float charge_energy_cost_rate_ = 20.0f;
 
 };
