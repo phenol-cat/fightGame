@@ -16,7 +16,8 @@ BulletEntity::BulletEntity(player_entity* owner, const QPointF& startPos,
       animation_frames_(animationFrames),
       current_frame_index_(0),
       animation_timer_(nullptr),
-      animation_interval_(50.0) { // 默认50ms一帧
+      animation_interval_(50.0),
+      bullet_size_(QSize(20, 10)) { // 默认尺寸
 
     // 设置初始位置
     setPos(startPos);
@@ -25,8 +26,8 @@ BulletEntity::BulletEntity(player_entity* owner, const QPointF& startPos,
     Character::Stats ownerStats = owner_->get_stats();
 
     damage_ = ownerStats.attackDamage;
-    speed_ = 800.0;
-    max_range_ = 500.0;
+    speed_ = 1000.0;
+    max_range_ = 1000.0;
     pierce_count_ = 0;
     traveled_distance_ = 0.0;
 
@@ -51,35 +52,59 @@ BulletEntity::~BulletEntity() {
     }
 }
 
-void BulletEntity::initBullet() {
-    // 如果有动画帧，使用第一帧
+void BulletEntity::setBulletSize(const QSize& size) {
+    bullet_size_ = size;
+
+    // 如果有动画帧，立即重新缩放所有帧
     if (!animation_frames_.isEmpty()) {
-        setPixmap(animation_frames_.first());
-        // 设置变换原点为中心点
-        QPixmap currentPixmap = animation_frames_.first();
-        setTransformOriginPoint(currentPixmap.width() / 2.0, currentPixmap.height() / 2.0);
+        QVector<QPixmap> scaled_frames;
+        for (const QPixmap& frame : animation_frames_) {
+            scaled_frames.append(frame.scaled(bullet_size_,
+                                            Qt::IgnoreAspectRatio,
+                                            Qt::SmoothTransformation));
+        }
+        animation_frames_ = scaled_frames;
+
+        // 更新当前显示的帧
+        if (current_frame_index_ < animation_frames_.size()) {
+            setPixmap(animation_frames_.at(current_frame_index_));
+            updateTransformOrigin();
+        }
     } else {
-        // 否则使用默认的绘制
-        QPixmap bulletPixmap(20, 10); // 默认大小
-
-        QPainter painter(&bulletPixmap);
-        painter.setRenderHint(QPainter::Antialiasing);
-
-        // 根据子弹类型设置不同颜色
-        QColor bulletColor;
-        bulletColor = Qt::yellow;
-
-        painter.setBrush(QBrush(bulletColor));
-        painter.setPen(QPen(Qt::black, 1));
-        painter.drawEllipse(0, 0, 20, 10);
-
-        setPixmap(bulletPixmap);
-        setTransformOriginPoint(10, 5); // 中心点
+        // 如果没有动画帧，重新初始化默认外观
+        initBullet();
     }
+}
+
+void BulletEntity::initBullet() {
+    // 创建默认子弹图片，使用设定的尺寸
+    QPixmap bulletPixmap(bullet_size_);
+    bulletPixmap.fill(Qt::transparent);
+
+    QPainter painter(&bulletPixmap);
+    painter.setRenderHint(QPainter::Antialiasing);
+
+    // 根据子弹类型设置不同颜色
+    QColor bulletColor;
+    bulletColor = Qt::yellow;
+
+    painter.setBrush(QBrush(bulletColor));
+    painter.setPen(QPen(Qt::black, 1));
+    painter.drawEllipse(0, 0, bullet_size_.width(), bullet_size_.height());
+
+    setPixmap(bulletPixmap);
+    updateTransformOrigin();
 
     // 根据方向旋转子弹
     qreal angle = qRadiansToDegrees(qAtan2(direction_.y(), direction_.x()));
     setRotation(angle);
+}
+
+void BulletEntity::updateTransformOrigin() {
+    if (!pixmap().isNull()) {
+        QPixmap currentPixmap = pixmap();
+        setTransformOriginPoint(currentPixmap.width() / 2.0, currentPixmap.height() / 2.0);
+    }
 }
 
 void BulletEntity::launch() {
@@ -91,7 +116,7 @@ void BulletEntity::launch() {
     // 开始更新
     update_timer_->start(16); // ~60 FPS
 
-    // 开始动画（如果有动画帧）
+    // 开始动画
     if (!animation_frames_.isEmpty() && animation_timer_) {
         animation_timer_->start(animation_interval_);
     }
@@ -101,7 +126,7 @@ void BulletEntity::updatePosition() {
     if (!is_active_ || !scene()) return;
 
     // 计算移动距离
-    qreal deltaTime = 0.016; // 假设60FPS
+    qreal deltaTime = 0.016;
     QPointF movement = velocity_ * deltaTime;
     qreal moveDistance = movement.manhattanLength();
 
@@ -144,22 +169,26 @@ void BulletEntity::updateAnimation() {
     // 更新当前帧索引
     current_frame_index_ = (current_frame_index_ + 1) % animation_frames_.size();
 
-    // 应用新帧
+    // 应用新帧（已经缩放过的）
     setPixmap(animation_frames_.at(current_frame_index_));
-
-    // 更新变换原点
-    QPixmap currentPixmap = animation_frames_.at(current_frame_index_);
-    setTransformOriginPoint(currentPixmap.width() / 2.0, currentPixmap.height() / 2.0);
+    updateTransformOrigin();
 }
 
 void BulletEntity::setAnimationFrames(const QVector<QPixmap>& frames) {
-    animation_frames_ = frames;
+    animation_frames_.clear();
+
+    // 缩放所有帧到子弹尺寸
+    for (const QPixmap& frame : frames) {
+        animation_frames_.append(frame.scaled(bullet_size_,
+                                            Qt::IgnoreAspectRatio,
+                                            Qt::SmoothTransformation));
+    }
+
     current_frame_index_ = 0;
 
     if (!animation_frames_.isEmpty()) {
         setPixmap(animation_frames_.first());
-        QPixmap currentPixmap = animation_frames_.first();
-        setTransformOriginPoint(currentPixmap.width() / 2.0, currentPixmap.height() / 2.0);
+        updateTransformOrigin();
     }
 }
 
@@ -203,16 +232,15 @@ bool BulletEntity::checkCollision() {
 
     return false;
 }
-    
 
 
 void BulletEntity::handleCollision(player_entity* target) {
     // 记录命中的目标
     hit_targets_.append(target);
-    
+
     // 发射命中信号
     emit bulletHit(target, damage_);
-    
+
     // 根据子弹类型处理
     emit bulletExpired(this);
     if (scene()) {
@@ -223,16 +251,16 @@ void BulletEntity::handleCollision(player_entity* target) {
 
 void BulletEntity::explode() {
     if (!scene()) return;
-    
+
     // 发射爆炸信号
     emit bulletExploded(pos());
-    
+
     // 对爆炸范围内的所有敌人造成伤害
     QList<QGraphicsItem*> items = scene()->items(QRectF(
         pos().x() - explosion_radius_, pos().y() - explosion_radius_,
         explosion_radius_ * 2, explosion_radius_ * 2
     ));
-    
+
     for (QGraphicsItem* item : items) {
         player_entity* target = dynamic_cast<player_entity*>(item);
         if (target && target != owner_ && !target->is_dead()) {
@@ -245,7 +273,7 @@ void BulletEntity::explode() {
             }
         }
     }
-    
+
     // 移除子弹
     emit bulletExpired(this);
     if (scene()) {
@@ -255,7 +283,9 @@ void BulletEntity::explode() {
 }
 
 QRectF BulletEntity::getHitbox() const {
-    return QRectF(-10, -5, 20, 10).translated(pos());
+    // 碰撞区域基于子弹尺寸
+    return QRectF(-bullet_size_.width() / 2, -bullet_size_.height() / 2,
+                  bullet_size_.width(), bullet_size_.height()).translated(pos());
 }
 
 void BulletEntity::updateVisual() {

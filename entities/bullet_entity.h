@@ -37,8 +37,11 @@ public:
     void setAnimationFrames(const QVector<QPixmap>& frames);
     void setAnimationInterval(qreal interval);
 
-    signals:
-        void bulletHit(player_entity* target, int damage);
+    // 设置子弹尺寸并缩放图片
+    void setBulletSize(const QSize& size);
+
+signals:
+    void bulletHit(player_entity* target, int damage);
     void bulletExpired(BulletEntity* bullet);
     void bulletExploded(const QPointF& position);
 
@@ -49,6 +52,7 @@ private slots:
 private:
     void initBullet();
     void updateVisual();
+    void updateTransformOrigin();
     bool checkCollision();
     void handleCollision(player_entity* target);
     void applyHoming();
@@ -74,6 +78,9 @@ private:
     int current_frame_index_;
     QTimer* animation_timer_;
     qreal animation_interval_;
+
+    // 子弹尺寸
+    QSize bullet_size_;
 };
 
 #endif

@@ -401,19 +401,41 @@ void player_entity::mark_damage_dealt_this_skill() {
 }
 
 void player_entity::shootBullet() {
-    // 计算发射位置和方向
-    QPointF startPos = pos() + QPointF(get_width() / 2, get_height() / 2);
+    Character::Stats stats = character_.getStats();
+
+    // 设置子弹尺寸 - 根据角色属性调整
+    QSize bulletSize;
+
+    // 向日葵女皇的子弹使用攻击范围作为尺寸参考
+    if (get_character_id() == 1 && is_strengthened()) {
+        // 使用角色的攻击宽度和高度作为子弹尺寸
+        bulletSize = QSize(40, 40);
+    } else {
+        bulletSize = QSize(20, 20);
+    }
+
+    // 计算发射位置 - 从角色前方发射
+    QPointF startPos;
+    if (facing_right_) {
+        // 面向右时，从角色右侧发射
+        startPos = pos() + QPointF(get_width(), get_height() / 2 - bulletSize.height() / 2);
+    } else {
+        // 面向左时，从角色左侧发射
+        startPos = pos() + QPointF(0, get_height() / 2 - bulletSize.height() / 2);
+    }
+
     QPointF direction = facing_right_ ? QPointF(1, 0) : QPointF(-1, 0);
 
     // 创建子弹
     BulletEntity* bullet = new BulletEntity(this, startPos, direction);
+
+    bullet->setBulletSize(bulletSize);
 
     // 如果是向日葵女皇且处于强化状态，设置攻击特效动画
     if (get_character_id() == 1 && is_strengthened() && !frames_attack_fx_.isEmpty()) {
         bullet->setAnimationFrames(frames_attack_fx_);
 
         // 设置动画间隔与攻击动画一致
-        Character::Stats stats = character_.getStats();
         qreal frameDuration = stats.attackDuration / frames_attack_fx_.size();
         bullet->setAnimationInterval(frameDuration * 1000); // 转换为毫秒
     }
@@ -460,7 +482,6 @@ void player_entity::set_mountain_effect(bool effected) {
     if (effected) {
         // 被大山压制时的效果
         // 这里可以添加视觉反馈，比如颜色变化等
-        // 暂时用调试信息表示
         qDebug() << "玩家" << get_character_id() << "被大山压制";
     } else {
         // 恢复效果
