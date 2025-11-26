@@ -292,6 +292,12 @@ void player_entity::use_skill() {
         skill_timer = stats.skillDuration;
         skill_cooldown_timer = stats.skillCooldown;
         consume_energy(stats.skillEnergyCost);
+
+        // 向日葵女皇：设置强化状态和计时器
+        if (get_character_id() == 1) {
+            strengthened = true;
+            strengthen_timer_ = stats.skillDuration;  // 使用技能持续时间作为强化时间
+        }
     }
 }
 
@@ -985,6 +991,16 @@ void player_entity::update_dash(qreal delta_time) {
 void player_entity::update_skill(qreal delta_time) {
     int id = get_character_id();
     Character::Stats stats = character_.getStats();
+
+    // 更新向日葵女皇的强化状态计时器
+    if (id == 1 && strengthened) {
+        strengthen_timer_ -= delta_time;
+        if (strengthen_timer_ <= 0.0) {
+            strengthened = false;
+            strengthen_timer_ = 0.0;
+        }
+    }
+
     if (using_skill) {
         skill_timer -= delta_time;
         if (skill_timer <= 0.0) {
@@ -1013,7 +1029,6 @@ void player_entity::update_skill(qreal delta_time) {
         skill_cooldown_timer -= delta_time;
     }
 }
-
 
 // 动画系统
 void player_entity::load_sprite_sequence(const QStringList &idle, const QStringList &run, const QStringList &attack) {
@@ -1443,8 +1458,12 @@ void player_entity::respawn() {
     Character::Stats stats = character_.getStats();
 
     health_ = max_health_;
-    energy_ = max_energy_; // 重置精力值
+    energy_ = max_energy_;
     setPos(initial_x_, initial_y_);
+
+    // 重置强化状态
+    strengthened = false;
+    strengthen_timer_ = 0.0;
 
     // 重置精力恢复状态
     can_recover_energy_ = true;

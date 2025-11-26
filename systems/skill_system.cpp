@@ -160,11 +160,10 @@ void SkillManager::skillEffect(player_entity *User, player_entity *target) {
     if (!User || !target) return;
 
     int id = User->get_character_id();
-
     Character::Stats stats = User->get_stats();
     qreal dash_velocity = 3*stats.dashDistance / stats.skillDuration;
     switch (id) {
-        case 0: { // 藏狐嘤嘤的技能 - "青春领域"
+        case 0: { // 藏狐嘤嘤 - 青春领域
             // 获取角色属性中的技能持续时间
             qreal skill_duration = stats.skillDuration;
 
@@ -196,11 +195,11 @@ void SkillManager::skillEffect(player_entity *User, player_entity *target) {
             break;
         }
         case 1:
-            //向日葵女皇的技能  - "女皇加冕"
-            if (User->is_strengthened()) return;
-            User->strengthen();
+            // 向日葵女皇 - 女皇加冕
+            // 发射技能特效信号
+            emit showSkillEffect(User->get_character_id(), 1);
             break;
-        case 2: { // 高雅人士 - 幻影分身 + 控制倒置
+        case 2: { // 高雅人士 - 影流之主
             // 检查该玩家是否已经有活跃的分身
             if (!player_skill_states_.contains(User) ||
                 !player_skill_states_[User].shadow_clones_active) {
@@ -219,8 +218,8 @@ void SkillManager::skillEffect(player_entity *User, player_entity *target) {
             }
             break;
         }
-        case 3: { // 择玉鹿 - 召唤大山
-            if (!target) return;
+        case 3: { // 择玉鹿 - 自然之灵
+            if (!target) {return;}
 
             // 创建大山
             createMountain(User, target);
@@ -229,7 +228,7 @@ void SkillManager::skillEffect(player_entity *User, player_entity *target) {
             emit showSkillEffect(User->get_character_id(), 3);
             break;
         }
-        case 4: {
+        case 4: { // 钢铁之躯 - 铁蹄奔袭
             User->set_v_x(User->is_facing_right() ? dash_velocity : -dash_velocity);
             User->set_v_y(0.0);
             User->set_acc_x(0.0);
