@@ -160,96 +160,231 @@ void player_entity::move_down() {
     }
 }
 
+// 开始蓄力
+void player_entity::start_charging() {
+    if (is_charging_ || !has_enough_energy(1)) return;
+
+    is_charging_ = true;
+    charge_timer_ = 0.0;
+
+    // 使用修正后的位置计算
+    QPointF local_offset = calculate_charging_bullet_position();
+    QPointF startPos = pos() + local_offset;
+    QPointF direction = facing_right_ ? QPointF(1, 0) : QPointF(-1, 0);
+
+    charging_bullet_ = new BulletEntity(this, startPos, direction);
+    charging_bullet_->setBulletSize(min_bullet_size_);
+    charging_bullet_->setDamage(min_charge_damage_);
+
+    // 设置子弹为蓄力状态（不发射）
+    charging_bullet_->setChargingState(true);
+
+    // 添加到场景但不发射
+    if (scene()) {
+        scene()->addItem(charging_bullet_);
+    }
+
+    // 播放蓄力开始音效或特效（可选）
+    qDebug() << "开始蓄力攻击";
+}
+
+// 更新蓄力状态
+void player_entity::update_charging(qreal delta_time) {
+    if (!is_charging_ || !charging_bullet_) return;
+
+    Character::Stats stats = character_.getStats();
+
+    // 先消耗精力，再检查状态
+    float energy_cost = charge_energy_cost_rate_ * delta_time;
+
+    // 如果精力不足以支持这一帧的消耗
+    if (!has_enough_energy(static_cast<int>(energy_cost))) {
+        release_charged_attack();
+        return;
+    }
+
+    consume_energy(static_cast<int>(energy_cost));
+
+    // 然后检查其他结束条件
+    if (!is_strengthened() || strengthen_timer_ < 0.1) {
+        release_charged_attack();
+        return;
+    }
+
+    // 更新蓄力时间
+    charge_timer_ += delta_time;
+    if (charge_timer_ > max_charge_time_) {
+        charge_timer_ = max_charge_time_;
+    }
+
+    // 计算蓄力比例 (0.0 - 1.0)
+    float charge_ratio = charge_timer_ / max_charge_time_;
+
+    // 更新子弹大小
+    QSize new_size;
+    new_size.setWidth(min_bullet_size_.width() +
+                     (max_bullet_size_.width() - min_bullet_size_.width()) * charge_ratio);
+    new_size.setHeight(min_bullet_size_.height() +
+                      (max_bullet_size_.height() - min_bullet_size_.height()) * charge_ratio);
+    charging_bullet_->setBulletSize(new_size);
+
+    // 更新子弹伤害
+    int new_damage = min_charge_damage_ +
+                    (max_charge_damage_ - min_charge_damage_) * charge_ratio;
+    charging_bullet_->setDamage(new_damage);
+
+    // 更新子弹位置
+    QPointF local_offset = calculate_charging_bullet_position();
+    QPointF new_pos = pos() + local_offset;
+    charging_bullet_->setPos(new_pos);
+
+    // 如果有攻击特效帧，根据蓄力比例选择帧
+    if (!frames_attack_fx_.isEmpty()) {
+        int frame_index = static_cast<int>(charge_ratio * (frames_attack_fx_.size() - 1));
+        frame_index = qMin(frame_index, frames_attack_fx_.size() - 1);
+
+        // 缩放特效帧到当前子弹尺寸
+        QPixmap frame = frames_attack_fx_.at(frame_index);
+        frame = frame.scaled(new_size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+        charging_bullet_->setPixmap(frame);
+        charging_bullet_->updateTransformOrigin();
+    }
+}
+
+// 计算蓄力子弹位置
+QPointF player_entity::calculate_charging_bullet_position() {
+    // 获取碰撞框
+    QRectF collision_rect = get_collision_rect();
+
+    // 获取子弹当前尺寸
+    QSize bullet_size;
+    if (charging_bullet_) {
+        bullet_size = charging_bullet_->getBulletSize();
+    } else {
+        bullet_size = min_bullet_size_;
+    }
+
+    qreal offset_x;
+    if (facing_right_) {
+        // 面向右时，子弹在碰撞框右侧
+        offset_x = collision_rect.width() + bullet_size.width() / 2;
+    } else {
+        // 面向左时，子弹在碰撞框左侧
+        offset_x = -bullet_size.width() / 2;
+    }
+
+    // 垂直方向：在碰撞框中心
+    qreal offset_y = collision_rect.height() / 2 - bullet_size.height() / 2;
+
+    // 返回相对于玩家位置的局部坐标
+    return QPointF(offset_x, offset_y);
+}
+
+// 释放蓄力攻击
+void player_entity::release_charged_attack() {
+    if (!is_charging_ || !charging_bullet_) return;
+
+    // 设置子弹为发射状态
+    charging_bullet_->setChargingState(false);
+    charging_bullet_->setDamageInterval(1.0);
+
+    // 发射子弹
+    QPointF direction = facing_right_ ? QPointF(1, 0) : QPointF(-1, 0);
+    charging_bullet_->setDirection(direction);
+    charging_bullet_->launch();
+
+    // 添加到活动子弹列表
+    active_bullets_.append(charging_bullet_);
+
+    // 连接信号
+    connect(charging_bullet_, &BulletEntity::bulletHit, this, &player_entity::handleBulletHit);
+    connect(charging_bullet_, &BulletEntity::bulletExpired, this, &player_entity::handleBulletExpired);
+
+    // 重置状态
+    is_charging_ = false;
+    charge_timer_ = 0.0;
+}
+
+// 强制取消蓄力
+void player_entity::cancel_charging() {
+    if (!is_charging_ || !charging_bullet_) return;
+
+    // 移除子弹
+    if (charging_bullet_->scene()) {
+        charging_bullet_->scene()->removeItem(charging_bullet_);
+    }
+    delete charging_bullet_;
+
+    // 重置状态
+    is_charging_ = false;
+    charge_timer_ = 0.0;
+    charging_bullet_ = nullptr;
+
+    qDebug() << "取消蓄力攻击";
+}
+
 // 战斗系统
 void player_entity::attack() {
     if (is_dead() || is_dashing_ || is_defending_) return;
     if (is_attack_disabled_) {return;}
 
     Character::Stats stats = character_.getStats();
-    if (!has_enough_energy(stats.attackEnergyCost)) return;
 
-    // 向日葵女皇强化状态下使用远程攻击
+    // 向日葵女皇强化状态下使用蓄力远程攻击
     if (get_character_id() == 1 && is_strengthened()) {
-        if (attack_cooldown_timer_ <= 0.0 && !is_attacking_) {
-            is_attacking_ = true;
-            attack_timer_ = stats.attackDuration;
-
-            // 使用强化攻击动画
-            if (!frames_skill_attack_.isEmpty()) {
-                body_attack_frame_duration_ = stats.attackDuration / frames_skill_attack_.size();
-            } else if (!frames_attack_.isEmpty()) {
-                body_attack_frame_duration_ = stats.attackDuration / frames_attack_.size();
-            } else {
-                body_attack_frame_duration_ = 0.0;
-            }
-
-            attack_cooldown_timer_ = stats.attackCooldown;
-            consume_energy(stats.attackEnergyCost);
-
-            // 重置动画状态
-            body_attack_anim_index_ = 0;
-            body_attack_anim_timer_ = 0.0;
-
-            // 发射子弹
-            shootBullet();
-
-            // 标记本次攻击已造成伤害（子弹会单独处理伤害）
-            has_dealt_damage_this_attack_ = true;
-        }
+        return; // 蓄力期间不执行近战攻击逻辑
     }
+
     // 其他情况使用近战攻击
-    else {
-        // 原有的近战攻击逻辑保持不变
-        if (attack_cooldown_timer_ <= 0.0 && !is_attacking_) {
-            is_attacking_ = true;
-            attack_timer_ = stats.attackDuration;
+    // 原有的近战攻击逻辑保持不变
+    if (attack_cooldown_timer_ <= 0.0 && !is_attacking_) {
+        is_attacking_ = true;
+        attack_timer_ = stats.attackDuration;
 
-            // 动态计算攻击动画每帧时长
-            if (!frames_attack_.isEmpty()) {
-                body_attack_frame_duration_ = stats.attackDuration / frames_attack_.size();
-            } else {
-                body_attack_frame_duration_ = 0.0;
-            }
+        // 动态计算攻击动画每帧时长
+        if (!frames_attack_.isEmpty()) {
+            body_attack_frame_duration_ = stats.attackDuration / frames_attack_.size();
+        } else {
+            body_attack_frame_duration_ = 0.0;
+        }
 
-            // 动态计算攻击特效每帧时长
-            if (!frames_attack_fx_.isEmpty()) {
-                fx_attack_frame_duration_ = stats.attackDuration / frames_attack_fx_.size();
-            } else {
-                fx_attack_frame_duration_ = 0.0;
-            }
+        // 动态计算攻击特效每帧时长
+        if (!frames_attack_fx_.isEmpty()) {
+            fx_attack_frame_duration_ = stats.attackDuration / frames_attack_fx_.size();
+        } else {
+            fx_attack_frame_duration_ = 0.0;
+        }
 
-            attack_cooldown_timer_ = stats.attackCooldown;
-            consume_energy(stats.attackEnergyCost);
-            has_dealt_damage_this_attack_ = false;
+        attack_cooldown_timer_ = stats.attackCooldown;
+        consume_energy(stats.attackEnergyCost);
+        has_dealt_damage_this_attack_ = false;
 
-            // 重置动画状态
-            body_attack_anim_index_ = 0;
-            body_attack_anim_timer_ = 0.0;
-            fx_attack_anim_index_ = 0;
-            fx_attack_anim_timer_ = 0.0;
+        // 重置动画状态
+        body_attack_anim_index_ = 0;
+        body_attack_anim_timer_ = 0.0;
+        fx_attack_anim_index_ = 0;
+        fx_attack_anim_timer_ = 0.0;
 
-            // 创建攻击特效（仅近战需要）
-            if (!attack_sprite_item_) {
-                attack_sprite_item_ = new QGraphicsPixmapItem(this);
-                attack_sprite_item_->setZValue(2);
-            }
+        // 创建攻击特效
+        if (!attack_sprite_item_) {
+            attack_sprite_item_ = new QGraphicsPixmapItem(this);
+            attack_sprite_item_->setZValue(2);
+        }
 
-            // 初始化特效显示
-            if (!frames_attack_fx_.isEmpty()) {
-                const QPixmap &px = frames_attack_fx_.first();
-                const int w = px.width(), h = px.height();
-                attack_sprite_item_->setPixmap(px);
-                attack_sprite_item_->setOffset(-w/2.0, -h/2.0);
-                attack_sprite_item_->setTransformOriginPoint(0.0, 0.0);
-                attack_sprite_item_->setTransform(QTransform().scale(
-                    facing_right_ ? 1.0 : -1.0, 1.0));
+        // 初始化特效显示
+        if (!frames_attack_fx_.isEmpty()) {
+            const QPixmap &px = frames_attack_fx_.first();
+            const int w = px.width(), h = px.height();
+            attack_sprite_item_->setPixmap(px);
+            attack_sprite_item_->setOffset(-w/2.0, -h/2.0);
+            attack_sprite_item_->setTransformOriginPoint(0.0, 0.0);
+            attack_sprite_item_->setTransform(QTransform().scale(facing_right_ ? 1.0 : -1.0, 1.0));
 
-                QPointF topLeft = attack_fx_local_pos();
-                QPointF center  = topLeft + QPointF(stats.attackWidth/2.0,
+            QPointF topLeft = attack_fx_local_pos();
+            QPointF center  = topLeft + QPointF(stats.attackWidth/2.0,
                                                     stats.attackHeight/2.0);
-                attack_sprite_item_->setPos(center);
-                attack_sprite_item_->setVisible(true);
-            }
+            attack_sprite_item_->setPos(center);
+            attack_sprite_item_->setVisible(true);
         }
     }
 }
@@ -471,7 +606,9 @@ void player_entity::handleBulletHit(player_entity* target, int damage) {
 void player_entity::handleBulletExpired(BulletEntity* bullet) {
     if (bullet) {
         active_bullets_.removeAll(bullet);
-        // 可选：在这里处理子弹过期的其他逻辑
+        if (bullet == charging_bullet_) {
+            charging_bullet_ = nullptr;
+        }
     }
 }
 
@@ -700,6 +837,11 @@ void player_entity::update_physics(qreal delta_time) {
     update_mountain_debuff(delta_time);
 
     Character::Stats stats = character_.getStats();
+
+    // 更新蓄力状态
+    if (is_charging_) {
+        update_charging(delta_time);
+    }
 
     // 更新空中时间
     if (is_on_ground) {
@@ -1435,8 +1577,25 @@ QPointF player_entity::attack_fx_local_pos() const {
 
 // 输入处理
 void player_entity::set_attack_key(bool pressed) {
-    if (pressed) {
-        attack();  // 统一调用attack()，内部处理具体逻辑
+    // 向日葵女皇强化状态下的蓄力逻辑
+    if (get_character_id() == 1 && is_strengthened()) {
+        if (pressed) {
+            // 按下攻击键开始蓄力
+            if (!is_charging_ && attack_cooldown_timer_ <= 0.0) {
+                start_charging();
+            }
+        } else {
+            // 松开攻击键释放蓄力攻击
+            if (is_charging_) {
+                qDebug() << "向日葵女皇松开攻击键，释放蓄力攻击";
+                release_charged_attack();
+            }
+        }
+    } else {
+        // 其他角色的原有逻辑
+        if (pressed) {
+            attack();
+        }
     }
 }
 
@@ -1477,6 +1636,11 @@ void player_entity::respawn() {
     acceleration_y = 0.0;
     is_on_ground = false;
     jumps_available = stats.maxJumps;
+
+    // 重置蓄力状态
+    if (is_charging_) {
+        cancel_charging();
+    }
 
     // 重置攻击状态
     is_attacking_ = false;

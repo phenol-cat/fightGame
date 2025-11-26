@@ -490,6 +490,15 @@ void main_window::game_loop() {
                 skill_manager_->resetSkillEffect(p1);
             }
             p1_was_using_skill_ = p1_using_skill;
+
+            // 检查向日葵女皇的蓄力状态
+            if (p1->get_character_id() == 1 && p1->is_strengthened()) {
+                // 如果强化状态即将结束，强制释放蓄力攻击
+                if (p1->is_charging() && p1->get_strengthen_timer() < 0.1) {
+                    p1->release_charged_attack();
+                }
+            }
+
             // 检查技能碰撞
             if (p1 && p1->is_using_skill()) {
                 skill_manager_->checkSkill(p1, p2);
@@ -505,6 +514,14 @@ void main_window::game_loop() {
                     skill_manager_->resetSkillEffect(p2);
                 }
                 p2_was_using_skill_ = p2_using_skill;
+
+                // 检查向日葵女皇的蓄力状态
+                if (p2->get_character_id() == 1 && p2->is_strengthened()) {
+                    // 如果强化状态即将结束，强制释放蓄力攻击
+                    if (p2->is_charging() && p2->get_strengthen_timer() < 0.1) {
+                        p2->release_charged_attack();
+                    }
+                }
             }
 
             // 持续更新分身（即使技能不在激活状态，但分身可能还在）
@@ -516,7 +533,7 @@ void main_window::game_loop() {
                 skill_manager_->updateShadowClones(p2);
             }
 
-            // 新增：更新持续伤害效果（包括钢铁之躯冲撞）
+            // 更新持续伤害效果（包括钢铁之躯冲撞）
             skill_manager_->updateContinuousEffects(DELTA_TIME);
         }
 

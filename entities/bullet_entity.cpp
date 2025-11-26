@@ -1,6 +1,7 @@
 #include "bullet_entity.h"
 #include "player_entity.h"
 #include "platform_entity.h"
+#include <qdatetime.h>
 #include <QGraphicsScene>
 #include <QPainter>
 #include <QDebug>
@@ -74,6 +75,9 @@ void BulletEntity::setBulletSize(const QSize& size) {
         // 如果没有动画帧，重新初始化默认外观
         initBullet();
     }
+
+    // 确保变换原点正确设置
+    updateTransformOrigin();
 }
 
 void BulletEntity::initBullet() {
@@ -90,6 +94,8 @@ void BulletEntity::initBullet() {
 
     painter.setBrush(QBrush(bulletColor));
     painter.setPen(QPen(Qt::black, 1));
+
+    // 绘制与碰撞框完全匹配的图形
     painter.drawEllipse(0, 0, bullet_size_.width(), bullet_size_.height());
 
     setPixmap(bulletPixmap);
@@ -111,7 +117,11 @@ void BulletEntity::launch() {
     if (is_active_) return;
 
     is_active_ = true;
-    velocity_ = direction_ * speed_;
+
+    // 蓄力状态下不设置速度
+    if (!is_charging_) {
+        velocity_ = direction_ * speed_;
+    }
 
     // 开始更新
     update_timer_->start(16); // ~60 FPS
@@ -124,6 +134,12 @@ void BulletEntity::launch() {
 
 void BulletEntity::updatePosition() {
     if (!is_active_ || !scene()) return;
+
+    // 蓄力状态下不移动
+    if (is_charging_) {
+        updateVisual();
+        return;
+    }
 
     // 计算移动距离
     qreal deltaTime = 0.016;
@@ -138,9 +154,7 @@ void BulletEntity::updatePosition() {
     updateVisual();
 
     // 检查碰撞
-    if (checkCollision()) {
-        return;
-    }
+    checkCollision();
 
     // 检查是否超出范围
     if (traveled_distance_ >= max_range_) {
@@ -201,12 +215,9 @@ void BulletEntity::setAnimationInterval(qreal interval) {
 }
 
 bool BulletEntity::checkCollision() {
-    if (!scene()) return false;
+    if (!scene() || is_charging_) return false; // 蓄力状态下不检测碰撞
 
-    // 获取场景中的所有玩家（通过你的PlayerManager）
-    // 这需要修改BulletEntity以持有PlayerManager引用
-
-    // 或者通过遍历场景项的方式
+    // 获取场景中的所有玩家
     QList<player_entity*> players;
     QList<QGraphicsItem*> allItems = scene()->items();
 
@@ -224,7 +235,14 @@ bool BulletEntity::checkCollision() {
             QRectF bulletRect = getHitbox();
 
             if (bulletRect.intersects(targetRect)) {
-                handleCollision(target);
+                // 检查伤害间隔
+                qreal current_time = QDateTime::currentMSecsSinceEpoch() / 1000.0;
+                qreal last_time = last_damage_time_.value(target, 0.0);
+
+                if (current_time - last_time >= damage_interval_) {
+                    handleCollision(target);
+                    last_damage_time_[target] = current_time;
+                }
                 return true;
             }
         }
@@ -240,13 +258,6 @@ void BulletEntity::handleCollision(player_entity* target) {
 
     // 发射命中信号
     emit bulletHit(target, damage_);
-
-    // 根据子弹类型处理
-    emit bulletExpired(this);
-    if (scene()) {
-        scene()->removeItem(this);
-    }
-    deleteLater();
 }
 
 void BulletEntity::explode() {
@@ -283,9 +294,9 @@ void BulletEntity::explode() {
 }
 
 QRectF BulletEntity::getHitbox() const {
-    // 碰撞区域基于子弹尺寸
-    return QRectF(-bullet_size_.width() / 2, -bullet_size_.height() / 2,
-                  bullet_size_.width(), bullet_size_.height()).translated(pos());
+    QRectF hitbox(-bullet_size_.width() / 2, -bullet_size_.height() / 2,
+                  bullet_size_.width(), bullet_size_.height());
+    return hitbox.translated(pos());
 }
 
 void BulletEntity::updateVisual() {

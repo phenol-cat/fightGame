@@ -166,10 +166,17 @@ public:
 
     // 大山debuff相关方法
     void set_mountain_debuff(bool slow, bool no_jump, bool no_dash, qreal duration);
-    bool has_mountain_debuff() const {
-        return mountain_debuff_slow_ || mountain_debuff_no_jump_ || mountain_debuff_no_dash_;
-    }
+    bool has_mountain_debuff() const {return mountain_debuff_slow_ || mountain_debuff_no_jump_ || mountain_debuff_no_dash_;}
     void update_mountain_debuff(qreal delta_time);
+
+    // 蓄力状态
+    bool is_charging() const { return is_charging_; }
+    qreal get_strengthen_timer() const { return strengthen_timer_; }
+    void start_charging();
+    void update_charging(qreal delta_time);
+    QPointF calculate_charging_bullet_position();
+    void release_charged_attack();
+    void cancel_charging();
 
 signals:
     void bulletFired(BulletEntity* bullet);
@@ -330,6 +337,20 @@ private:
     int anim_index_ = 0;
     qreal anim_timer_ = 0.0;
     AnimState last_anim_state_ = AnimState::None;
+
+    // 蓄力攻击相关
+    bool is_charging_ = false;
+    qreal charge_timer_ = 0.0;
+    qreal max_charge_time_ = 2.0; // 最大蓄力时间
+    BulletEntity* charging_bullet_ = nullptr;
+    qreal charge_energy_cost_rate_ = 20.0; // 每秒消耗的精力
+
+    // 蓄力子弹属性
+    QSize min_bullet_size_ = QSize(20, 20);
+    QSize max_bullet_size_ = QSize(80, 80);
+    int min_charge_damage_ = 50;
+    int max_charge_damage_ = 200;
+
 };
 
 #endif

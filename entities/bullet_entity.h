@@ -37,8 +37,15 @@ public:
     void setAnimationFrames(const QVector<QPixmap>& frames);
     void setAnimationInterval(qreal interval);
 
-    // 设置子弹尺寸并缩放图片
+    // 子弹相关
     void setBulletSize(const QSize& size);
+    void setChargingState(bool charging) { is_charging_ = charging; }
+    bool isCharging() const { return is_charging_; }
+    void setDamageInterval(qreal interval) { damage_interval_ = interval; }
+    void setDirection(const QPointF& direction) { direction_ = direction; }
+    void setDamage(int damage) { damage_ = damage; }
+    QSize getBulletSize() const { return bullet_size_; }
+    void updateTransformOrigin();
 
 signals:
     void bulletHit(player_entity* target, int damage);
@@ -52,7 +59,6 @@ private slots:
 private:
     void initBullet();
     void updateVisual();
-    void updateTransformOrigin();
     bool checkCollision();
     void handleCollision(player_entity* target);
     void applyHoming();
@@ -81,6 +87,12 @@ private:
 
     // 子弹尺寸
     QSize bullet_size_;
+
+    // 蓄力相关
+    bool is_charging_ = false;
+    qreal damage_interval_ = 0.0;
+    qreal damage_timer_ = 0.0;
+    QMap<player_entity*, qreal> last_damage_time_; // 记录每个目标上次受到伤害的时间
 };
 
 #endif

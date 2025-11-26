@@ -258,6 +258,7 @@ void PlayerManager::processSinglePlayerInput(player_entity *player, const QSet<i
 
     // 处理防御按键释放（先处理释放）
     bool defend_pressed = false;
+    bool attack_pressed = false;
 
     // 处理按键按下
     for (int key : player_keys) {
@@ -301,7 +302,7 @@ void PlayerManager::processSinglePlayerInput(player_entity *player, const QSet<i
                     break;
                 case Qt::Key_J:
                 case Qt::Key_1:
-                    player->set_attack_key(true);
+                    attack_pressed = true; // 标记攻击键按下
                     break;
                 case Qt::Key_L:      // 玩家1冲刺
                 case Qt::Key_3:      // 玩家2冲刺
@@ -321,6 +322,9 @@ void PlayerManager::processSinglePlayerInput(player_entity *player, const QSet<i
             }
         }
     }
+
+    // 设置攻击状态（处理向日葵女皇的蓄力逻辑）
+    player->set_attack_key(attack_pressed);
 
     // 设置防御状态
     player->set_defend(defend_pressed);
