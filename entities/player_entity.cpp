@@ -442,8 +442,13 @@ void player_entity::dash() {
 
     if (is_dead() || is_dashing_ || is_in_hit_stun()) return;
 
+    // 藏狐在技能期间使用瞬移不消耗精力
+    bool is_fox_in_skill = (get_character_id() == 0 && is_using_skill());
+
     Character::Stats stats = character_.getStats();
-    if (!has_enough_energy(stats.dashEnergyCost)) {
+
+    // 如果是藏狐在技能期间，跳过精力检查
+    if (!is_fox_in_skill && !has_enough_energy(stats.dashEnergyCost)) {
         return;
     }
 
@@ -451,7 +456,11 @@ void player_entity::dash() {
         is_dashing_ = true;
         dash_timer_ = stats.dashDuration;
         dash_cooldown_timer_ = stats.dashCooldown;
-        consume_energy(stats.dashEnergyCost);
+
+        // 藏狐在技能期间使用瞬移不消耗精力
+        if (!is_fox_in_skill) {
+            consume_energy(stats.dashEnergyCost);
+        }
 
         qreal dash_velocity = stats.dashDistance / stats.dashDuration;
         velocity_x = facing_right_ ? dash_velocity : -dash_velocity;

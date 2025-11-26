@@ -206,9 +206,6 @@ void SkillManager::triggerFoxShadowDash(player_entity* user, player_entity* targ
         return;
         }
 
-    // 保存瞬移前的位置
-    QPointF original_pos = user->pos();
-
     // 计算瞬移位置
     QPointF dash_position = calculateDashPosition(user, target);
 
@@ -228,19 +225,6 @@ void SkillManager::triggerFoxShadowDash(player_entity* user, player_entity* targ
 
     bool should_face_right = (user_center_x < target_center_x);
     user->set_facing(should_face_right);
-
-    // 移除了冷却时间设置
-
-    // 修改：只在非技能状态下消耗精力
-    if (!user->is_using_skill()) {
-        user->consume_energy(15);
-        qDebug() << "藏狐嘤嘤非技能状态下瞬移，消耗精力";
-    } else {
-        qDebug() << "藏狐嘤嘤技能状态下瞬移，不消耗精力";
-    }
-
-    qDebug() << "藏狐嘤嘤瞬移成功，位置:" << dash_position
-             << "面向:" << (should_face_right ? "右" : "左");
 }
 
 // 计算瞬移位置
@@ -284,7 +268,6 @@ QPointF SkillManager::calculateDashPosition(player_entity* user, player_entity* 
 
     // 检查面前位置是否有效
     if (isValidPosition(front_position)) {
-        qDebug() << "背后位置无效，瞬移到对手面前";
         return front_position;
     }
 
@@ -654,8 +637,6 @@ void SkillManager::updateContinuousEffects(qreal delta_time) {
             continue;
         }
 
-        // 移除了冷却计时器更新代码
-
         // 更新淡入淡出效果
         if (state.is_fading) {
             state.fade_timer += delta_time;
@@ -686,7 +667,7 @@ void SkillManager::updateContinuousEffects(qreal delta_time) {
                     // 淡入完成，结束淡入淡出
                     state.is_fading = false;
                     user->setFadeState(player_entity::FadeState::None);
-                    user->setOpacity(1.0); // 确保完全可见
+                    user->setOpacity(1.0);
                     state.fade_timer = 0.0;
                 }
             }
@@ -698,7 +679,6 @@ void SkillManager::updateContinuousEffects(qreal delta_time) {
             it = fox_shadow_dash_states_.erase(it);
             continue;
         }
-
         ++it;
     }
 

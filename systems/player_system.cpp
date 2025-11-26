@@ -314,13 +314,11 @@ void PlayerManager::processSinglePlayerInput(player_entity *player, const QSet<i
                     if (skill_manager_ && player->get_character_id() == 0) {
                         if (skill_manager_->canFoxShadowDash(player)) {
                             skill_manager_->triggerFoxShadowDash(player);
-                        } else {
-                            // 瞬移不可用，恢复为正常冲刺
-                            player->set_dash_key(true);
+                            break;
                         }
-                    } else {
-                        player->set_dash_key(true);
                     }
+                    // 其他情况执行正常冲刺
+                    player->set_dash_key(true);
                     break;
                 case Qt::Key_S:      // 玩家1防御
                 case Qt::Key_Down:   // 玩家2防御
