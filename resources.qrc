@@ -156,6 +156,18 @@
         <file alias="2/attack/4.png">assets/characters/2/attack/4.png</file>
         <file alias="2/attack/5.png">assets/characters/2/attack/5.png</file>
 
+        <file alias="2/attackFx/0.png">assets/characters/2/attackFx/0.png</file>
+        <file alias="2/attackFx/1.png">assets/characters/2/attackFx/1.png</file>
+        <file alias="2/attackFx/2.png">assets/characters/2/attackFx/2.png</file>
+        <file alias="2/attackFx/3.png">assets/characters/2/attackFx/3.png</file>
+        <file alias="2/attackFx/4.png">assets/characters/2/attackFx/4.png</file>
+        <file alias="2/attackFx/5.png">assets/characters/2/attackFx/5.png</file>
+        <file alias="2/attackFx/6.png">assets/characters/2/attackFx/6.png</file>
+        <file alias="2/attackFx/7.png">assets/characters/2/attackFx/7.png</file>
+        <file alias="2/attackFx/8.png">assets/characters/2/attackFx/8.png</file>
+        <file alias="2/attackFx/9.png">assets/characters/2/attackFx/9.png</file>
+        <file alias="2/attackFx/10.png">assets/characters/2/attackFx/10.png</file>
+
         <file alias="2/attacked/0.png">assets/characters/2/attacked/0.png</file>
 
         <file alias="2/idle/0.png">assets/characters/2/idle/0.png</file>
@@ -184,6 +196,14 @@
         <file alias="3/attack/2.png">assets/characters/3/attack/2.png</file>
         <file alias="3/attack/3.png">assets/characters/3/attack/3.png</file>
         <file alias="3/attack/4.png">assets/characters/3/attack/4.png</file>
+
+        <file alias="3/attackFx/0.png">assets/characters/3/attackFx/0.png</file>
+        <file alias="3/attackFx/1.png">assets/characters/3/attackFx/1.png</file>
+        <file alias="3/attackFx/2.png">assets/characters/3/attackFx/2.png</file>
+        <file alias="3/attackFx/3.png">assets/characters/3/attackFx/3.png</file>
+        <file alias="3/attackFx/4.png">assets/characters/3/attackFx/4.png</file>
+        <file alias="3/attackFx/5.png">assets/characters/3/attackFx/5.png</file>
+        <file alias="3/attackFx/6.png">assets/characters/3/attackFx/6.png</file>
 
         <file alias="3/attacked/0.png">assets/characters/3/attacked/0.png</file>
 
@@ -222,6 +242,17 @@
         <file alias="4/attack/7.png">assets/characters/4/attack/7.png</file>
         <file alias="4/attack/8.png">assets/characters/4/attack/8.png</file>
         <file alias="4/attack/9.png">assets/characters/4/attack/9.png</file>
+
+        <file alias="4/attackFx/0.png">assets/characters/4/attackFx/0.png</file>
+        <file alias="4/attackFx/1.png">assets/characters/4/attackFx/1.png</file>
+        <file alias="4/attackFx/2.png">assets/characters/4/attackFx/2.png</file>
+        <file alias="4/attackFx/3.png">assets/characters/4/attackFx/3.png</file>
+        <file alias="4/attackFx/4.png">assets/characters/4/attackFx/4.png</file>
+        <file alias="4/attackFx/5.png">assets/characters/4/attackFx/5.png</file>
+        <file alias="4/attackFx/6.png">assets/characters/4/attackFx/6.png</file>
+        <file alias="4/attackFx/7.png">assets/characters/4/attackFx/7.png</file>
+        <file alias="4/attackFx/8.png">assets/characters/4/attackFx/8.png</file>
+        <file alias="4/attackFx/9.png">assets/characters/4/attackFx/9.png</file>
 
         <file alias="4/attacked/0.png">assets/characters/4/attacked/0.png</file>
 

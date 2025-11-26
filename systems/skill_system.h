@@ -124,14 +124,17 @@ private:
     struct SteelBodyChargeState {
         bool active = false;
         qreal damage_timer = 0.0;
-        static constexpr qreal DAMAGE_INTERVAL = 0.2; // 每0.2秒造成一次伤害
+        qreal min_speed_for_damage = 600.0;
+        bool has_speed_boost = false;
+        static constexpr qreal DAMAGE_INTERVAL = 0.3;
+        static constexpr qreal MAX_SPEED_LIMIT = 1000.0;
     };
 
     // 藏狐嘤嘤瞬移状态
     struct FoxShadowDashState {
         bool can_shadow_dash = false;
         qreal shadow_dash_timer = 0.0;
-        static constexpr qreal SHADOW_DASH_DURATION = 0.3; // 瞬移过程持续时间
+        static constexpr qreal SHADOW_DASH_DURATION = 0.3;
     };
 
     // 瞬移状态管理

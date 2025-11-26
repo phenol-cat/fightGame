@@ -146,9 +146,31 @@ QPainterPath SkillManager::drawSkillHitbox(player_entity *User) {
                 path.addRect(mountain_rect);
             }
             break;
-        case 4:
-            path.addRect(User->mapToScene(User->get_collision_rect()).boundingRect());
+        case 4: {
+            // 钢铁之躯 - 显示冲撞攻击范围
+            if (steel_body_charge_states_.contains(User) && steel_body_charge_states_[User].active) {
+                QRectF user_rect = User->mapToScene(User->get_collision_rect()).boundingRect();
+
+                // 获取当前速度计算攻击范围
+                qreal current_speed = qAbs(User->get_v_x());
+                qreal speed_factor = qMin(current_speed / 400.0, 3.0);
+                qreal extend_distance = 60.0 * speed_factor;
+
+                QRectF damage_rect;
+                if (User->is_facing_right()) {
+                    damage_rect = QRectF(user_rect.x(), user_rect.y(),
+                                        user_rect.width() + extend_distance, user_rect.height());
+                } else {
+                    damage_rect = QRectF(user_rect.x() - extend_distance, user_rect.y(),
+                                        user_rect.width() + extend_distance, user_rect.height());
+                }
+
+                path.addRect(damage_rect);
+            } else {
+                path.addRect(User->mapToScene(User->get_collision_rect()).boundingRect());
+            }
             break;
+        }
         default:
             break;
     }
@@ -408,15 +430,19 @@ void SkillManager::skillEffect(player_entity *User, player_entity *target) {
             break;
         }
         case 4: { // 钢铁之躯 - 铁蹄奔袭
+            // 计算冲撞速度 - 使用更高的速度
+            qreal dash_velocity = 4 * stats.dashDistance / stats.skillDuration;
+
+            // 设置初始冲撞速度
             User->set_v_x(User->is_facing_right() ? dash_velocity : -dash_velocity);
             User->set_v_y(0.0);
             User->set_acc_x(0.0);
-            User->set_invincible(true);
 
             // 初始化钢铁之躯冲撞状态
             SteelBodyChargeState& charge_state = steel_body_charge_states_[User];
             charge_state.active = true;
             charge_state.damage_timer = 0.0;
+            charge_state.has_speed_boost = false;
 
             qDebug() << "钢铁之躯冲撞技能激活，开始持续伤害检测";
             break;
@@ -434,9 +460,9 @@ bool SkillManager::successfulRelease(player_entity *User, player_entity *target)
         case 1:
             return true;
         case 2:
-            return true; // 高雅人士技能直接成功
+            return true;
         case 3:
-            return true; // 择玉鹿技能直接成功
+            return true;
         case 4:
             return true;
         default:
@@ -461,6 +487,7 @@ void SkillManager::checkSkill(player_entity *User, player_entity *target) {
     } else if (skillId == 2 || skillId == 3) {
         // 高雅人士和择玉鹿的技能直接生效
         skillEffect(User, target);
+        skill_effect_applied_.insert(User);
     } else {
         QPainterPath skill_hitbox = drawSkillHitbox(User);
         QPainterPath target_collision_rect;
@@ -473,15 +500,7 @@ void SkillManager::checkSkill(player_entity *User, player_entity *target) {
     }
 
     // 对于钢铁之躯，我们需要持续检测伤害，所以不在这里标记为已应用
-    if (skillId != 4) { // 钢铁之躯是持续伤害，不在这里标记
-        if (successfulRelease(User, target)) {
-            skillEffect(User, target);
-            skill_effect_applied_.insert(User);  // 标记已应用
-        }
-    } else {
-        // 钢铁之躯直接应用效果，但不标记为已应用，因为需要持续检测
-        skillEffect(User, target);
-    }
+    // 删除重复的钢铁之躯技能调用逻辑
 
     // 更新控制倒置状态
     updateControlInversion(GameConstants::FRAME_RATE_MS / 1000.0);
@@ -490,7 +509,7 @@ void SkillManager::checkSkill(player_entity *User, player_entity *target) {
     if (player_skill_states_.contains(User) &&
         player_skill_states_[User].shadow_clones_active) {
         updateShadowClones(User);
-    }
+        }
 }
 
 void SkillManager::resetSkillEffect(player_entity *User) {
@@ -653,13 +672,29 @@ void SkillManager::updateSteelBodyCharge(player_entity* user, player_entity* tar
     SteelBodyChargeState& state = steel_body_charge_states_[user];
     state.damage_timer += delta_time;
 
+    // 获取当前速度
+    qreal current_speed = qAbs(user->get_v_x());
+
+    // 应用速度上限
+    qreal current_vx = user->get_v_x();
+    if (qAbs(current_vx) > SteelBodyChargeState::MAX_SPEED_LIMIT) {
+        if (current_vx > 0) {
+            user->set_v_x(SteelBodyChargeState::MAX_SPEED_LIMIT);
+        } else {
+            user->set_v_x(-SteelBodyChargeState::MAX_SPEED_LIMIT);
+        }
+        qDebug() << "钢铁之躯达到速度上限:" << SteelBodyChargeState::MAX_SPEED_LIMIT;
+    }
+
     // 检查伤害间隔
     if (state.damage_timer >= SteelBodyChargeState::DAMAGE_INTERVAL) {
-        // 计算扩展的伤害范围（包含冲刺路径）
-        QRectF user_rect = user->mapToScene(user->get_collision_rect()).boundingRect();
-        qreal extend_distance = 60.0; // 向前延伸的距离
+        // 根据当前速度计算伤害范围和伤害值
+        qreal speed_factor = qMin(current_speed / state.min_speed_for_damage, 3.0);
+        qreal extend_distance = 50.0 * speed_factor;
 
+        QRectF user_rect = user->mapToScene(user->get_collision_rect()).boundingRect();
         QRectF damage_rect;
+
         if (user->is_facing_right()) {
             damage_rect = QRectF(user_rect.x(), user_rect.y(),
                                 user_rect.width() + extend_distance, user_rect.height());
@@ -671,18 +706,25 @@ void SkillManager::updateSteelBodyCharge(player_entity* user, player_entity* tar
         QRectF target_rect = target->mapToScene(target->get_collision_rect()).boundingRect();
 
         if (damage_rect.intersects(target_rect)) {
-            // 造成伤害（减半伤害避免太强）
-            int damage = user->get_attack_damage() / 2;
-            target->take_damage(damage);
+            // 基础伤害 + 速度加成伤害
+            int base_damage = user->get_attack_damage() / 2;
+            int speed_bonus_damage = static_cast<int>(base_damage * (speed_factor - 1.0));
+            int total_damage = base_damage + speed_bonus_damage;
 
-            // 添加击退效果
-            target->set_v_x(user->is_facing_right() ? 150.0 : -150.0);
-            target->set_v_y(-80.0);
+            target->take_damage(total_damage);
 
-            qDebug() << "钢铁之躯冲撞造成伤害:" << damage;
+            // 击退效果也随速度增加
+            qreal knockback_x = user->is_facing_right() ? 300.0 * speed_factor : -300.0 * speed_factor;
+            qreal knockback_y = -300.0 * speed_factor;
 
-            // 重置伤害计时器
+            target->set_v_x(knockback_x);
+            target->set_v_y(knockback_y);
+
             state.damage_timer = 0.0;
+
+            qDebug() << "钢铁之躯冲撞造成伤害:" << total_damage
+                     << "(基础:" << base_damage << ", 速度加成:" << speed_bonus_damage
+                     << "), 速度:" << current_speed;
         }
     }
 }

@@ -525,6 +525,7 @@ void player_entity::take_damage(int damage) {
 
     Character::Stats stats = character_.getStats();
     int final_damage = damage;
+    bool should_enter_hit_state = false; // 新增：是否进入受击状态
 
     // 防御状态下伤害减免和精力消耗
     if (is_defending_) {
@@ -550,15 +551,21 @@ void player_entity::take_damage(int damage) {
     health_ -= final_damage;
     if (health_ < 0) health_ = 0;
 
-    // 击退效果（不在防御状态下）
-    if (!is_dead() && !is_defending_) {
+    // 只有单次伤害超过50才进入受击状态
+    if (final_damage > 50) {
+        should_enter_hit_state = true;
+    }
+
+    // 钢铁之躯在技能期间不会有受击硬直
+    if (!is_dead() && !is_defending_ && should_enter_hit_state &&
+        !(get_character_id() == 4 && using_skill)) {
         velocity_x = facing_right_ ? -100.0 : 100.0;
         velocity_y = -50.0;
-        hit_stun_timer_ = stats.hitStunDuration;  // 使用角色独有的受击硬直时间
+        hit_stun_timer_ = stats.hitStunDuration;
 
-        // 新增：开始播放受击动画
+        // 播放受击动画
         start_hit_animation();
-    }
+        }
 }
 
 // 获取是否可以在本次攻击中造成伤害
@@ -960,23 +967,8 @@ void player_entity::update_physics(qreal delta_time) {
     // 更新精力值
     update_energy(delta_time);
 
-    // 施加摩擦力和限速（不在冲刺状态下，使用共享摩擦力）
-    bool shouldApplyFriction = true;
-
-    // 冲刺期间不受摩擦力影响
-    if (is_dashing_) {
-        shouldApplyFriction = false;
-    }
-    // 只有钢铁之躯在技能期间不受摩擦力影响
-    else if (is_using_skill()) {
-        if (get_character_id() == 4) { // 钢铁之躯
-            shouldApplyFriction = false;
-        } else {
-            shouldApplyFriction = true; // 其他角色在技能期间仍然受摩擦力影响
-        }
-    }
-
-    if (acceleration_x == 0.0 && shouldApplyFriction) {
+    // 施加摩擦
+    if (acceleration_x == 0.0) {
         qreal friction_amount = GameConstants::SHARED_FRICTION * delta_time;
 
         if (velocity_x > 0) {
@@ -990,23 +982,20 @@ void player_entity::update_physics(qreal delta_time) {
 
     // 限制最大速度
     bool shouldLimitSpeed = true;
+    qreal current_max_speed = stats.maxSpeed;
 
     // 冲刺期间不受速度限制
     if (is_dashing_) {
         shouldLimitSpeed = false;
     }
-    // 钢铁之躯在技能期间不受速度限制
-    else if (using_skill) {
-        if (get_character_id() == 4) {
-            shouldLimitSpeed = false;
-        } else {
-            shouldLimitSpeed = true;
-        }
+    // 钢铁之躯在技能期间使用更高的速度上限
+    else if (using_skill && get_character_id() == 4) {
+        // 使用技能系统管理的速度上限
+        shouldLimitSpeed = false; // 技能系统会单独管理速度上限
     }
 
+    // 只在需要限制速度时应用限制
     if (shouldLimitSpeed) {
-        qreal current_max_speed = stats.maxSpeed;
-
         // 应用大山debuff减速效果
         if (mountain_debuff_slow_) {
             current_max_speed *= 0.1;
@@ -1211,8 +1200,7 @@ void player_entity::update_skill(qreal delta_time) {
                 case 3:
                     break;
                 case 4:
-                    if (velocity_x > stats.maxSpeed) velocity_x = stats.maxSpeed;
-                    if (velocity_x < -stats.maxSpeed) velocity_x = -stats.maxSpeed;
+                    // 技能结束时移除无敌状态
                     set_invincible(false);
                     has_dealt_damage_this_skill_ = false;
                     break;

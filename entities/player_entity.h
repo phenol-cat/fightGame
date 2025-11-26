@@ -129,6 +129,8 @@ public:
     void set_skill_key(bool pressed);
     void set_facing(bool facing_right) { facing_right_ = facing_right; }
     bool is_facing_right() const { return facing_right_; }
+    qreal get_v_x() const { return velocity_x; }
+    qreal get_v_y() const { return velocity_y; }
 
     // 初始位置设置
     void set_initial_position(qreal x, qreal y) {
