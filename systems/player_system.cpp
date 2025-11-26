@@ -315,7 +315,7 @@ void PlayerManager::processSinglePlayerInput(player_entity *player, const QSet<i
                         if (skill_manager_->canFoxShadowDash(player)) {
                             skill_manager_->triggerFoxShadowDash(player);
                         } else {
-                            // 瞬移状态已结束，恢复为正常冲刺
+                            // 瞬移不可用，恢复为正常冲刺
                             player->set_dash_key(true);
                         }
                     } else {

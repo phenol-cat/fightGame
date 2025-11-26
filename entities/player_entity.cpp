@@ -404,10 +404,15 @@ void player_entity::attack() {
         fx_attack_anim_index_ = 0;
         fx_attack_anim_timer_ = 0.0;
 
-        // 创建攻击特效
+        // 创建攻击特效 - 修改为场景的直接子项
         if (!attack_sprite_item_) {
-            attack_sprite_item_ = new QGraphicsPixmapItem(this);
-            attack_sprite_item_->setZValue(2);
+            attack_sprite_item_ = new QGraphicsPixmapItem();
+            attack_sprite_item_->setZValue(1000);  // 设置非常高的固定层级，确保在最上面
+
+            // 添加到场景而不是作为玩家子项
+            if (scene()) {
+                scene()->addItem(attack_sprite_item_);
+            }
         }
 
         // 初始化特效显示
@@ -419,10 +424,12 @@ void player_entity::attack() {
             attack_sprite_item_->setTransformOriginPoint(0.0, 0.0);
             attack_sprite_item_->setTransform(QTransform().scale(facing_right_ ? 1.0 : -1.0, 1.0));
 
+            // 设置位置：将局部坐标转换为场景坐标
             QPointF topLeft = attack_fx_local_pos();
             QPointF center  = topLeft + QPointF(stats.attackWidth/2.0,
                                                     stats.attackHeight/2.0);
-            attack_sprite_item_->setPos(center);
+            QPointF scenePos = mapToScene(center);
+            attack_sprite_item_->setPos(scenePos);
             attack_sprite_item_->setVisible(true);
         }
     }
@@ -1101,11 +1108,12 @@ void player_entity::update_attack(qreal delta_time) {
                 facing_right_ ? 1.0 : -1.0, 1.0));
         }
 
-        // 更新特效位置
+        // 更新特效位置 - 修改为场景坐标
         QPointF topLeft = attack_fx_local_pos();
         QPointF center  = topLeft + QPointF(stats.attackWidth/2.0,
                                             stats.attackHeight/2.0);
-        attack_sprite_item_->setPos(center);
+        QPointF scenePos = mapToScene(center);
+        attack_sprite_item_->setPos(scenePos);
     }
 
     // 更新本体攻击动画进度
@@ -1132,8 +1140,11 @@ void player_entity::update_attack(qreal delta_time) {
         is_attacking_ = false;
         has_dealt_damage_this_attack_ = false;
 
-        // 清理攻击特效（仅近战攻击需要）
+        // 清理攻击特效（仅近战攻击需要）- 修改为从场景中移除
         if (!is_ranged_attack && attack_sprite_item_) {
+            if (attack_sprite_item_->scene()) {
+                attack_sprite_item_->scene()->removeItem(attack_sprite_item_);
+            }
             delete attack_sprite_item_;
             attack_sprite_item_ = nullptr;
         }
@@ -1839,8 +1850,11 @@ void player_entity::respawn() {
     hit_anim_timer_ = 0.0;
     hit_anim_index_ = 0;
 
-    // 清理攻击特效
+    // 清理攻击特效 - 修改为从场景中移除
     if (attack_sprite_item_) {
+        if (attack_sprite_item_->scene()) {
+            attack_sprite_item_->scene()->removeItem(attack_sprite_item_);
+        }
         delete attack_sprite_item_;
         attack_sprite_item_ = nullptr;
     }
@@ -1851,4 +1865,8 @@ void player_entity::respawn() {
     mountain_debuff_no_dash_ = false;
     mountain_debuff_timer_ = 0.0;
     original_max_speed_ = 0.0;
+
+    // 重置透明度状态
+    setOpacity(1.0);
+    fade_state_ = FadeState::None;
 }

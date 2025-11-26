@@ -87,7 +87,10 @@ public:
         auto it = fox_shadow_dash_states_.find(user);
         if (it == fox_shadow_dash_states_.end()) return false;
 
-        return it->can_shadow_dash && it->shadow_dash_timer > 0.0;
+        const FoxShadowDashState& state = it.value();
+        return state.can_shadow_dash &&
+               state.shadow_dash_timer > 0.0 &&
+               !state.is_fading;  // 不在淡入淡出过程中
     }
 
 signals:
@@ -134,7 +137,12 @@ private:
     struct FoxShadowDashState {
         bool can_shadow_dash = false;
         qreal shadow_dash_timer = 0.0;
+        qreal fade_timer = 0.0;      // 新增：淡入淡出计时器 - 确保这行存在！
+        bool is_fading = false;       // 新增：是否正在淡入淡出
+
         static constexpr qreal SHADOW_DASH_DURATION = 0.3;
+        static constexpr qreal COOLDOWN_DURATION = 2.0;      // 新增：冷却时间2秒
+        static constexpr qreal FADE_DURATION = 0.15;         // 新增：淡入淡出时间
     };
 
     // 瞬移状态管理

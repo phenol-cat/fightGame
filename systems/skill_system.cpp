@@ -182,10 +182,19 @@ QPainterPath SkillManager::drawSkillHitbox(player_entity *User) {
 void SkillManager::triggerFoxShadowDash(player_entity* user) {
     if (!user || user->get_character_id() != 0) return;
 
-    player_entity* target = getOpponent(user);
-    if (target) {
-        triggerFoxShadowDash(user, target);
-    }
+    // 检查是否在技能持续期间并且可以瞬移（移除了冷却检查）
+    if (!fox_shadow_dash_states_.contains(user) ||
+        !fox_shadow_dash_states_[user].can_shadow_dash) {
+        return;
+        }
+
+    // 开始淡出过程
+    FoxShadowDashState& state = fox_shadow_dash_states_[user];
+    state.is_fading = true;
+    state.fade_timer = 0.0;
+    user->setFadeState(player_entity::FadeState::FadeOut);
+
+    qDebug() << "藏狐嘤嘤开始瞬移淡出效果";
 }
 
 void SkillManager::triggerFoxShadowDash(player_entity* user, player_entity* target) {
@@ -211,20 +220,18 @@ void SkillManager::triggerFoxShadowDash(player_entity* user, player_entity* targ
     user->set_v_y(0.0);
 
     // 设置面向：始终面对对手
-    // 比较瞬移后位置与对手位置的相对关系
     QRectF user_rect = user->mapToScene(user->get_collision_rect()).boundingRect();
     QRectF target_rect = target->mapToScene(target->get_collision_rect()).boundingRect();
 
     qreal user_center_x = user_rect.center().x();
     qreal target_center_x = target_rect.center().x();
 
-    // 如果用户在对手左侧，应该面向右
-    // 如果用户在对手右侧，应该面向左
     bool should_face_right = (user_center_x < target_center_x);
     user->set_facing(should_face_right);
 
+    // 移除了冷却时间设置
+
     // 修改：只在非技能状态下消耗精力
-    // 检查是否在技能状态下（藏狐嘤嘤的技能状态）
     if (!user->is_using_skill()) {
         user->consume_energy(15);
         qDebug() << "藏狐嘤嘤非技能状态下瞬移，消耗精力";
@@ -351,7 +358,6 @@ void SkillManager::skillEffect(player_entity *User, player_entity *target) {
 
     int id = User->get_character_id();
     Character::Stats stats = User->get_stats();
-    qreal dash_velocity = 3*stats.dashDistance / stats.skillDuration;
     switch (id) {
         case 0: { // 藏狐嘤嘤 - 青春领域
             // 获取角色属性中的技能持续时间
@@ -368,6 +374,12 @@ void SkillManager::skillEffect(player_entity *User, player_entity *target) {
             FoxShadowDashState& dash_state = fox_shadow_dash_states_[User];
             dash_state.can_shadow_dash = true;
             dash_state.shadow_dash_timer = skill_duration;
+            dash_state.is_fading = false;     // 重置淡入淡出状态
+            dash_state.fade_timer = 0.0;      // 重置淡入淡出计时器
+
+            // 重置玩家透明度状态
+            User->setFadeState(player_entity::FadeState::None);
+            User->setOpacity(1.0);
 
             // 禁用对手的攻击和精力恢复
             if (target) {
@@ -474,16 +486,17 @@ bool SkillManager::successfulRelease(player_entity *User, player_entity *target)
 void SkillManager::checkSkill(player_entity *User, player_entity *target) {
     if (!User || !target || !User->is_using_skill() || target->is_dead()) return;
 
-    // 检查该玩家的技能效果是否已经应用过
+    // 更严格的重复应用检查
     if (skill_effect_applied_.contains(User)) {
-        return;  // 已经应用过，不再重复应用
+        qDebug() << "技能效果已应用，直接返回";
+        return;
     }
 
-    // 对于全屏技能，直接应用效果，无需碰撞检测
     int skillId = User->get_character_id();
 
     if (skillId == 0) {
         skillEffect(User, target);
+        skill_effect_applied_.insert(User);
     } else if (skillId == 2 || skillId == 3) {
         // 高雅人士和择玉鹿的技能直接生效
         skillEffect(User, target);
@@ -518,6 +531,15 @@ void SkillManager::resetSkillEffect(player_entity *User) {
         // 清理钢铁之躯的冲撞状态
         steel_body_charge_states_.remove(User);
         // 清理藏狐瞬移状态
+        if (fox_shadow_dash_states_.contains(User)) {
+            FoxShadowDashState& state = fox_shadow_dash_states_[User];
+            state.can_shadow_dash = false;
+            state.is_fading = false;
+            state.fade_timer = 0.0;
+            // 重置玩家透明度状态
+            User->setFadeState(player_entity::FadeState::None);
+            User->setOpacity(1.0);
+        }
         fox_shadow_dash_states_.remove(User);
         // 清理绿色大山
         if (mountains_.contains(User)) {
@@ -618,24 +640,68 @@ void SkillManager::updateContinuousEffects(qreal delta_time) {
         FoxShadowDashState& state = it.value();
 
         if (!user || state.shadow_dash_timer <= 0.0) {
-            // === 修改：确保状态完全清理 ===
+            // 状态过期，完全清理
             state.can_shadow_dash = false;
             state.shadow_dash_timer = 0.0;
-            qDebug() << "藏狐瞬移状态过期，完全清理";
+            state.is_fading = false;
+            state.fade_timer = 0.0;
+            // 重置玩家透明度状态
+            if (user) {
+                user->setFadeState(player_entity::FadeState::None);
+                user->setOpacity(1.0);
+            }
             it = fox_shadow_dash_states_.erase(it);
             continue;
+        }
+
+        // 移除了冷却计时器更新代码
+
+        // 更新淡入淡出效果
+        if (state.is_fading) {
+            state.fade_timer += delta_time;
+
+            if (user->getFadeState() == player_entity::FadeState::FadeOut) {
+                // 淡出过程
+                qreal progress = state.fade_timer / FoxShadowDashState::FADE_DURATION;
+                qreal opacity = qMax(0.0, 1.0 - progress);
+                user->setOpacity(opacity);
+
+                if (state.fade_timer >= FoxShadowDashState::FADE_DURATION) {
+                    // 淡出完成，执行瞬移
+                    player_entity* target = getOpponent(user);
+                    if (target) {
+                        triggerFoxShadowDash(user, target);
+                    }
+                    // 切换到淡入状态
+                    user->setFadeState(player_entity::FadeState::FadeIn);
+                    state.fade_timer = 0.0;
+                }
+            } else if (user->getFadeState() == player_entity::FadeState::FadeIn) {
+                // 淡入过程
+                qreal progress = state.fade_timer / FoxShadowDashState::FADE_DURATION;
+                qreal opacity = qMin(1.0, progress);
+                user->setOpacity(opacity);
+
+                if (state.fade_timer >= FoxShadowDashState::FADE_DURATION) {
+                    // 淡入完成，结束淡入淡出
+                    state.is_fading = false;
+                    user->setFadeState(player_entity::FadeState::None);
+                    user->setOpacity(1.0); // 确保完全可见
+                    state.fade_timer = 0.0;
+                }
+            }
         }
 
         state.shadow_dash_timer -= delta_time;
         if (state.shadow_dash_timer <= 0.0) {
             state.can_shadow_dash = false;
-            qDebug() << "藏狐嘤嘤瞬移能力自然结束";
             it = fox_shadow_dash_states_.erase(it);
             continue;
         }
 
         ++it;
     }
+
     // 更新钢铁之躯冲撞伤害
     for (auto it = steel_body_charge_states_.begin(); it != steel_body_charge_states_.end();) {
         player_entity* user = it.key();
@@ -653,12 +719,14 @@ void SkillManager::updateContinuousEffects(qreal delta_time) {
         }
         ++it;
     }
+
     // 更新绿色大山
     for (auto it = mountains_.begin(); it != mountains_.end();) {
         player_entity* user = it.key();
         updateMountain(user, delta_time);
         ++it;
     }
+
     // 更新控制倒置状态
     updateControlInversion(delta_time);
 }

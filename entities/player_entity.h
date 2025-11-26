@@ -138,6 +138,27 @@ public:
         initial_y_ = y;
     }
 
+    enum class FadeState {
+        None,
+        FadeOut,  // 淡出
+        FadeIn    // 淡入
+    };
+
+    // 透明度设置
+    void setOpacity(qreal opacity) {
+        if (sprite_item_) {
+            sprite_item_->setOpacity(opacity);
+        }
+        // 如果有攻击特效，也设置透明度
+        if (attack_sprite_item_) {
+            attack_sprite_item_->setOpacity(opacity);
+        }
+    }
+
+    // 获取当前透明度状态
+    FadeState getFadeState() const { return fade_state_; }
+    void setFadeState(FadeState state) { fade_state_ = state; }
+
     // 冷却时间获取
     qreal get_attack_cooldown() const { return attack_cooldown_timer_; }
     qreal get_skill_cooldown() const { return skill_cooldown_timer; }
@@ -217,6 +238,9 @@ private:
 
     // 动画辅助
     QPointF attack_fx_local_pos() const;
+
+    // 添加淡入淡出状态
+    FadeState fade_state_ = FadeState::None;
 
     // 核心数据
     Character character_;
