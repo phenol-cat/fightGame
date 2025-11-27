@@ -6,14 +6,15 @@
 #include <QLinearGradient>
 #include <QGraphicsDropShadowEffect>
 
+// 构造函数和析构函数
 character_selection::character_selection(QObject *parent)
     : QGraphicsScene(parent) {
     setSceneRect(0, 0, GameConstants::UI_SCENE_WIDTH, GameConstants::UI_SCENE_HEIGHT);
 
-    // Load and set background image
+    // 加载并设置背景图片
     QPixmap backgroundPixmap(":/backgrounds/1.png");
     if (!backgroundPixmap.isNull()) {
-        // Scale background to fit scene
+        // 缩放背景以适应场景
         QPixmap scaledBackground = backgroundPixmap.scaled(
             GameConstants::UI_SCENE_WIDTH,
             GameConstants::UI_SCENE_HEIGHT,
@@ -22,7 +23,7 @@ character_selection::character_selection(QObject *parent)
         );
         setBackgroundBrush(QBrush(scaledBackground));
     } else {
-        // Fallback to gradient if image fails to load
+        // 如果图片加载失败，使用渐变背景作为备用
         QLinearGradient gradient(0, 0, 0, GameConstants::UI_SCENE_HEIGHT);
         gradient.setColorAt(0, QColor(15, 20, 35));
         gradient.setColorAt(0.5, QColor(25, 30, 45));
@@ -36,6 +37,7 @@ character_selection::character_selection(QObject *parent)
 character_selection::~character_selection() {
 }
 
+// 初始化函数
 void character_selection::init_ui() {
     create_title();
     create_avatar_frames();
@@ -43,12 +45,13 @@ void character_selection::init_ui() {
     create_buttons();
 }
 
+// UI 创建函数
 void character_selection::create_title() {
     title_text_ = new QGraphicsTextItem("选择角色");
     title_text_->setFont(ConfigManager::getTitleFont());
-    title_text_->setDefaultTextColor(QColor(100, 200, 255));  // Bright blue
+    title_text_->setDefaultTextColor(QColor(100, 200, 255));  // 亮蓝色
 
-    // Add drop shadow effect
+    // 添加阴影效果
     QGraphicsDropShadowEffect *shadow = new QGraphicsDropShadowEffect();
     shadow->setBlurRadius(20);
     shadow->setColor(QColor(80, 150, 255, 150));
@@ -63,26 +66,26 @@ void character_selection::create_title() {
 }
 
 void character_selection::create_avatar_frames() {
-    // Avatar frame size and positions
-    qreal frame_size = 220;  // Size of the avatar frame (increased)
-    qreal frame_y = 120;     // Vertical position
-    qreal margin = 80;       // Margin from screen edge
+    // 头像框尺寸和位置
+    qreal frame_size = 220;  // 头像框尺寸（增大）
+    qreal frame_y = 120;     // 垂直位置
+    qreal margin = 80;       // 屏幕边缘边距
 
     QFont label_font = ConfigManager::getLabelFont();
-    label_font.setPointSize(label_font.pointSize() + 4);  // Larger font
+    label_font.setPointSize(label_font.pointSize() + 4);  // 更大的字体
     label_font.setBold(true);
 
     QFont name_font = ConfigManager::getSmallFont();
     name_font.setPointSize(name_font.pointSize() + 2);
 
     for (int player = 0; player < 2; player++) {
-        // Position: Player 1 on left, Player 2 on right
+        // 位置：玩家1在左侧，玩家2在右侧
         qreal frame_x = (player == 0) ? margin : (sceneRect().width() - margin - frame_size);
 
-        // Player color
+        // 玩家颜色
         QColor player_color = player == 0 ? QColor(100, 180, 255) : QColor(255, 100, 150);
 
-        // Create player label above frame
+        // 在头像框上方创建玩家标签
         QString label_text = QString("玩家 %1").arg(player + 1);
         avatar_labels_[player] = new QGraphicsTextItem(label_text);
         avatar_labels_[player]->setFont(label_font);
@@ -92,7 +95,7 @@ void character_selection::create_avatar_frames() {
         qreal label_y = frame_y - 40;
         avatar_labels_[player]->setPos(label_x, label_y);
 
-        // Add glow effect to label
+        // 为标签添加发光效果
         QGraphicsDropShadowEffect *label_shadow = new QGraphicsDropShadowEffect();
         label_shadow->setBlurRadius(15);
         label_shadow->setColor(player_color);
@@ -101,21 +104,21 @@ void character_selection::create_avatar_frames() {
 
         addItem(avatar_labels_[player]);
 
-        // Create frame border with gradient
+        // 创建带渐变的边框
         avatar_frames_[player] = new QGraphicsRectItem(0, 0, frame_size, frame_size);
         avatar_frames_[player]->setPos(frame_x, frame_y);
 
-        // Set frame styling with thicker border
+        // 设置边框样式，边框更粗
         QPen frame_pen(player_color, 6);
         avatar_frames_[player]->setPen(frame_pen);
 
-        // Gradient background
+        // 渐变背景
         QLinearGradient frame_gradient(frame_x, frame_y, frame_x, frame_y + frame_size);
         frame_gradient.setColorAt(0, QColor(30, 35, 50, 220));
         frame_gradient.setColorAt(1, QColor(15, 20, 30, 220));
         avatar_frames_[player]->setBrush(QBrush(frame_gradient));
 
-        // Add shadow effect to frame
+        // 为边框添加阴影效果
         QGraphicsDropShadowEffect *frame_shadow = new QGraphicsDropShadowEffect();
         frame_shadow->setBlurRadius(25);
         frame_shadow->setColor(QColor(0, 0, 0, 180));
@@ -124,12 +127,12 @@ void character_selection::create_avatar_frames() {
 
         addItem(avatar_frames_[player]);
 
-        // Load initial character avatar
+        // 加载初始角色头像
         QString avatarPath = QString(":/characters/%1/air1/0.png").arg(selected_characters_[player]);
         QPixmap avatarPixmap(avatarPath);
 
         if (!avatarPixmap.isNull()) {
-            // Scale avatar to fit frame with some padding
+            // 缩放头像以适应头像框（带一些内边距）
             qreal avatar_size = frame_size * 0.85;
             QPixmap scaledAvatar = avatarPixmap.scaled(avatar_size, avatar_size,
                                                        Qt::KeepAspectRatio,
@@ -137,7 +140,7 @@ void character_selection::create_avatar_frames() {
 
             avatar_images_[player] = new QGraphicsPixmapItem(scaledAvatar);
 
-            // Center the avatar in the frame
+            // 将头像在头像框中居中
             qreal avatar_x = frame_x + (frame_size - scaledAvatar.width()) / 2;
             qreal avatar_y = frame_y + (frame_size - scaledAvatar.height()) / 2;
             avatar_images_[player]->setPos(avatar_x, avatar_y);
@@ -146,7 +149,7 @@ void character_selection::create_avatar_frames() {
             addItem(avatar_images_[player]);
         }
 
-        // Create character name label below frame
+        // 在头像框下方创建角色名称标签
         avatar_character_names_[player] = new QGraphicsTextItem(characters_[selected_characters_[player]].name);
         avatar_character_names_[player]->setFont(name_font);
         avatar_character_names_[player]->setDefaultTextColor(QColor(240, 240, 240));
@@ -158,7 +161,7 @@ void character_selection::create_avatar_frames() {
 
         addItem(avatar_character_names_[player]);
 
-        // Initially show only current player's frame
+        // 初始时只显示当前玩家的头像框
         if (player != current_player_selecting_) {
             avatar_frames_[player]->setVisible(false);
             avatar_labels_[player]->setVisible(false);
@@ -179,7 +182,7 @@ void character_selection::create_character_selection() {
     player_labels_[0]->setFont(label_font);
     player_labels_[0]->setDefaultTextColor(QColor(100, 180, 255));
 
-    // Add pulsing glow effect
+    // 添加脉动发光效果
     QGraphicsDropShadowEffect *glow1 = new QGraphicsDropShadowEffect();
     glow1->setBlurRadius(20);
     glow1->setColor(QColor(100, 180, 255));
@@ -221,35 +224,35 @@ void character_selection::create_character_selection() {
             qreal box_x = start_x + i * (CHARACTER_BOX_SIZE + CHARACTER_SPACING);
             character_boxes_[player][i]->setPos(box_x, start_y);
 
-            // Enhanced border
+            // 增强边框
             QPen pen(QColor(180, 180, 180), 3);
             character_boxes_[player][i]->setPen(pen);
 
-            // Create gradient for character box background
+            // 为角色框创建渐变背景
             QLinearGradient box_gradient(box_x, start_y, box_x, start_y + CHARACTER_BOX_SIZE);
             QColor base_color = characters_[i].color;
 
             if (i == selected_characters_[player]) {
-                // Selected: brighter gradient with animated gold border
+                // 已选中：更亮的渐变带动画金色边框
                 box_gradient.setColorAt(0, base_color.lighter(160));
                 box_gradient.setColorAt(0.5, base_color.lighter(140));
                 box_gradient.setColorAt(1, base_color.lighter(110));
                 character_boxes_[player][i]->setPen(QPen(QColor(255, 220, 60), 5));
 
-                // Stronger glow for selected
+                // 选中状态更强的发光效果
                 QGraphicsDropShadowEffect *selected_shadow = new QGraphicsDropShadowEffect();
                 selected_shadow->setBlurRadius(25);
                 selected_shadow->setColor(QColor(255, 220, 60, 200));
                 selected_shadow->setOffset(0, 0);
                 character_boxes_[player][i]->setGraphicsEffect(selected_shadow);
             } else {
-                // Normal: subtle gradient with soft shadows
+                // 未选中：微妙渐变带柔和阴影
                 box_gradient.setColorAt(0, base_color.lighter(130));
                 box_gradient.setColorAt(0.5, base_color);
                 box_gradient.setColorAt(1, base_color.darker(120));
                 character_boxes_[player][i]->setPen(QPen(QColor(100, 100, 120), 3));
 
-                // Subtle shadow for unselected
+                // 未选中状态的微妙阴影
                 QGraphicsDropShadowEffect *box_shadow = new QGraphicsDropShadowEffect();
                 box_shadow->setBlurRadius(15);
                 box_shadow->setColor(QColor(0, 0, 0, 120));
@@ -259,11 +262,11 @@ void character_selection::create_character_selection() {
 
             character_boxes_[player][i]->setBrush(QBrush(box_gradient));
 
-            // Load and add character icon
+            // 加载并添加角色图标
             QString iconPath = QString(":/characters/%1/air1/0.png").arg(i);
             QPixmap iconPixmap(iconPath);
             if (!iconPixmap.isNull()) {
-                // Scale icon to fit nicely in the box (leave some padding)
+                // 缩放图标以适应框内（留一些内边距）
                 qreal iconSize = CHARACTER_BOX_SIZE * 0.8;
                 QPixmap scaledIcon = iconPixmap.scaled(iconSize, iconSize,
                                                        Qt::KeepAspectRatio,
@@ -271,17 +274,17 @@ void character_selection::create_character_selection() {
 
                 character_icons_[player][i] = new QGraphicsPixmapItem(scaledIcon);
 
-                // Center the icon in the box
+                // 将图标在框中居中
                 qreal icon_x = box_x + (CHARACTER_BOX_SIZE - scaledIcon.width()) / 2;
                 qreal icon_y = start_y + (CHARACTER_BOX_SIZE - scaledIcon.height()) / 2;
                 character_icons_[player][i]->setPos(icon_x, icon_y);
 
-                // Set z-value to ensure icon appears above the box
+                // 设置z值确保图标显示在框上方
                 character_icons_[player][i]->setZValue(1);
 
                 addItem(character_icons_[player][i]);
             } else {
-                qDebug() << "Failed to load character icon:" << iconPath;
+                qDebug() << "加载角色图标失败:" << iconPath;
                 character_icons_[player][i] = nullptr;
             }
 
@@ -290,10 +293,10 @@ void character_selection::create_character_selection() {
             enhanced_name_font.setBold(true);
             character_names_[player][i]->setFont(enhanced_name_font);
 
-            // Color based on selection
+            // 根据选择状态设置颜色
             if (i == selected_characters_[player]) {
                 character_names_[player][i]->setDefaultTextColor(QColor(255, 255, 200));
-                // Add glow to selected name
+                // 为选中的名称添加发光效果
                 QGraphicsDropShadowEffect *name_glow = new QGraphicsDropShadowEffect();
                 name_glow->setBlurRadius(10);
                 name_glow->setColor(QColor(255, 220, 60, 180));
@@ -308,7 +311,7 @@ void character_selection::create_character_selection() {
             qreal text_y = start_y + CHARACTER_BOX_SIZE + 8;
             character_names_[player][i]->setPos(text_x, text_y);
 
-            // Set z-value for text to appear above everything
+            // 设置文本的z值以显示在所有内容上方
             character_names_[player][i]->setZValue(2);
 
             addItem(character_boxes_[player][i]);
@@ -319,7 +322,7 @@ void character_selection::create_character_selection() {
                 if (character_icons_[player][i]) character_icons_[player][i]->setVisible(false);
                 character_names_[player][i]->setVisible(false);
             } else {
-                // Make sure player 0 icons are visible initially
+                // 确保玩家0的图标初始可见
                 if (character_icons_[player][i]) character_icons_[player][i]->setVisible(true);
             }
         }
@@ -337,7 +340,7 @@ void character_selection::create_buttons() {
 
     QFont button_font = ConfigManager::getButtonFont();
 
-    // Helper lambda to create styled button with gradient (matching main menu)
+    // 辅助lambda函数，创建带渐变的样式化按钮（与主菜单匹配）
     auto create_styled_button = [&](qreal y_pos) -> QGraphicsRectItem* {
         QGraphicsRectItem* button = new QGraphicsRectItem(0, 0, button_width, button_height);
 
@@ -428,6 +431,7 @@ void character_selection::create_buttons() {
     addItem(back_text_);
 }
 
+// 事件处理函数
 void character_selection::keyPressEvent(QKeyEvent *event) {
     if (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter) {
         if (!player_confirmed_[current_player_selecting_]) {
@@ -571,10 +575,10 @@ void character_selection::mousePressEvent(QGraphicsSceneMouseEvent *event) {
             character_icons_[1][i]->setVisible(false);
             character_names_[1][i]->setVisible(false);
 
-            // 更新选择框样式 with modern gradients
+            // 更新选择框样式，使用现代渐变
             qreal box_x = start_x + i * (CHARACTER_BOX_SIZE + CHARACTER_SPACING);
 
-            // Update player 1 boxes
+            // 更新玩家1选择框
             QLinearGradient box_gradient1(box_x, start_y, box_x, start_y + CHARACTER_BOX_SIZE);
             QColor base_color = characters_[i].color;
             if (i == selected_characters_[0]) {
@@ -588,7 +592,7 @@ void character_selection::mousePressEvent(QGraphicsSceneMouseEvent *event) {
             }
             character_boxes_[0][i]->setBrush(QBrush(box_gradient1));
 
-            // Update player 2 boxes
+            // 更新玩家2选择框
             QLinearGradient box_gradient2(box_x, start_y, box_x, start_y + CHARACTER_BOX_SIZE);
             if (i == selected_characters_[1]) {
                 box_gradient2.setColorAt(0, base_color.lighter(180));
@@ -634,7 +638,42 @@ void character_selection::mousePressEvent(QGraphicsSceneMouseEvent *event) {
     QGraphicsScene::mousePressEvent(event);
 }
 
-// 更新玩家显示
+void character_selection::mouseMoveEvent(QGraphicsSceneMouseEvent *event) {
+    QPointF scene_pos = event->scenePos();
+
+    auto create_gradient = [](qreal y_pos, qreal height, bool hovered) -> QLinearGradient {
+        QLinearGradient gradient(0, y_pos, 0, y_pos + height);
+        if (hovered) {
+            gradient.setColorAt(0, QColor(110, 160, 240));
+            gradient.setColorAt(0.5, QColor(90, 140, 220));
+            gradient.setColorAt(1, QColor(70, 120, 200));
+        } else {
+            gradient.setColorAt(0, QColor(80, 120, 200));
+            gradient.setColorAt(0.5, QColor(60, 100, 180));
+            gradient.setColorAt(1, QColor(40, 80, 160));
+        }
+        return gradient;
+    };
+
+    auto updateButtonHover = [&](QGraphicsRectItem* button) {
+        if (button && button->isVisible()) {
+            bool is_hovered = button->contains(button->mapFromScene(scene_pos));
+            QRectF rect = button->rect();
+            qreal y_pos = button->pos().y();
+            button->setBrush(QBrush(create_gradient(y_pos, rect.height(), is_hovered)));
+            button->setPen(QPen(is_hovered ? QColor(140, 180, 255) : QColor(100, 140, 220), 3));
+        }
+    };
+
+    updateButtonHover(confirm_button_);
+    updateButtonHover(change_button_);
+    updateButtonHover(start_button_);
+    updateButtonHover(back_button_);
+
+    QGraphicsScene::mouseMoveEvent(event);
+}
+
+// 更新函数
 void character_selection::update_player_display() {
     // 更新玩家标签显示
     player_labels_[0]->setVisible(current_player_selecting_ == 0);
@@ -653,26 +692,26 @@ void character_selection::update_player_display() {
         character_icons_[1][i]->setVisible(current_player_selecting_ == 1);
         character_names_[1][i]->setVisible(current_player_selecting_ == 1);
 
-        // 更新选择框样式 with enhanced gradients
+        // 更新选择框样式，使用增强渐变
         qreal box_x = start_x + i * (CHARACTER_BOX_SIZE + CHARACTER_SPACING);
         QLinearGradient box_gradient(box_x, start_y, box_x, start_y + CHARACTER_BOX_SIZE);
         QColor base_color = characters_[i].color;
 
         if (i == selected_characters_[current_player_selecting_]) {
-            // Selected: enhanced gradient
+            // 已选中：增强渐变
             box_gradient.setColorAt(0, base_color.lighter(160));
             box_gradient.setColorAt(0.5, base_color.lighter(140));
             box_gradient.setColorAt(1, base_color.lighter(110));
             character_boxes_[current_player_selecting_][i]->setPen(QPen(QColor(255, 220, 60), 5));
 
-            // Glow effect
+            // 发光效果
             QGraphicsDropShadowEffect *glow = new QGraphicsDropShadowEffect();
             glow->setBlurRadius(25);
             glow->setColor(QColor(255, 220, 60, 200));
             glow->setOffset(0, 0);
             character_boxes_[current_player_selecting_][i]->setGraphicsEffect(glow);
 
-            // Update name styling
+            // 更新名称样式
             character_names_[current_player_selecting_][i]->setDefaultTextColor(QColor(255, 255, 200));
             QGraphicsDropShadowEffect *name_glow = new QGraphicsDropShadowEffect();
             name_glow->setBlurRadius(10);
@@ -680,20 +719,20 @@ void character_selection::update_player_display() {
             name_glow->setOffset(0, 0);
             character_names_[current_player_selecting_][i]->setGraphicsEffect(name_glow);
         } else {
-            // Normal: subtle gradient
+            // 未选中：微妙渐变
             box_gradient.setColorAt(0, base_color.lighter(130));
             box_gradient.setColorAt(0.5, base_color);
             box_gradient.setColorAt(1, base_color.darker(120));
             character_boxes_[current_player_selecting_][i]->setPen(QPen(QColor(100, 100, 120), 3));
 
-            // Subtle shadow
+            // 微妙阴影
             QGraphicsDropShadowEffect *shadow = new QGraphicsDropShadowEffect();
             shadow->setBlurRadius(15);
             shadow->setColor(QColor(0, 0, 0, 120));
             shadow->setOffset(0, 5);
             character_boxes_[current_player_selecting_][i]->setGraphicsEffect(shadow);
 
-            // Normal name styling
+            // 普通名称样式
             character_names_[current_player_selecting_][i]->setDefaultTextColor(QColor(200, 200, 200));
             character_names_[current_player_selecting_][i]->setGraphicsEffect(nullptr);
         }
@@ -719,7 +758,6 @@ void character_selection::update_player_display() {
     }
 }
 
-// 更新角色显示
 void character_selection::update_character_display() {
     qreal total_width = GameConstants::CHARACTER_COUNT * CHARACTER_BOX_SIZE + (GameConstants::CHARACTER_COUNT - 1) * CHARACTER_SPACING;
     qreal start_x = (sceneRect().width() - total_width) / 2;
@@ -732,12 +770,12 @@ void character_selection::update_character_display() {
 
         // 更新选择框样式
         if (i == selected_characters_[current_player_selecting_]) {
-            // Selected: brighter gradient with gold border
+            // 已选中：更亮的渐变带金色边框
             box_gradient.setColorAt(0, base_color.lighter(180));
             box_gradient.setColorAt(1, base_color.lighter(120));
             character_boxes_[current_player_selecting_][i]->setPen(QPen(QColor(255, 255, 100), 4));
 
-            // 更新名字为金色
+            // 更新名称为金色
             character_names_[current_player_selecting_][i]->setDefaultTextColor(QColor(255, 255, 200));
 
             // 添加金色发光效果
@@ -747,12 +785,12 @@ void character_selection::update_character_display() {
             name_glow->setOffset(0, 0);
             character_names_[current_player_selecting_][i]->setGraphicsEffect(name_glow);
         } else {
-            // Normal: darker gradient
+            // 未选中：更暗的渐变
             box_gradient.setColorAt(0, base_color.lighter(130));
             box_gradient.setColorAt(1, base_color.darker(110));
             character_boxes_[current_player_selecting_][i]->setPen(QPen(QColor(180, 180, 180), 3));
 
-            // 更新名字为普通颜色
+            // 更新名称为普通颜色
             character_names_[current_player_selecting_][i]->setDefaultTextColor(QColor(200, 200, 200));
 
             // 移除发光效果
@@ -816,45 +854,10 @@ void character_selection::update_avatar_frames() {
     }
 }
 
-// 切换到指定玩家
+// 辅助函数
 void character_selection::switch_to_player(int player) {
     if (player < 0 || player > 1) return;
 
     current_player_selecting_ = player;
     update_player_display();
-}
-
-void character_selection::mouseMoveEvent(QGraphicsSceneMouseEvent *event) {
-    QPointF scene_pos = event->scenePos();
-
-    auto create_gradient = [](qreal y_pos, qreal height, bool hovered) -> QLinearGradient {
-        QLinearGradient gradient(0, y_pos, 0, y_pos + height);
-        if (hovered) {
-            gradient.setColorAt(0, QColor(110, 160, 240));
-            gradient.setColorAt(0.5, QColor(90, 140, 220));
-            gradient.setColorAt(1, QColor(70, 120, 200));
-        } else {
-            gradient.setColorAt(0, QColor(80, 120, 200));
-            gradient.setColorAt(0.5, QColor(60, 100, 180));
-            gradient.setColorAt(1, QColor(40, 80, 160));
-        }
-        return gradient;
-    };
-
-    auto updateButtonHover = [&](QGraphicsRectItem* button) {
-        if (button && button->isVisible()) {
-            bool is_hovered = button->contains(button->mapFromScene(scene_pos));
-            QRectF rect = button->rect();
-            qreal y_pos = button->pos().y();
-            button->setBrush(QBrush(create_gradient(y_pos, rect.height(), is_hovered)));
-            button->setPen(QPen(is_hovered ? QColor(140, 180, 255) : QColor(100, 140, 220), 3));
-        }
-    };
-
-    updateButtonHover(confirm_button_);
-    updateButtonHover(change_button_);
-    updateButtonHover(start_button_);
-    updateButtonHover(back_button_);
-
-    QGraphicsScene::mouseMoveEvent(event);
 }

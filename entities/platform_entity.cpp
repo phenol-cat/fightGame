@@ -1,7 +1,3 @@
-//
-// Created by 阿斯巴田 on 2025/10/20.
-//
-
 #include "platform_entity.h"
 #include <QBrush>
 #include <QPen>

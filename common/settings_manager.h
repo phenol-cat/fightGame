@@ -11,21 +11,21 @@ class ConfigManager {
 public:
     static ConfigManager& getInstance();
 
-    // UI相关配置（保留）
-    QSize getButtonSize() const;
-    QColor getButtonColor() const;
-    QColor getButtonHoverColor() const;
-    QColor getTextColor() const;
-
-    // Font configuration
+    // 字体配置方法
     static QFont getTitleFont();
     static QFont getButtonFont();
     static QFont getLabelFont();
     static QFont getSmallFont();
 
-    // Load custom font
+    // 字体加载方法
     static void loadCustomFont();
     static QString getCustomFontFamily();
+
+    // UI相关配置方法
+    QSize getButtonSize() const;
+    QColor getButtonColor() const;
+    QColor getButtonHoverColor() const;
+    QColor getTextColor() const;
 
 private:
     ConfigManager() = default;

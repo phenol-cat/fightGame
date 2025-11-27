@@ -6,6 +6,8 @@
 #include <QPainter>
 #include <QDebug>
 
+// ==================== 构造函数和析构函数 ====================
+
 BulletEntity::BulletEntity(player_entity* owner, const QPointF& startPos,
                          const QPointF& direction,
                          const QVector<QPixmap>& animationFrames,
@@ -53,32 +55,7 @@ BulletEntity::~BulletEntity() {
     }
 }
 
-void BulletEntity::setBulletSize(const QSize& size) {
-    bullet_size_ = size;
-
-    // 如果有动画帧，立即重新缩放所有帧
-    if (!animation_frames_.isEmpty()) {
-        QVector<QPixmap> scaled_frames;
-        for (const QPixmap& frame : animation_frames_) {
-            scaled_frames.append(frame.scaled(bullet_size_,
-                                            Qt::IgnoreAspectRatio,
-                                            Qt::SmoothTransformation));
-        }
-        animation_frames_ = scaled_frames;
-
-        // 更新当前显示的帧
-        if (current_frame_index_ < animation_frames_.size()) {
-            setPixmap(animation_frames_.at(current_frame_index_));
-            updateTransformOrigin();
-        }
-    } else {
-        // 如果没有动画帧，重新初始化默认外观
-        initBullet();
-    }
-
-    // 确保变换原点正确设置
-    updateTransformOrigin();
-}
+// ==================== 初始化函数 ====================
 
 void BulletEntity::initBullet() {
     // 创建默认子弹图片，使用设定的尺寸
@@ -113,6 +90,8 @@ void BulletEntity::updateTransformOrigin() {
     }
 }
 
+// ==================== 子弹控制函数 ====================
+
 void BulletEntity::launch() {
     if (is_active_) return;
 
@@ -131,6 +110,19 @@ void BulletEntity::launch() {
         animation_timer_->start(animation_interval_);
     }
 }
+
+void BulletEntity::destroy() {
+    if (update_timer_ && update_timer_->isActive()) {
+        update_timer_->stop();
+    }
+
+    if (scene()) {
+        scene()->removeItem(this);
+    }
+    deleteLater();
+}
+
+// ==================== 更新函数 ====================
 
 void BulletEntity::updatePosition() {
     if (!is_active_ || !scene()) return;
@@ -177,42 +169,11 @@ void BulletEntity::updatePosition() {
     }
 }
 
-void BulletEntity::updateAnimation() {
-    if (animation_frames_.isEmpty()) return;
-
-    // 更新当前帧索引
-    current_frame_index_ = (current_frame_index_ + 1) % animation_frames_.size();
-
-    // 应用新帧（已经缩放过的）
-    setPixmap(animation_frames_.at(current_frame_index_));
-    updateTransformOrigin();
+void BulletEntity::updateVisual() {
+    // 可以在这里添加子弹的视觉特效，比如尾迹等
 }
 
-void BulletEntity::setAnimationFrames(const QVector<QPixmap>& frames) {
-    animation_frames_.clear();
-
-    // 缩放所有帧到子弹尺寸
-    for (const QPixmap& frame : frames) {
-        animation_frames_.append(frame.scaled(bullet_size_,
-                                            Qt::IgnoreAspectRatio,
-                                            Qt::SmoothTransformation));
-    }
-
-    current_frame_index_ = 0;
-
-    if (!animation_frames_.isEmpty()) {
-        setPixmap(animation_frames_.first());
-        updateTransformOrigin();
-    }
-}
-
-void BulletEntity::setAnimationInterval(qreal interval) {
-    animation_interval_ = interval;
-    if (animation_timer_ && animation_timer_->isActive()) {
-        animation_timer_->stop();
-        animation_timer_->start(animation_interval_);
-    }
-}
+// ==================== 碰撞检测函数 ====================
 
 bool BulletEntity::checkCollision() {
     if (!scene() || is_charging_) return false;
@@ -251,7 +212,6 @@ bool BulletEntity::checkCollision() {
     return false;
 }
 
-
 void BulletEntity::handleCollision(player_entity* target) {
     // 记录命中的目标
     hit_targets_.append(target);
@@ -266,17 +226,70 @@ QRectF BulletEntity::getHitbox() const {
     return hitbox.translated(pos());
 }
 
-void BulletEntity::updateVisual() {
-    // 可以在这里添加子弹的视觉特效，比如尾迹等
+// ==================== 动画相关函数 ====================
+
+void BulletEntity::updateAnimation() {
+    if (animation_frames_.isEmpty()) return;
+
+    // 更新当前帧索引
+    current_frame_index_ = (current_frame_index_ + 1) % animation_frames_.size();
+
+    // 应用新帧（已经缩放过的）
+    setPixmap(animation_frames_.at(current_frame_index_));
+    updateTransformOrigin();
 }
 
-void BulletEntity::destroy() {
-    if (update_timer_ && update_timer_->isActive()) {
-        update_timer_->stop();
+void BulletEntity::setAnimationFrames(const QVector<QPixmap>& frames) {
+    animation_frames_.clear();
+
+    // 缩放所有帧到子弹尺寸
+    for (const QPixmap& frame : frames) {
+        animation_frames_.append(frame.scaled(bullet_size_,
+                                            Qt::IgnoreAspectRatio,
+                                            Qt::SmoothTransformation));
     }
-    
-    if (scene()) {
-        scene()->removeItem(this);
+
+    current_frame_index_ = 0;
+
+    if (!animation_frames_.isEmpty()) {
+        setPixmap(animation_frames_.first());
+        updateTransformOrigin();
     }
-    deleteLater();
+}
+
+void BulletEntity::setAnimationInterval(qreal interval) {
+    animation_interval_ = interval;
+    if (animation_timer_ && animation_timer_->isActive()) {
+        animation_timer_->stop();
+        animation_timer_->start(animation_interval_);
+    }
+}
+
+// ==================== 属性设置函数 ====================
+
+void BulletEntity::setBulletSize(const QSize& size) {
+    bullet_size_ = size;
+
+    // 如果有动画帧，立即重新缩放所有帧
+    if (!animation_frames_.isEmpty()) {
+        QVector<QPixmap> scaled_frames;
+        for (const QPixmap& frame : animation_frames_) {
+            scaled_frames.append(frame.scaled(bullet_size_,
+                                            Qt::IgnoreAspectRatio,
+                                            Qt::SmoothTransformation));
+        }
+        animation_frames_ = scaled_frames;
+
+        // 更新当前显示的帧
+        if (current_frame_index_ < animation_frames_.size()) {
+            setPixmap(animation_frames_.at(current_frame_index_));
+            updateTransformOrigin();
+        }
+    } else {
+        // 如果没有动画帧，重新初始化默认外观
+        initBullet();
+    }
+
+    // 确保变换原点正确设置
+    updateTransformOrigin();
 }

@@ -13,17 +13,19 @@ class BulletEntity : public QObject, public QGraphicsPixmapItem {
     Q_OBJECT
 
 public:
+    // 构造函数和析构函数
     BulletEntity(player_entity* owner, const QPointF& startPos,
                  const QPointF& direction,
                  const QVector<QPixmap>& animationFrames = QVector<QPixmap>(),
                  QGraphicsItem* parent = nullptr);
     ~BulletEntity();
 
-    // 基本信息
+    // 基本信息获取
     player_entity* getOwner() const { return owner_; }
     int getDamage() const { return damage_; }
     qreal getSpeed() const { return speed_; }
     qreal getRange() const { return max_range_; }
+    QSize getBulletSize() const { return bullet_size_; }
 
     // 子弹控制
     void launch();
@@ -32,18 +34,17 @@ public:
     // 碰撞检测
     QRectF getHitbox() const;
 
-    // 设置动画帧
+    // 动画设置
     void setAnimationFrames(const QVector<QPixmap>& frames);
     void setAnimationInterval(qreal interval);
 
-    // 子弹相关
+    // 属性设置
     void setBulletSize(const QSize& size);
     void setChargingState(bool charging) { is_charging_ = charging; }
     bool isCharging() const { return is_charging_; }
     void setDamageInterval(qreal interval) { damage_interval_ = interval; }
     void setDirection(const QPointF& direction) { direction_ = direction; }
     void setDamage(int damage) { damage_ = damage; }
-    QSize getBulletSize() const { return bullet_size_; }
     void updateTransformOrigin();
 
 signals:
@@ -56,12 +57,14 @@ private slots:
     void updateAnimation();
 
 private:
+    // 初始化函数
     void initBullet();
     void updateVisual();
     bool checkCollision();
     void handleCollision(player_entity* target);
     void applyHoming();
 
+    // 基本属性
     player_entity* owner_;
     QPointF direction_;
     QPointF velocity_;
@@ -72,10 +75,11 @@ private:
     bool is_active_;
 
     // 特殊效果属性
-    qreal explosion_radius_;     // 爆炸半径
-    int pierce_count_;           // 穿透次数
-    QVector<player_entity*> hit_targets_; // 已命中的目标
+    qreal explosion_radius_;
+    int pierce_count_;
+    QVector<player_entity*> hit_targets_;
 
+    // 定时器
     QTimer* update_timer_;
 
     // 动画相关
@@ -91,7 +95,7 @@ private:
     bool is_charging_ = false;
     qreal damage_interval_ = 0.0;
     qreal damage_timer_ = 0.0;
-    QMap<player_entity*, qreal> last_damage_time_; // 记录每个目标上次受到伤害的时间
+    QMap<player_entity*, qreal> last_damage_time_;
 };
 
 #endif

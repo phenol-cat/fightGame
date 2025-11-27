@@ -7,6 +7,7 @@
 #include <QGraphicsDropShadowEffect>
 #include <QPixmap>
 
+// 构造函数和析构函数
 settings::settings(QObject *parent)
     : QGraphicsScene(parent) {
     setSceneRect(0, 0, GameConstants::UI_SCENE_WIDTH, GameConstants::UI_SCENE_HEIGHT);
@@ -14,7 +15,7 @@ settings::settings(QObject *parent)
     // 使用与主菜单相同的背景
     QPixmap backgroundPixmap(":/backgrounds/1.png");
     if (!backgroundPixmap.isNull()) {
-        // Scale background to fit scene
+        // 缩放背景以适应场景
         QPixmap scaledBackground = backgroundPixmap.scaled(
             GameConstants::UI_SCENE_WIDTH,
             GameConstants::UI_SCENE_HEIGHT,
@@ -23,7 +24,7 @@ settings::settings(QObject *parent)
         );
         setBackgroundBrush(QBrush(scaledBackground));
     } else {
-        // Fallback to gradient if image fails to load
+        // 如果图片加载失败，使用渐变背景作为备用
         QLinearGradient gradient(0, 0, 0, GameConstants::UI_SCENE_HEIGHT);
         gradient.setColorAt(0, QColor(15, 20, 35));
         gradient.setColorAt(0.5, QColor(25, 30, 45));
@@ -37,11 +38,13 @@ settings::settings(QObject *parent)
 settings::~settings() {
 }
 
+// 初始化函数
 void settings::init_ui() {
     create_title();
     create_buttons();
 }
 
+// UI 创建函数
 void settings::create_title() {
     title_text_ = new QGraphicsTextItem("游戏设置");
     title_text_->setFont(ConfigManager::getTitleFont());
@@ -113,6 +116,7 @@ void settings::create_buttons() {
     addItem(back_text_);
 }
 
+// 事件处理函数
 void settings::keyPressEvent(QKeyEvent *event) {
     if (event->key() == Qt::Key_Escape) {
         emit back_to_menu();

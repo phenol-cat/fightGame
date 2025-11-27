@@ -1,7 +1,3 @@
-//
-// Created by 22232 on 2025/10/21.
-//
-
 #ifndef GAME_CONSTANTS_H
 #define GAME_CONSTANTS_H
 
@@ -31,7 +27,7 @@ namespace GameConstants {
     constexpr qreal PLAYER2_START_Y = PLAYER1_START_Y;                  // 玩家2初始Y坐标
 
     // 平台参数常量
-    constexpr qreal GROUND_HEIGHT = 20.0;                                                 // 地面高度
+    constexpr qreal GROUND_HEIGHT = 20.0;                                // 地面高度
     constexpr qreal GROUND_Y_TOP = SCENE_HEIGHT;                         // 地面顶部Y坐标
 
     // 相机参数常量
@@ -69,11 +65,11 @@ namespace GameConstants {
     constexpr qreal SHARED_GRAVITY = 2000.0;                   // 重力
     constexpr qreal SHARED_FRICTION = 300.0;                   // 摩擦力
     constexpr qreal SHARED_AIR_ALLOWANCE = 0.1;                // 空中判定时间窗口
+    constexpr qreal SHARED_MAX_VERTICAL_SPEED = 1200.0;        // 垂直速度上限
 
     // 角色相关常量
     constexpr int CHARACTER_COUNT = 5;                         // 角色数量
     constexpr int WIN = 3;                                     // 获胜所需击倒次数
-    constexpr qreal SHARED_MAX_VERTICAL_SPEED = 1200.0;        // 垂直速度上限
 }
 
 #endif

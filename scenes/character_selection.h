@@ -22,6 +22,7 @@ public:
     ~character_selection() override;
 
     int getSelectedCharacter(int player) const { return selected_characters_[player]; }
+    void switch_to_player(int player); // 切换到指定玩家
 
 signals:
     void start_game();
@@ -33,18 +34,24 @@ protected:
     void mouseMoveEvent(QGraphicsSceneMouseEvent *event) override;
 
 private:
+    // 初始化函数
     void init_ui();
-    void create_title();
-    void create_character_selection();
-    void create_avatar_frames();  // 创建头像框
-    void create_buttons();
-    void update_player_display();  // 更新玩家显示
-    void update_character_display(); // 更新角色显示
-    void update_avatar_frames();  // 更新头像框
-    void switch_to_player(int player); // 切换到指定玩家
 
+    // UI 创建函数
+    void create_title();
+    void create_avatar_frames();
+    void create_character_selection();
+    void create_buttons();
+
+    // 更新函数
+    void update_player_display();
+    void update_character_display();
+    void update_avatar_frames();
+
+    // UI 元素
     QGraphicsTextItem *title_text_ = nullptr;
 
+    // 角色信息
     CharacterInfo characters_[GameConstants::CHARACTER_COUNT] = {
         {0, "藏狐嘤嘤", QColor(65, 105, 225)},
         {1, "向日葵女皇", QColor(220, 20, 60)},
@@ -53,29 +60,34 @@ private:
         {4, "钢铁之躯", QColor(138, 43, 226)}
     };
 
+    // 角色选择元素
     QGraphicsRectItem *character_boxes_[2][GameConstants::CHARACTER_COUNT];
-    QGraphicsPixmapItem *character_icons_[2][GameConstants::CHARACTER_COUNT];  // Character icons
+    QGraphicsPixmapItem *character_icons_[2][GameConstants::CHARACTER_COUNT];
     QGraphicsTextItem *character_names_[2][GameConstants::CHARACTER_COUNT];
+
+    // 玩家状态
     int selected_characters_[2] = {0, 0};
     int current_player_selecting_ = 0;
+    bool player_confirmed_[2] = {false, false};
     QGraphicsTextItem *player_labels_[2];
-    bool player_confirmed_[2] = {false, false};  // 记录玩家确认状态
 
-    // Avatar frames
-    QGraphicsRectItem *avatar_frames_[2] = {nullptr, nullptr};  // 头像框边框
-    QGraphicsPixmapItem *avatar_images_[2] = {nullptr, nullptr};  // 头像图片
-    QGraphicsTextItem *avatar_labels_[2] = {nullptr, nullptr};  // 头像框标签
-    QGraphicsTextItem *avatar_character_names_[2] = {nullptr, nullptr};  // 选中角色名称
+    // 头像框元素
+    QGraphicsRectItem *avatar_frames_[2] = {nullptr, nullptr};
+    QGraphicsPixmapItem *avatar_images_[2] = {nullptr, nullptr};
+    QGraphicsTextItem *avatar_labels_[2] = {nullptr, nullptr};
+    QGraphicsTextItem *avatar_character_names_[2] = {nullptr, nullptr};
 
+    // 按钮元素
     QGraphicsRectItem *start_button_ = nullptr;
     QGraphicsTextItem *start_text_ = nullptr;
     QGraphicsRectItem *back_button_ = nullptr;
     QGraphicsTextItem *back_text_ = nullptr;
-    QGraphicsRectItem *confirm_button_ = nullptr;  // 确认按钮
-    QGraphicsTextItem *confirm_text_ = nullptr;    // 确认按钮文本
-    QGraphicsRectItem *change_button_ = nullptr;   // 修改选择按钮
-    QGraphicsTextItem *change_text_ = nullptr;     // 修改选择按钮文本
+    QGraphicsRectItem *confirm_button_ = nullptr;
+    QGraphicsTextItem *confirm_text_ = nullptr;
+    QGraphicsRectItem *change_button_ = nullptr;
+    QGraphicsTextItem *change_text_ = nullptr;
 
+    // 常量
     static constexpr qreal BUTTON_WIDTH = GameConstants::UI_BUTTON_WIDTH;
     static constexpr qreal BUTTON_HEIGHT = GameConstants::UI_BUTTON_HEIGHT;
     static constexpr qreal BUTTON_SPACING = GameConstants::UI_BUTTON_SPACING;

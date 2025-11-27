@@ -1,10 +1,13 @@
 #include "character_definition.h"
 
+// ==================== 构造函数 ====================
+
 Character::Character(int id, const QString& name, const QColor& color, const Stats& stats)
     : id_(id), name_(name), color_(color), stats_(stats) {
 }
 
-// 默认角色-藏狐嘤嘤
+// ==================== 静态角色获取方法 ====================
+
 Character Character::getDefaultCharacter() {
     Stats defaultStats = {
         80.0,    // 角色宽度
@@ -21,7 +24,7 @@ Character Character::getDefaultCharacter() {
 
         // 藏狐嘤嘤的防御属性
         0.5,     // 防御伤害减免因子
-        0.01,     // 防御移动速度因子
+        0.01,    // 防御移动速度因子
 
         // 藏狐嘤嘤的冲刺属性
         0.1,     // 冲刺持续时间
@@ -29,8 +32,8 @@ Character Character::getDefaultCharacter() {
         250.0,   // 冲刺距离
 
         // 藏狐嘤嘤的技能属性
-        10,     // 技能持续时间
-        60,     // 技能冷却时间
+        10,      // 技能持续时间
+        60,      // 技能冷却时间
 
         // 藏狐嘤嘤的精力属性
         100,     // 最大精力值
@@ -51,7 +54,6 @@ Character Character::getDefaultCharacter() {
     return Character(0, "藏狐嘤嘤", QColor(65, 105, 225), defaultStats);
 }
 
-// 根据ID获取角色
 Character Character::getCharacterById(int id) {
     switch (id) {
         case 0:
@@ -81,8 +83,8 @@ Character Character::getCharacterById(int id) {
                 200.0,   // 冲刺距离
 
                 // 向日葵女皇的技能属性
-                15,    // 技能持续时间
-                30,    // 技能冷却时间
+                15,      // 技能持续时间
+                30,      // 技能冷却时间
 
                 // 向日葵女皇的精力属性
                 100,     // 最大精力值
@@ -126,7 +128,7 @@ Character Character::getCharacterById(int id) {
                 200.0,   // 冲刺距离
 
                 // 高雅人士的技能属性
-                10,       // 技能持续时间
+                10,      // 技能持续时间
                 30.0,    // 技能冷却时间
 
                 // 高雅人士的精力属性
@@ -146,6 +148,7 @@ Character Character::getCharacterById(int id) {
             };
             return Character(2, "高雅人士", QColor(34, 139, 34), stats);
         }
+
         case 3: {
             Stats stats = {
                 120.0,   // 角色宽度
@@ -155,8 +158,8 @@ Character Character::getCharacterById(int id) {
                 -800.0,  // 跳跃速度
                 1500,    // 最大生命值
                 120,     // 攻击伤害
-                120.0,    // 攻击宽度
-                120.0,    // 攻击高度
+                120.0,   // 攻击宽度
+                120.0,   // 攻击高度
                 0.3,     // 攻击持续时间
                 0.6,     // 攻击冷却时间
 
@@ -170,7 +173,7 @@ Character Character::getCharacterById(int id) {
                 250.0,   // 冲刺距离
 
                 // 择玉鹿的技能属性
-                10,       // 技能持续时间
+                10,      // 技能持续时间
                 30,      // 技能冷却时间
 
                 // 择玉鹿的精力属性
@@ -188,8 +191,9 @@ Character Character::getCharacterById(int id) {
                 0.2,     // 受击硬直时间
                 0.048    // 每帧时长
             };
-            return Character(3, "择玉鹿", QColor(255, 140, 0), stats); // 橙色
+            return Character(3, "择玉鹿", QColor(255, 140, 0), stats);
         }
+
         case 4: {
             Stats stats = {
                 160.0,   // 角色宽度
@@ -200,7 +204,7 @@ Character Character::getCharacterById(int id) {
                 3000,    // 最大生命值
                 120,     // 攻击伤害
                 160.0,   // 攻击宽度
-                90.0,   // 攻击高度
+                90.0,    // 攻击高度
                 0.2,     // 攻击持续时间
                 0.6,     // 攻击冷却时间
 
@@ -214,8 +218,8 @@ Character Character::getCharacterById(int id) {
                 150.0,   // 冲刺距离
 
                 // 钢铁之躯的技能属性
-                20,     // 技能持续时间
-                40,     // 技能冷却时间
+                20,      // 技能持续时间
+                40,      // 技能冷却时间
 
                 // 钢铁之躯的精力属性
                 150,     // 最大精力值
@@ -232,8 +236,9 @@ Character Character::getCharacterById(int id) {
                 0.2,     // 受击硬直时间
                 0.048    // 每帧时长
             };
-            return Character(4, "钢铁之躯", QColor(138, 43, 226), stats); // 紫色
+            return Character(4, "钢铁之躯", QColor(138, 43, 226), stats);
         }
+
         default:
             return getDefaultCharacter();
     }

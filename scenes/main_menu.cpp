@@ -6,14 +6,15 @@
 #include <QLinearGradient>
 #include <QGraphicsDropShadowEffect>
 
+// 构造函数和析构函数
 main_menu::main_menu(QObject *parent)
     : QGraphicsScene(parent) {
     setSceneRect(0, 0, GameConstants::UI_SCENE_WIDTH, GameConstants::UI_SCENE_HEIGHT);
 
-    // Load and set background image
+    // 加载并设置背景图片
     QPixmap backgroundPixmap(":/backgrounds/1.png");
     if (!backgroundPixmap.isNull()) {
-        // Scale background to fit scene
+        // 缩放背景以适应场景
         QPixmap scaledBackground = backgroundPixmap.scaled(
             GameConstants::UI_SCENE_WIDTH,
             GameConstants::UI_SCENE_HEIGHT,
@@ -22,7 +23,7 @@ main_menu::main_menu(QObject *parent)
         );
         setBackgroundBrush(QBrush(scaledBackground));
     } else {
-        // Fallback to gradient if image fails to load
+        // 如果图片加载失败，使用渐变背景作为备用
         QLinearGradient gradient(0, 0, 0, GameConstants::UI_SCENE_HEIGHT);
         gradient.setColorAt(0, QColor(15, 20, 35));
         gradient.setColorAt(0.5, QColor(25, 30, 45));
@@ -36,32 +37,34 @@ main_menu::main_menu(QObject *parent)
 main_menu::~main_menu() {
 }
 
+// 初始化函数
 void main_menu::init_ui() {
     create_title();
     create_buttons();
 }
 
+// UI 创建函数
 void main_menu::create_title() {
     title_text_ = new QGraphicsTextItem("癫狂动物城");
     title_text_->setFont(ConfigManager::getTitleFont());
 
-    // Create gradient text color effect
+    // 创建渐变文字颜色效果
     QLinearGradient text_gradient(0, 0, 0, title_text_->boundingRect().height());
-    text_gradient.setColorAt(0, QColor(255, 215, 100));    // Gold at top
-    text_gradient.setColorAt(0.5, QColor(255, 180, 50));   // Orange-gold middle
-    text_gradient.setColorAt(1, QColor(255, 140, 0));      // Deep orange at bottom
+    text_gradient.setColorAt(0, QColor(255, 215, 100));    // 顶部金色
+    text_gradient.setColorAt(0.5, QColor(255, 180, 50));   // 中部橙金色
+    text_gradient.setColorAt(1, QColor(255, 140, 0));      // 底部深橙色
 
     title_text_->setDefaultTextColor(QColor(255, 215, 100));
 
-    // Add drop shadow effect for depth
+    // 添加阴影效果增加深度
     QGraphicsDropShadowEffect *shadow = new QGraphicsDropShadowEffect();
     shadow->setBlurRadius(25);
-    shadow->setColor(QColor(255, 165, 0, 180));  // Orange glow
+    shadow->setColor(QColor(255, 165, 0, 180));  // 橙色光晕
     shadow->setOffset(0, 4);
     title_text_->setGraphicsEffect(shadow);
 
     qreal title_x = (sceneRect().width() - title_text_->boundingRect().width()) / 2;
-    qreal title_y = GameConstants::UI_TITLE_Y - 20;  // Slightly higher
+    qreal title_y = GameConstants::UI_TITLE_Y - 20;  // 稍微高一点
     title_text_->setPos(title_x, title_y);
 
     addItem(title_text_);
@@ -78,21 +81,21 @@ void main_menu::create_buttons() {
 
     QFont button_font = ConfigManager::getButtonFont();
 
-    // Helper lambda to create styled button with gradient
+    // 辅助lambda函数，创建带渐变的样式化按钮
     auto create_styled_button = [&](qreal y_pos) -> QGraphicsRectItem* {
         QGraphicsRectItem* button = new QGraphicsRectItem(0, 0, button_width, button_height);
 
-        // Create vertical gradient for button
+        // 为按钮创建垂直渐变
         QLinearGradient gradient(0, y_pos, 0, y_pos + button_height);
-        gradient.setColorAt(0, QColor(80, 120, 200));      // Lighter blue top
-        gradient.setColorAt(0.5, QColor(60, 100, 180));    // Mid blue
-        gradient.setColorAt(1, QColor(40, 80, 160));       // Darker blue bottom
+        gradient.setColorAt(0, QColor(80, 120, 200));      // 顶部浅蓝色
+        gradient.setColorAt(0.5, QColor(60, 100, 180));    // 中部蓝色
+        gradient.setColorAt(1, QColor(40, 80, 160));       // 底部深蓝色
 
         button->setBrush(QBrush(gradient));
-        button->setPen(QPen(QColor(100, 140, 220), 3));    // Bright border
+        button->setPen(QPen(QColor(100, 140, 220), 3));    // 亮色边框
         button->setFlag(QGraphicsItem::ItemIsSelectable, true);
 
-        // Add shadow effect
+        // 添加阴影效果
         QGraphicsDropShadowEffect *shadow = new QGraphicsDropShadowEffect();
         shadow->setBlurRadius(15);
         shadow->setColor(QColor(0, 0, 0, 120));
@@ -102,7 +105,7 @@ void main_menu::create_buttons() {
         return button;
     };
 
-    // Create Start Game button
+    // 创建开始游戏按钮
     start_button_ = create_styled_button(start_y);
     start_button_->setPos(buttons_x, start_y);
 
@@ -117,7 +120,7 @@ void main_menu::create_buttons() {
     addItem(start_button_);
     addItem(start_text_);
 
-    // Create Settings button
+    // 创建设置按钮
     qreal settings_y = start_y + button_height + BUTTON_SPACING;
     settings_button_ = create_styled_button(settings_y);
     settings_button_->setPos(buttons_x, settings_y);
@@ -133,7 +136,7 @@ void main_menu::create_buttons() {
     addItem(settings_button_);
     addItem(settings_text_);
 
-    // Create Exit button
+    // 创建退出按钮
     qreal exit_y = settings_y + button_height + BUTTON_SPACING;
     exit_button_ = create_styled_button(exit_y);
     exit_button_->setPos(buttons_x, exit_y);
@@ -150,6 +153,7 @@ void main_menu::create_buttons() {
     addItem(exit_text_);
 }
 
+// 事件处理函数
 void main_menu::keyPressEvent(QKeyEvent *event) {
     if (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter) {
         emit start_game();
@@ -187,24 +191,24 @@ void main_menu::mousePressEvent(QGraphicsSceneMouseEvent *event) {
 void main_menu::mouseMoveEvent(QGraphicsSceneMouseEvent *event) {
     QPointF scene_pos = event->scenePos();
 
-    // Helper lambda to create gradient for button state
+    // 辅助lambda函数，为按钮状态创建渐变
     auto create_gradient = [](qreal y_pos, qreal height, bool hovered) -> QLinearGradient {
         QLinearGradient gradient(0, y_pos, 0, y_pos + height);
         if (hovered) {
-            // Brighter, more vibrant colors on hover
-            gradient.setColorAt(0, QColor(110, 160, 240));     // Bright blue top
-            gradient.setColorAt(0.5, QColor(90, 140, 220));    // Bright mid blue
-            gradient.setColorAt(1, QColor(70, 120, 200));      // Bright blue bottom
+            // 悬停时更亮、更鲜艳的颜色
+            gradient.setColorAt(0, QColor(110, 160, 240));     // 亮蓝色顶部
+            gradient.setColorAt(0.5, QColor(90, 140, 220));    // 亮中蓝色
+            gradient.setColorAt(1, QColor(70, 120, 200));      // 亮蓝色底部
         } else {
-            // Normal state
-            gradient.setColorAt(0, QColor(80, 120, 200));      // Lighter blue top
-            gradient.setColorAt(0.5, QColor(60, 100, 180));    // Mid blue
-            gradient.setColorAt(1, QColor(40, 80, 160));       // Darker blue bottom
+            // 正常状态
+            gradient.setColorAt(0, QColor(80, 120, 200));      // 浅蓝色顶部
+            gradient.setColorAt(0.5, QColor(60, 100, 180));    // 中蓝色
+            gradient.setColorAt(1, QColor(40, 80, 160));       // 深蓝色底部
         }
         return gradient;
     };
 
-    // Update start button
+    // 更新开始按钮
     if (start_button_) {
         bool is_hovered = start_button_->contains(start_button_->mapFromScene(scene_pos));
         QRectF rect = start_button_->rect();
@@ -213,7 +217,7 @@ void main_menu::mouseMoveEvent(QGraphicsSceneMouseEvent *event) {
         start_button_->setPen(QPen(is_hovered ? QColor(140, 180, 255) : QColor(100, 140, 220), 3));
     }
 
-    // Update settings button
+    // 更新设置按钮
     if (settings_button_) {
         bool is_hovered = settings_button_->contains(settings_button_->mapFromScene(scene_pos));
         QRectF rect = settings_button_->rect();
@@ -222,7 +226,7 @@ void main_menu::mouseMoveEvent(QGraphicsSceneMouseEvent *event) {
         settings_button_->setPen(QPen(is_hovered ? QColor(140, 180, 255) : QColor(100, 140, 220), 3));
     }
 
-    // Update exit button
+    // 更新退出按钮
     if (exit_button_) {
         bool is_hovered = exit_button_->contains(exit_button_->mapFromScene(scene_pos));
         QRectF rect = exit_button_->rect();

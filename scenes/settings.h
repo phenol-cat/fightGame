@@ -24,14 +24,19 @@ protected:
     void mouseMoveEvent(QGraphicsSceneMouseEvent *event) override;
 
 private:
+    // 初始化函数
     void init_ui();
+
+    // UI 创建函数
     void create_title();
     void create_buttons();
 
+    // UI 元素
     QGraphicsTextItem *title_text_ = nullptr;
     QGraphicsRectItem *back_button_ = nullptr;
     QGraphicsTextItem *back_text_ = nullptr;
 
+    // 常量
     static constexpr qreal BUTTON_WIDTH = GameConstants::UI_BUTTON_WIDTH;
     static constexpr qreal BUTTON_HEIGHT = GameConstants::UI_BUTTON_HEIGHT;
     static constexpr qreal BUTTON_SPACING = GameConstants::UI_BUTTON_SPACING;

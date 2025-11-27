@@ -6,22 +6,23 @@
 #include <QRectF>
 #include "../entities/player_entity.h"
 
-//攻击管理类，负责管理攻击的实际实现和攻击范围划定
+// 攻击形状类型枚举
 enum class ShapeType {
     Circle,
     Rectangle
 };
 
-// 返回圆形或矩形的 QPainterPath（宽高）
+// 几何工具函数
 QPainterPath createShape(ShapeType type, const QPointF &center, qreal width, qreal height);
 
+// 战斗系统类
+// 负责管理攻击的实际实现和攻击范围划定
 class combat_system : public QObject{
 public:
     explicit combat_system(QObject *parent = nullptr);
 
-    //返回攻击者的攻击范围
+    // 攻击范围获取方法
     QPainterPath getAttackRange(player_entity* attacker);
-
 };
 
-#endif  // ATTACK_H
+#endif

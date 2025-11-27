@@ -5,7 +5,9 @@
 
 class Character {
 public:
+    // 角色属性结构体
     struct Stats {
+        // 基本属性
         qreal width;
         qreal height;
         qreal maxSpeed;
@@ -41,20 +43,22 @@ public:
         qreal energyRecoveryRate;         // 精力恢复速度
         qreal energyRecoveryDelay;        // 精力耗尽惩罚
 
-        // 其余属性
+        // 其他属性
         int maxJumps;                     // 最大跳跃次数
         qreal hitStunDuration;            // 受击硬直时间
         qreal animInterval;               // 每帧时长
     };
 
+    // 构造函数
     Character(int id, const QString& name, const QColor& color, const Stats& stats);
 
-    // Getters
+    // 获取器
     int getId() const { return id_; }
     QString getName() const { return name_; }
     QColor getColor() const { return color_; }
     Stats getStats() const { return stats_; }
 
+    // 静态方法
     static Character getDefaultCharacter();
     static Character getCharacterById(int id);
 

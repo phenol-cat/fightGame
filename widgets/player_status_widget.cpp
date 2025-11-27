@@ -1,7 +1,3 @@
-//
-// Created by 22232 on 2025/11/9.
-//
-
 #include "player_status_widget.h"
 #include "../common/game_config.h"
 
@@ -12,7 +8,7 @@ HealthEnergyWidget::HealthEnergyWidget(bool inverted, QWidget *parent)
 
     QVBoxLayout *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(0); //
+    layout->setSpacing(0);
 
     // 创建血条
     health_bar_ = new QProgressBar();
@@ -60,6 +56,7 @@ HealthEnergyWidget::HealthEnergyWidget(bool inverted, QWidget *parent)
     cooldown_animation_->setEasingCurve(QEasingCurve::OutCubic);
 }
 
+// 状态设置方法实现
 void HealthEnergyWidget::setHealth(int value)
 {
     health_bar_->setValue(value);
@@ -68,6 +65,11 @@ void HealthEnergyWidget::setHealth(int value)
 void HealthEnergyWidget::setEnergy(int value)
 {
     energy_bar_->setValue(value);
+}
+
+void HealthEnergyWidget::setCooldown(int value)
+{
+    cooldown_bar_->setValue(value);
 }
 
 void HealthEnergyWidget::setTargetHealth(int value)
@@ -100,21 +102,6 @@ void HealthEnergyWidget::setTargetEnergy(int value)
     }
 }
 
-void HealthEnergyWidget::updateHealthBarStyle(const QString& style_sheet)
-{
-    health_bar_->setStyleSheet(style_sheet);
-}
-
-void HealthEnergyWidget::updateEnergyBarStyle(const QString& style_sheet)
-{
-    energy_bar_->setStyleSheet(style_sheet);
-}
-
-void HealthEnergyWidget::setCooldown(int value)
-{
-    cooldown_bar_->setValue(value);
-}
-
 void HealthEnergyWidget::setTargetCooldown(int value)
 {
     if (value != target_cooldown_) {
@@ -128,6 +115,17 @@ void HealthEnergyWidget::setTargetCooldown(int value)
         cooldown_animation_->setEndValue(target_cooldown_);
         cooldown_animation_->start();
     }
+}
+
+// 样式更新方法实现
+void HealthEnergyWidget::updateHealthBarStyle(const QString& style_sheet)
+{
+    health_bar_->setStyleSheet(style_sheet);
+}
+
+void HealthEnergyWidget::updateEnergyBarStyle(const QString& style_sheet)
+{
+    energy_bar_->setStyleSheet(style_sheet);
 }
 
 void HealthEnergyWidget::updateCooldownBarStyle(const QString& style_sheet)

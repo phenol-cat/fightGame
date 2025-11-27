@@ -15,8 +15,8 @@ struct CharacterSprites {
     QStringList runFrames;
     QStringList attackFrames;    // 本体攻击动作
     QStringList attackFxFrames;  // 攻击特效序列
-    QStringList hitFrames;       // 新增：受击动画帧
-    QStringList skillHitFrames;  // 新增：强化状态受击动画帧
+    QStringList hitFrames;       // 受击动画帧
+    QStringList skillHitFrames;  // 强化状态受击动画帧
     QString air1Frame;
     QString air2Frame;
     QString air3Frame;
@@ -39,7 +39,7 @@ struct CharacterSprites {
 // 全局缓存，避免重复加载
 static QMap<int, CharacterSprites> s_characterSpriteCache;
 
-// 统一的资源加载函数
+// 资源加载辅助函数
 static CharacterSprites loadCharacterSprites(int charId) {
     // 检查缓存
     if (s_characterSpriteCache.contains(charId)) {
@@ -95,7 +95,7 @@ static CharacterSprites loadCharacterSprites(int charId) {
     return sprites;
 }
 
-// 统一的精灵加载函数
+// 精灵加载辅助函数
 static void loadSpritesFor(player_entity* p, int charId) {
     CharacterSprites sprites = loadCharacterSprites(charId);
 
@@ -151,11 +151,6 @@ static void loadSpritesFor(player_entity* p, int charId) {
     }
 }
 
-// 清理资源缓存的静态函数
-void PlayerManager::clearSpriteCache() {
-    s_characterSpriteCache.clear();
-}
-
 // 构造函数
 PlayerManager::PlayerManager(QObject *parent)
     : QObject(parent) {
@@ -169,7 +164,7 @@ PlayerManager::PlayerManager(QObject *parent)
     player_control_keys_[PlayerId::Player2] = player2_keys;
 }
 
-// 初始化玩家并在场景中添加玩家
+// 玩家管理接口实现
 void PlayerManager::initializePlayers(QGraphicsScene *scene) {
     if (!scene) return;
 
@@ -209,7 +204,6 @@ void PlayerManager::initializePlayers(QGraphicsScene *scene) {
     loadSpritesFor(player_2_, player2_character_);
 }
 
-// 清理玩家对象
 void PlayerManager::clearPlayers(QGraphicsScene *scene) {
     if (!scene) return;  // 添加空指针检查
 
@@ -238,19 +232,84 @@ void PlayerManager::clearPlayers(QGraphicsScene *scene) {
     respawn_timer_2_ = 0.0;
 }
 
-// 更新所有玩家的物理状态
 void PlayerManager::updatePhysics(qreal delta_time) {
     if (player_1_) player_1_->update_physics(delta_time);
     if (player_2_) player_2_->update_physics(delta_time);
 }
 
-// 处理玩家输入
 void PlayerManager::processInput(const QSet<int> &pressed_keys) {
     if (player_1_) processSinglePlayerInput(player_1_, player_control_keys_[PlayerId::Player1], pressed_keys);
     if (player_2_) processSinglePlayerInput(player_2_, player_control_keys_[PlayerId::Player2], pressed_keys);
 }
 
-// 处理单个玩家的输入
+void PlayerManager::checkRespawn(qreal delta_time) {
+    if (!auto_respawn_) return;
+
+    if (player_1_) updateSinglePlayerRespawn(player_1_,player_2_,delta_time, respawn_timer_1_);
+    if (player_2_) updateSinglePlayerRespawn(player_2_,player_1_,delta_time, respawn_timer_2_);
+}
+
+void PlayerManager::reset() {
+    if (player_1_) player_1_->respawn();
+    if (player_2_) player_2_->respawn();
+
+    respawn_timer_1_ = 0.0;
+    respawn_timer_2_ = 0.0;
+}
+
+// 玩家访问接口实现
+player_entity* PlayerManager::getPlayer(PlayerId player_id) const {
+    return (player_id == PlayerId::Player1) ? player_1_ : player_2_;
+}
+
+// 状态查询接口实现
+bool PlayerManager::isAnyPlayerDead() const {
+    return (player_1_ && player_1_->is_dead()) ||
+           (player_2_ && player_2_->is_dead());
+}
+
+bool PlayerManager::areBothPlayersAlive() const {
+    return (player_1_ && !player_1_->is_dead()) &&
+           (player_2_ && !player_2_->is_dead());
+}
+
+// 计分系统实现
+std::pair<int,int> PlayerManager::getScore() {
+    return std::make_pair(score_1_,score_2_);
+}
+
+void PlayerManager::addScore(int type) {
+    switch (type) {
+        case 1:
+            score_1_++;
+            break;
+        case 2:
+            score_2_++;
+            break;
+        default:
+            break;
+    }
+}
+
+// 角色管理接口实现
+void PlayerManager::setPlayerCharacter(PlayerId player, int characterId) {
+    if (player == PlayerId::Player1) {
+        player1_character_ = characterId;
+    } else {
+        player2_character_ = characterId;
+    }
+}
+
+int PlayerManager::getPlayerCharacter(PlayerId player) const {
+    return (player == PlayerId::Player1) ? player1_character_ : player2_character_;
+}
+
+// 资源管理接口实现
+void PlayerManager::clearSpriteCache() {
+    s_characterSpriteCache.clear();
+}
+
+// 输入处理辅助方法实现
 void PlayerManager::processSinglePlayerInput(player_entity *player, const QSet<int> &player_keys, const QSet<int> &pressed_keys) {
     if (!player || player->is_dead()) return;
 
@@ -342,15 +401,7 @@ void PlayerManager::processSinglePlayerInput(player_entity *player, const QSet<i
     player->set_defend(defend_pressed);
 }
 
-// 检查并处理玩家复活逻辑
-void PlayerManager::checkRespawn(qreal delta_time) {
-    if (!auto_respawn_) return;
-
-    if (player_1_) updateSinglePlayerRespawn(player_1_,player_2_,delta_time, respawn_timer_1_);
-    if (player_2_) updateSinglePlayerRespawn(player_2_,player_1_,delta_time, respawn_timer_2_);
-}
-
-// 更新单个玩家的复活计时器
+// 复活逻辑辅助方法实现
 void PlayerManager::updateSinglePlayerRespawn(player_entity *player, player_entity *opponent,qreal delta_time, qreal &respawn_timer) {
     if (!player) return;
 
@@ -370,61 +421,4 @@ void PlayerManager::updateSinglePlayerRespawn(player_entity *player, player_enti
     } else {
         respawn_timer = 0.0;
     }
-}
-
-// 重置所有玩家状态
-void PlayerManager::reset() {
-    if (player_1_) player_1_->respawn();
-    if (player_2_) player_2_->respawn();
-
-    respawn_timer_1_ = 0.0;
-    respawn_timer_2_ = 0.0;
-}
-
-// 获取指定玩家
-player_entity* PlayerManager::getPlayer(PlayerId player_id) const {
-    return (player_id == PlayerId::Player1) ? player_1_ : player_2_;
-}
-
-std::pair<int,int> PlayerManager::getScore() {
-    return std::make_pair(score_1_,score_2_);
-}
-
-void PlayerManager::addScore(int type) {
-    switch (type) {
-        case 1:
-            score_1_++;
-            break;
-        case 2:
-            score_2_++;
-            break;
-        default:
-            break;
-    }
-}
-
-// 检查是否有玩家死亡
-bool PlayerManager::isAnyPlayerDead() const {
-    return (player_1_ && player_1_->is_dead()) ||
-           (player_2_ && player_2_->is_dead());
-}
-
-// 检查是否两个玩家都存活
-bool PlayerManager::areBothPlayersAlive() const {
-    return (player_1_ && !player_1_->is_dead()) &&
-           (player_2_ && !player_2_->is_dead());
-}
-
-// 设置玩家角色
-void PlayerManager::setPlayerCharacter(PlayerId player, int characterId) {
-    if (player == PlayerId::Player1) {
-        player1_character_ = characterId;
-    } else {
-        player2_character_ = characterId;
-    }
-}
-
-// 获取玩家角色
-int PlayerManager::getPlayerCharacter(PlayerId player) const {
-    return (player == PlayerId::Player1) ? player1_character_ : player2_character_;
 }
