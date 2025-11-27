@@ -385,9 +385,6 @@ void main_window::game_loop() {
                 skill_manager_->resetSkillEffect(p1);
             }
             p1_was_using_skill_ = p1_using_skill;
-
-            // 检查向日葵女皇的蓄力状态 - 只有在没有播放技能动画时才更新
-            if (p1->get_character_id() == 1 && p1->is_strengthened() && !p1->is_playing_skill_animation()) {}
         }
 
         if (p2) {
@@ -397,13 +394,10 @@ void main_window::game_loop() {
             }
 
             // 检测技能结束
-            if (p1_was_using_skill_ && !p2_using_skill) {
-                skill_manager_->resetSkillEffect(p1);
+            if (p2_was_using_skill_ && !p2_using_skill) {
+                skill_manager_->resetSkillEffect(p2);
             }
-            p1_was_using_skill_ = p2_using_skill;
-
-            // 检查向日葵女皇的蓄力状态 - 只有在没有播放技能动画时才更新
-            if (p2->get_character_id() == 1 && p2->is_strengthened() && !p2->is_playing_skill_animation()) {}
+            p2_was_using_skill_ = p2_using_skill;
         }
 
         // 持续更新分身

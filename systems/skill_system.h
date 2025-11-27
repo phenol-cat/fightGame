@@ -90,10 +90,10 @@ public:
     struct SteelBodyChargeState {
         bool active = false;
         qreal damage_timer = 0.0;
-        qreal min_speed_for_damage = 600.0;
+        qreal min_speed_for_damage = 400.0;
         bool has_speed_boost = false;
-        static constexpr qreal DAMAGE_INTERVAL = 0.3;
-        static constexpr qreal MAX_SPEED_LIMIT = 1000.0;
+        static constexpr qreal DAMAGE_INTERVAL = 0.2;
+        static constexpr qreal MAX_SPEED_LIMIT = 1200.0;
     };
 
     struct FoxShadowDashState {
@@ -219,7 +219,6 @@ private:
     player_entity* disabled_opponent_ = nullptr;
     qreal skill_duration_ = 5.0;
     qreal shadow_clone_duration_ = 10.0;
-    QTimer* restore_timer_;
 };
 
 #endif

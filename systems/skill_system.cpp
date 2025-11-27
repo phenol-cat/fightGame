@@ -376,11 +376,6 @@ void SkillManager::skillEffect(player_entity *User, player_entity *target) {
             break;
         }
         case 4: {
-            qreal dash_velocity = 4 * stats.dashDistance / stats.skillDuration;
-            User->set_v_x(User->is_facing_right() ? dash_velocity : -dash_velocity);
-            User->set_v_y(0.0);
-            User->set_acc_x(0.0);
-
             SteelBodyChargeState& charge_state = steel_body_charge_states_[User];
             charge_state.active = true;
             charge_state.damage_timer = 0.0;
@@ -578,6 +573,7 @@ void SkillManager::restoreSteelBodyState() {
         state.active = false;
         state.damage_timer = 0.0;
         state.has_speed_boost = false;
+
         it = steel_body_charge_states_.erase(it);
     }
 
@@ -629,11 +625,6 @@ void SkillManager::clearAllTimers() {
         if (timer && timer->isActive()) {
             timer->stop();
         }
-    }
-
-    // 如果有其他定时器也要停止
-    if (restore_timer_ && restore_timer_->isActive()) {
-        restore_timer_->stop();
     }
 }
 
@@ -742,7 +733,7 @@ void SkillManager::updateContinuousEffects(qreal delta_time) {
         player_entity* user = it.key();
         SteelBodyChargeState& state = it.value();
 
-        if (!user || !user->is_using_skill() || !state.active) {
+        if (!user || !state.active) {
             it = steel_body_charge_states_.erase(it);
             continue;
         }
@@ -807,7 +798,7 @@ void SkillManager::updateSteelBodyCharge(player_entity* user, player_entity* tar
 
             target->take_damage(total_damage);
             qreal knockback_x = user->is_facing_right() ? 300.0 * speed_factor : -300.0 * speed_factor;
-            qreal knockback_y = -300.0 * speed_factor;
+            qreal knockback_y = -100.0 * speed_factor;
 
             target->set_v_x(knockback_x);
             target->set_v_y(knockback_y);

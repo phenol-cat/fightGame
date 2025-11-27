@@ -295,10 +295,6 @@ void player_entity::set_acc_x(qreal acc_x) {
 }
 
 void player_entity::move_left() {
-    if (is_dashing_) {
-        return;
-    }
-
     Character::Stats stats = character_.getStats();
     qreal current_acceleration = stats.acceleration;
 
@@ -311,10 +307,6 @@ void player_entity::move_left() {
 }
 
 void player_entity::move_right() {
-    if (is_dashing_) {
-        return;
-    }
-
     Character::Stats stats = character_.getStats();
     qreal current_acceleration = stats.acceleration;
 
@@ -1141,8 +1133,6 @@ void player_entity::update_skill(qreal delta_time) {
                 case 3:
                     break;
                 case 4:
-                    // 技能结束时移除无敌状态
-                    set_invincible(false);
                     has_dealt_damage_this_skill_ = false;
                     break;
                 default:
