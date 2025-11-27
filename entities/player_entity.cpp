@@ -298,6 +298,11 @@ void player_entity::move_left() {
     Character::Stats stats = character_.getStats();
     qreal current_acceleration = stats.acceleration;
 
+    // 铁牛在技能状态下减小加速度
+    if (get_character_id() == 4 && using_skill) {
+        current_acceleration *= 0.5;
+    }
+
     // 防御状态下降低加速度
     if (is_defending_) {
         current_acceleration *= stats.defendMoveSpeedFactor;
@@ -309,6 +314,11 @@ void player_entity::move_left() {
 void player_entity::move_right() {
     Character::Stats stats = character_.getStats();
     qreal current_acceleration = stats.acceleration;
+
+    // 铁牛在技能状态下减小加速度
+    if (get_character_id() == 4 && using_skill) {
+        current_acceleration *= 0.5;
+    }
 
     // 防御状态下降低加速度
     if (is_defending_) {
@@ -430,6 +440,20 @@ void player_entity::dash() {
     bool is_fox_in_skill = (get_character_id() == 0 && is_using_skill());
 
     Character::Stats stats = character_.getStats();
+
+    // 铁牛在技能状态下的特殊冲刺逻辑
+    if (get_character_id() == 4 && using_skill) {
+        // 技能状态下冲刺键改为增加固定速度
+        qreal speed_increment = 300.0; // 固定速度增加值
+        qreal new_velocity_x = velocity_x + (facing_right_ ? speed_increment : -speed_increment);
+
+        // 应用现有的速度上限逻辑
+        qreal current_max_speed = stats.maxSpeed;
+
+        // 设置速度
+        velocity_x = new_velocity_x;
+        return;
+    }
 
     // 如果是藏狐在技能期间，跳过精力检查
     if (!is_fox_in_skill && !has_enough_energy(stats.dashEnergyCost)) {
@@ -841,7 +865,7 @@ void player_entity::update_physics(qreal delta_time) {
     velocity_x += acceleration_x * delta_time;
     velocity_y += acceleration_y * delta_time;
 
-    // === 新增：限制垂直速度 ===
+    // 限制垂直速度
     if (velocity_y > GameConstants::SHARED_MAX_VERTICAL_SPEED) {
         velocity_y = GameConstants::SHARED_MAX_VERTICAL_SPEED;
     } else if (velocity_y < -GameConstants::SHARED_MAX_VERTICAL_SPEED) {
