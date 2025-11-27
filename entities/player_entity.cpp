@@ -1089,7 +1089,6 @@ void player_entity::update_dash(qreal delta_time) {
 
 void player_entity::update_skill(qreal delta_time) {
     int id = get_character_id();
-    Character::Stats stats = character_.getStats();
 
     // 更新向日葵女皇的强化状态计时器
     if (id == 1 && strengthened) {
@@ -1103,12 +1102,21 @@ void player_entity::update_skill(qreal delta_time) {
         }
     }
 
+    // 藏狐技能结束时透明度重置
+    if (id == 0 && using_skill && skill_timer <= 0.0) {
+        setFadeState(FadeState::None);
+        setOpacity(1.0);
+    }
+
     if (using_skill) {
         skill_timer -= delta_time;
         if (skill_timer <= 0.0) {
             using_skill = false;
             switch (id) {
                 case 0:
+                    // 透明度被重置
+                    setFadeState(FadeState::None);
+                    setOpacity(1.0);
                     break;
                 case 1:
                     break;

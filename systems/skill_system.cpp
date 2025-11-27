@@ -474,12 +474,37 @@ void SkillManager::restoreFoxState() {
         disabled_opponent_ = nullptr;
     }
 
+    // 在清除状态前，先重置所有藏狐玩家的透明度和淡入淡出状态
     for (auto it = fox_shadow_dash_states_.begin(); it != fox_shadow_dash_states_.end();) {
         player_entity* user = it.key();
         FoxShadowDashState& state = it.value();
+
+        // 确保玩家透明度被重置
+        if (user) {
+            user->setFadeState(player_entity::FadeState::None);
+            user->setOpacity(1.0);
+        }
+
         state.can_shadow_dash = false;
         state.shadow_dash_timer = 0.0;
+        state.is_fading = false;
+        state.fade_timer = 0.0;
         it = fox_shadow_dash_states_.erase(it);
+    }
+
+    // 额外遍历所有玩家，确保藏狐角色的透明度被重置
+    if (player_manager_) {
+        player_entity* p1 = player_manager_->player1();
+        player_entity* p2 = player_manager_->player2();
+
+        if (p1 && p1->get_character_id() == 0) {
+            p1->setFadeState(player_entity::FadeState::None);
+            p1->setOpacity(1.0);
+        }
+        if (p2 && p2->get_character_id() == 0) {
+            p2->setFadeState(player_entity::FadeState::None);
+            p2->setOpacity(1.0);
+        }
     }
 
     QSet<player_entity*> toRemove;
@@ -656,6 +681,11 @@ void SkillManager::updateContinuousEffects(qreal delta_time) {
         state.shadow_dash_timer -= delta_time;
         if (state.shadow_dash_timer <= 0.0) {
             state.can_shadow_dash = false;
+            // 计时器结束时重置透明度
+            if (user) {
+                user->setFadeState(player_entity::FadeState::None);
+                user->setOpacity(1.0);
+            }
             it = fox_shadow_dash_states_.erase(it);
             continue;
         }
