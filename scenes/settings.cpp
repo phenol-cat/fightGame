@@ -3,11 +3,33 @@
 #include <QGraphicsSceneMouseEvent>
 #include <QFont>
 #include <QDebug>
+#include <QLinearGradient>
+#include <QGraphicsDropShadowEffect>
+#include <QPixmap>
 
 settings::settings(QObject *parent)
     : QGraphicsScene(parent) {
     setSceneRect(0, 0, GameConstants::UI_SCENE_WIDTH, GameConstants::UI_SCENE_HEIGHT);
-    setBackgroundBrush(QBrush(Qt::black));
+
+    // 使用与主菜单相同的背景
+    QPixmap backgroundPixmap(":/backgrounds/1.png");
+    if (!backgroundPixmap.isNull()) {
+        // Scale background to fit scene
+        QPixmap scaledBackground = backgroundPixmap.scaled(
+            GameConstants::UI_SCENE_WIDTH,
+            GameConstants::UI_SCENE_HEIGHT,
+            Qt::IgnoreAspectRatio,
+            Qt::SmoothTransformation
+        );
+        setBackgroundBrush(QBrush(scaledBackground));
+    } else {
+        // Fallback to gradient if image fails to load
+        QLinearGradient gradient(0, 0, 0, GameConstants::UI_SCENE_HEIGHT);
+        gradient.setColorAt(0, QColor(15, 20, 35));
+        gradient.setColorAt(0.5, QColor(25, 30, 45));
+        gradient.setColorAt(1, QColor(10, 15, 25));
+        setBackgroundBrush(QBrush(gradient));
+    }
 
     init_ui();
 }
@@ -22,12 +44,25 @@ void settings::init_ui() {
 
 void settings::create_title() {
     title_text_ = new QGraphicsTextItem("游戏设置");
-    QFont title_font("Arial", 48, QFont::Bold);
-    title_text_->setFont(title_font);
-    title_text_->setDefaultTextColor(Qt::white);
+    title_text_->setFont(ConfigManager::getTitleFont());
+
+    // 创建渐变文字颜色效果
+    QLinearGradient text_gradient(0, 0, 0, title_text_->boundingRect().height());
+    text_gradient.setColorAt(0, QColor(100, 200, 255));    // 亮蓝色顶部
+    text_gradient.setColorAt(0.5, QColor(80, 180, 240));   // 中蓝色
+    text_gradient.setColorAt(1, QColor(60, 160, 220));     // 深蓝色底部
+
+    title_text_->setDefaultTextColor(QColor(100, 200, 255));
+
+    // 添加阴影效果增加深度
+    QGraphicsDropShadowEffect *shadow = new QGraphicsDropShadowEffect();
+    shadow->setBlurRadius(25);
+    shadow->setColor(QColor(80, 150, 255, 180));  // 蓝色光晕
+    shadow->setOffset(0, 4);
+    title_text_->setGraphicsEffect(shadow);
 
     qreal title_x = (sceneRect().width() - title_text_->boundingRect().width()) / 2;
-    qreal title_y = GameConstants::UI_SETTINGS_TITLE_Y;
+    qreal title_y = GameConstants::UI_TITLE_Y - 20;  // 稍微高一点
     title_text_->setPos(title_x, title_y);
 
     addItem(title_text_);
@@ -36,30 +71,43 @@ void settings::create_title() {
 void settings::create_buttons() {
     ConfigManager& config = ConfigManager::getInstance();
     QSize buttonSize = config.getButtonSize();
-    QColor buttonColor = config.getButtonColor();
-    QColor textColor = config.getTextColor();
 
     qreal button_width = buttonSize.width();
     qreal button_height = buttonSize.height();
-
-    back_button_ = new QGraphicsRectItem(0, 0, button_width, button_height);
-    back_button_->setBrush(QBrush(buttonColor));
-    back_button_->setPen(QPen(Qt::white, 2));
-
-    back_text_ = new QGraphicsTextItem("返回主菜单");
-    QFont button_font("Arial", 20, QFont::Bold);
-    back_text_->setFont(button_font);
-    back_text_->setDefaultTextColor(textColor);
-
     qreal buttons_x = (sceneRect().width() - button_width) / 2;
     qreal start_y = GameConstants::UI_BUTTON_START_Y;
 
+    QFont button_font = ConfigManager::getButtonFont();
+
+    // 创建返回主菜单按钮
+    back_button_ = new QGraphicsRectItem(0, 0, button_width, button_height);
+
+    // 创建垂直渐变按钮
+    QLinearGradient gradient(0, start_y, 0, start_y + button_height);
+    gradient.setColorAt(0, QColor(80, 120, 200));      // 顶部浅蓝
+    gradient.setColorAt(0.5, QColor(60, 100, 180));    // 中部蓝色
+    gradient.setColorAt(1, QColor(40, 80, 160));       // 底部深蓝
+
+    back_button_->setBrush(QBrush(gradient));
+    back_button_->setPen(QPen(QColor(100, 140, 220), 3));    // 亮色边框
+    back_button_->setFlag(QGraphicsItem::ItemIsSelectable, true);
+
+    // 添加阴影效果
+    QGraphicsDropShadowEffect *shadow = new QGraphicsDropShadowEffect();
+    shadow->setBlurRadius(15);
+    shadow->setColor(QColor(0, 0, 0, 120));
+    shadow->setOffset(0, 5);
+    back_button_->setGraphicsEffect(shadow);
+
     back_button_->setPos(buttons_x, start_y);
+
+    back_text_ = new QGraphicsTextItem("返回主菜单");
+    back_text_->setFont(button_font);
+    back_text_->setDefaultTextColor(QColor(255, 255, 255));
+
     qreal text_x = buttons_x + (button_width - back_text_->boundingRect().width()) / 2;
     qreal text_y = start_y + (button_height - back_text_->boundingRect().height()) / 2;
     back_text_->setPos(text_x, text_y);
-
-    back_button_->setFlag(QGraphicsItem::ItemIsSelectable, true);
 
     addItem(back_button_);
     addItem(back_text_);
@@ -86,18 +134,32 @@ void settings::mousePressEvent(QGraphicsSceneMouseEvent *event) {
 }
 
 void settings::mouseMoveEvent(QGraphicsSceneMouseEvent *event) {
-    ConfigManager& config = ConfigManager::getInstance();
-    QColor buttonHoverColor = config.getButtonHoverColor();
-    QColor buttonColor = config.getButtonColor();
-
     QPointF scene_pos = event->scenePos();
 
-    if (back_button_) {
-        if (back_button_->contains(back_button_->mapFromScene(scene_pos))) {
-            back_button_->setBrush(QBrush(buttonHoverColor));
+    // 创建按钮状态的渐变
+    auto create_gradient = [](qreal y_pos, qreal height, bool hovered) -> QLinearGradient {
+        QLinearGradient gradient(0, y_pos, 0, y_pos + height);
+        if (hovered) {
+            // 悬停时更亮、更鲜艳的颜色
+            gradient.setColorAt(0, QColor(110, 160, 240));     // 亮蓝色顶部
+            gradient.setColorAt(0.5, QColor(90, 140, 220));    // 亮中蓝色
+            gradient.setColorAt(1, QColor(70, 120, 200));      // 亮蓝色底部
         } else {
-            back_button_->setBrush(QBrush(buttonColor));
+            // 正常状态
+            gradient.setColorAt(0, QColor(80, 120, 200));      // 浅蓝色顶部
+            gradient.setColorAt(0.5, QColor(60, 100, 180));    // 中蓝色
+            gradient.setColorAt(1, QColor(40, 80, 160));       // 深蓝色底部
         }
+        return gradient;
+    };
+
+    // 更新返回按钮
+    if (back_button_) {
+        bool is_hovered = back_button_->contains(back_button_->mapFromScene(scene_pos));
+        QRectF rect = back_button_->rect();
+        qreal y_pos = back_button_->pos().y();
+        back_button_->setBrush(QBrush(create_gradient(y_pos, rect.height(), is_hovered)));
+        back_button_->setPen(QPen(is_hovered ? QColor(140, 180, 255) : QColor(100, 140, 220), 3));
     }
 
     QGraphicsScene::mouseMoveEvent(event);

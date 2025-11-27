@@ -798,8 +798,8 @@ QString main_window::create_energy_bar_style(bool is_recovery_delayed, bool inve
         "    border: 2px solid #1A1A1A;"
         "    border-top-left-radius: 0px;"
         "    border-top-right-radius: 0px;"
-        "    border-bottom-left-radius: 10px;"
-        "    border-bottom-right-radius: 10px;"
+        "    border-bottom-left-radius: 0px;"
+        "    border-bottom-right-radius: 0px;"
         "    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,"
         "                               stop:0 #333333, stop:1 #1A1A1A);"
         "    text-align: center;"
@@ -812,8 +812,8 @@ QString main_window::create_energy_bar_style(bool is_recovery_delayed, bool inve
         "QProgressBar::chunk {"
         "    border-top-left-radius: 0px;"
         "    border-top-right-radius: 0px;"
-        "    border-bottom-left-radius: 6px;"
-        "    border-bottom-right-radius: 6px;"
+        "    border-bottom-left-radius: 0px;"
+        "    border-bottom-right-radius: 0px;"
         "    background: qlineargradient(%1,"
         "                               stop:0 %2, stop:0.5 %3, stop:1 %4);"
         "    border: 1px solid %5;"
@@ -826,9 +826,9 @@ QString main_window::create_cooldown_bar_style(bool is_cooling_down, bool invert
     QColor main_color;
 
     if (is_cooling_down) {
-        main_color = QColor(150, 150, 150);
+        main_color = QColor(218, 112, 214);
     } else {
-        main_color = QColor(255, 200, 50);
+        main_color = QColor(218, 112, 214);
     }
 
     QColor glow_color = main_color.lighter(150);

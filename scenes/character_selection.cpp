@@ -730,16 +730,33 @@ void character_selection::update_character_display() {
         QLinearGradient box_gradient(box_x, start_y, box_x, start_y + CHARACTER_BOX_SIZE);
         QColor base_color = characters_[i].color;
 
+        // 更新选择框样式
         if (i == selected_characters_[current_player_selecting_]) {
             // Selected: brighter gradient with gold border
             box_gradient.setColorAt(0, base_color.lighter(180));
             box_gradient.setColorAt(1, base_color.lighter(120));
             character_boxes_[current_player_selecting_][i]->setPen(QPen(QColor(255, 255, 100), 4));
+
+            // 更新名字为金色
+            character_names_[current_player_selecting_][i]->setDefaultTextColor(QColor(255, 255, 200));
+
+            // 添加金色发光效果
+            QGraphicsDropShadowEffect *name_glow = new QGraphicsDropShadowEffect();
+            name_glow->setBlurRadius(10);
+            name_glow->setColor(QColor(255, 220, 60, 180));
+            name_glow->setOffset(0, 0);
+            character_names_[current_player_selecting_][i]->setGraphicsEffect(name_glow);
         } else {
             // Normal: darker gradient
             box_gradient.setColorAt(0, base_color.lighter(130));
             box_gradient.setColorAt(1, base_color.darker(110));
             character_boxes_[current_player_selecting_][i]->setPen(QPen(QColor(180, 180, 180), 3));
+
+            // 更新名字为普通颜色
+            character_names_[current_player_selecting_][i]->setDefaultTextColor(QColor(200, 200, 200));
+
+            // 移除发光效果
+            character_names_[current_player_selecting_][i]->setGraphicsEffect(nullptr);
         }
 
         character_boxes_[current_player_selecting_][i]->setBrush(QBrush(box_gradient));
