@@ -42,19 +42,26 @@ protected:
     void focusOutEvent(QFocusEvent *event) override;
 
 private slots:
-    void game_loop();
+    // 场景切换
     void switch_to_game_scene();
     void switch_to_start_scene();
     void switch_to_settings_scene();
     void switch_to_character_select_scene();
     void exit_application();
-    void on_return_to_menu_clicked();
+
+    // 游戏循环
+    void game_loop();
     void update_board();
+
+    // 技能系统
     void onChangeBackground(int backgroundId);
     void onRestoreBackground();
     void onShowSkillEffect(int playerId, int skillType);
     void onChangePlatformColor(int playerId, const QColor& color);
     void onRestorePlatformColor();
+
+    // 暂停系统
+    void on_return_to_menu_clicked();
 
 private:
     // 初始化系统
@@ -64,16 +71,14 @@ private:
     void cleanup_game_environment();
     void initialize_health_bars();
     void create_score_board();
-    bool game_active_ = false;
+    void create_pause_overlay();
 
     // 游戏场景管理
     void create_game_platforms();
     void add_platforms_to_scene(const QVector<Platform*> &platforms);
     void show_game_scene();
-    QLabel *score_board;
     void win_scene(int type);
     void showWinnerOverlay(int type);
-    QLabel* winner_label_ = nullptr;
 
     // 游戏循环系统
     void start_game_loop();
@@ -89,14 +94,15 @@ private:
     QString create_energy_bar_style(bool is_recovery_delayed = false, bool inverted = false);
     QString create_cooldown_bar_style(bool is_cooling_down = false, bool inverted = false);
 
+    // 输入处理
+    void toggle_pause();
+
     // 调试系统
     void draw_debug_attack_hitboxes();
     void draw_player_attack_hitbox(player_entity *player);
     void remove_old_debug_items();
 
     // 暂停系统
-    void toggle_pause();
-    void create_pause_overlay();
     void show_pause_overlay();
     void hide_pause_overlay();
 
@@ -119,6 +125,8 @@ private:
     QWidget *health_overlay_ = nullptr;
     HealthEnergyWidget *health_energy_1_ = nullptr;
     HealthEnergyWidget *health_energy_2_ = nullptr;
+    QLabel *score_board = nullptr;
+    QLabel* winner_label_ = nullptr;
 
     // 暂停系统
     QWidget *pause_overlay_ = nullptr;
@@ -128,6 +136,9 @@ private:
     // 输入系统
     QSet<int> pressed_keys_;
     QTimer *game_timer_ = nullptr;
+
+    // 游戏状态
+    bool game_active_ = false;
 
     // 平台颜色管理
     QVector<Platform*> floating_platforms_;

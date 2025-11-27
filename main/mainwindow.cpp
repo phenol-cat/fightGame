@@ -18,7 +18,7 @@
 #include "../systems/combat_system.h"
 #include "../common/debug_shape.h"
 
-// 构造函数和析构函数
+// ==================== 构造函数和析构函数 ====================
 main_window::main_window(QWidget *parent)
     : QMainWindow(parent) {
     setWindowTitle("南苏争霸");
@@ -102,110 +102,7 @@ main_window::~main_window() {
     }
 }
 
-// 场景切换
-void main_window::switch_to_game_scene() {
-    cleanup_game_environment();
-
-    // 设置玩家角色
-    if (character_select_scene_) {
-        player_manager_->setPlayerCharacter(PlayerManager::PlayerId::Player1,
-                                          character_select_scene_->getSelectedCharacter(0));
-        player_manager_->setPlayerCharacter(PlayerManager::PlayerId::Player2,
-                                          character_select_scene_->getSelectedCharacter(1));
-    }
-
-    // 初始化游戏环境
-    initialize_game_environment();
-
-    // 标记游戏开始
-    game_active_ = true;
-
-    show_game_scene();
-    start_game_loop();
-}
-
-void main_window::switch_to_start_scene() {
-    stop_game_loop();
-
-    // 只有在游戏进行中时才清理游戏环境
-    if (game_active_) {
-        cleanup_game_environment();
-        game_active_ = false;  // 重置状态
-    }
-
-    // 安全隐藏UI组件（添加空指针检查）
-    if (health_overlay_ && health_overlay_->isVisible()) {
-        health_overlay_->hide();
-    }
-    if (score_board && score_board->isVisible()) {
-        score_board->hide();
-    }
-    if (winner_label_ && winner_label_->isVisible()) {
-        winner_label_->hide();
-    }
-
-    // 安全检查场景指针
-    if (start_scene_ && graphics_view_) {
-        graphics_view_->setScene(start_scene_);
-        graphics_view_->setTransform(QTransform());
-        graphics_view_->resetTransform();
-
-        // 确保场景被正确设置
-        start_scene_->setFocus();
-    }
-
-    setFocus();
-}
-
-void main_window::switch_to_character_select_scene() {
-    stop_game_loop();
-
-    if (health_overlay_) {
-        health_overlay_->hide();
-    }
-
-    // 安全检查
-    if (character_select_scene_ && graphics_view_) {
-        graphics_view_->setScene(character_select_scene_);
-        graphics_view_->setTransform(QTransform());
-        graphics_view_->resetTransform();
-
-        // 确保场景被正确设置
-        character_select_scene_->setFocus();
-    }
-
-    setFocus();
-}
-
-void main_window::switch_to_settings_scene() {
-    stop_game_loop();
-
-    // 添加安全检查 - 只有在组件存在时才隐藏
-    if (health_overlay_ && health_overlay_->isVisible()) {
-        health_overlay_->hide();
-    }
-    if (score_board && score_board->isVisible()) {
-        score_board->hide();
-    }
-
-    // 安全检查场景指针
-    if (settings_scene_ && graphics_view_) {
-        graphics_view_->setScene(settings_scene_);
-        graphics_view_->setTransform(QTransform());
-        graphics_view_->resetTransform();
-
-        // 确保场景被正确设置
-        settings_scene_->setFocus();
-    }
-
-    setFocus();
-}
-
-void main_window::exit_application() {
-    QApplication::quit();
-}
-
-// 初始化系统
+// ==================== 初始化系统 ====================
 void main_window::initialize_scene() {
     game_scene_ = new QGraphicsScene(this);
     game_scene_->setSceneRect(0, 0, GameConstants::SCENE_WIDTH, GameConstants::SCENE_HEIGHT);
@@ -317,150 +214,142 @@ void main_window::cleanup_game_environment() {
     }
 }
 
-void main_window::create_game_platforms() {
-    using namespace GameConstants;
+void main_window::initialize_health_bars() {
+    health_overlay_ = new QWidget(this);
+    health_overlay_->setAttribute(Qt::WA_TransparentForMouseEvents);
+    health_overlay_->setStyleSheet("background: transparent;");
 
-    // 清空平台列表
-    floating_platforms_.clear();
-    original_platform_colors_.clear();
+    QHBoxLayout *main_layout = new QHBoxLayout(health_overlay_);
+    main_layout->setContentsMargins(GameConstants::STATUS_WIDGET_HORIZONTAL_MARGIN,
+                                  GameConstants::STATUS_WIDGET_VERTICAL_MARGIN,
+                                  GameConstants::STATUS_WIDGET_HORIZONTAL_MARGIN, 0);
+    main_layout->setSpacing(0);
 
-    Platform *floating_platform1 = new Platform(
-        (SCENE_WIDTH - SCENE_WIDTH * 0.22) / 2.0,
-        GROUND_Y_TOP - 250.0,
-        SCENE_WIDTH * 0.22,
-        10.0,
-        Platform::TerrainType::OneWayPlatform
-    );
+    // 创建玩家1的复合控件（不反转）
+    health_energy_1_ = new HealthEnergyWidget(false, this);
 
-    Platform *floating_platform2 = new Platform(
-        0,
-        GROUND_Y_TOP - 400.0,
-        SCENE_WIDTH * 0.15,
-        10.0,
-        Platform::TerrainType::OneWayPlatform
-    );
+    // 创建玩家2的复合控件（反转）
+    health_energy_2_ = new HealthEnergyWidget(true, this);
 
-    Platform *floating_platform3 = new Platform(
-        SCENE_WIDTH * 0.85,
-        GROUND_Y_TOP - 400.0,
-        SCENE_WIDTH * 0.15,
-        10.0,
-        Platform::TerrainType::OneWayPlatform
-    );
+    // 设置初始样式 - 现在考虑反转状态
+    health_energy_1_->updateHealthBarStyle(create_health_bar_style(QColor(0, 200, 80), false, false));
+    health_energy_1_->updateEnergyBarStyle(create_energy_bar_style(false, false));
 
-    Platform *floating_platform4 = new Platform(
-        SCENE_WIDTH * 0.4,
-        GROUND_Y_TOP - 550.0,
-        SCENE_WIDTH * 0.2,
-        10.0,
-        Platform::TerrainType::OneWayPlatform
-    );
+    health_energy_2_->updateHealthBarStyle(create_health_bar_style(QColor(0, 200, 80), false, true));
+    health_energy_2_->updateEnergyBarStyle(create_energy_bar_style(false, true));
 
-    Platform *floating_platform5 = new Platform(
-        SCENE_WIDTH * 0.18,
-        GROUND_Y_TOP - 180.0,
-        SCENE_WIDTH * 0.15,
-        10.0,
-        Platform::TerrainType::OneWayPlatform
-    );
+    main_layout->addWidget(health_energy_1_);
+    main_layout->addStretch();
+    main_layout->addWidget(health_energy_2_);
 
-    Platform *floating_platform6 = new Platform(
-        SCENE_WIDTH * 0.67,
-        GROUND_Y_TOP - 180.0,
-        SCENE_WIDTH * 0.15,
-        10.0,
-        Platform::TerrainType::OneWayPlatform
-    );
+    health_overlay_->setGeometry(0, 0, width(), GameConstants::STATUS_WIDGET_HEIGHT + 30);
+    health_overlay_->hide();
+}
 
-    // 保存悬空平台引用
-    floating_platforms_ << floating_platform1 << floating_platform2 << floating_platform3
-                       << floating_platform4 << floating_platform5 << floating_platform6;
+// ==================== 场景切换 ====================
+void main_window::switch_to_game_scene() {
+    cleanup_game_environment();
 
-    // 保存原始颜色
-    for (Platform* platform : floating_platforms_) {
-        original_platform_colors_[platform] = platform->brush().color();
+    // 设置玩家角色
+    if (character_select_scene_) {
+        player_manager_->setPlayerCharacter(PlayerManager::PlayerId::Player1,
+                                          character_select_scene_->getSelectedCharacter(0));
+        player_manager_->setPlayerCharacter(PlayerManager::PlayerId::Player2,
+                                          character_select_scene_->getSelectedCharacter(1));
     }
 
-    Platform *main_ground = new Platform(0, GROUND_Y_TOP, SCENE_WIDTH, GROUND_HEIGHT, Platform::TerrainType::Ground);
-    Platform *left_wall = new Platform(-WALL_THICKNESS, 0, WALL_THICKNESS, SCENE_HEIGHT, Platform::TerrainType::Wall);
-    Platform *right_wall = new Platform(SCENE_WIDTH, 0, WALL_THICKNESS, SCENE_HEIGHT, Platform::TerrainType::Wall);
+    // 初始化游戏环境
+    initialize_game_environment();
 
-    add_platforms_to_scene({main_ground, left_wall, right_wall, floating_platform1, floating_platform2, floating_platform3, floating_platform4, floating_platform5, floating_platform6});
+    // 标记游戏开始
+    game_active_ = true;
+
+    show_game_scene();
+    start_game_loop();
 }
 
-void main_window::add_platforms_to_scene(const QVector<Platform*> &platforms) {
-    for (Platform *platform : platforms) {
-        if (platform && game_scene_) {
-            game_scene_->addItem(platform);
-        }
-    }
-}
+void main_window::switch_to_start_scene() {
+    stop_game_loop();
 
-void main_window::onChangeBackground(int backgroundId) {
-    QString backgroundPath;
-
-    switch(backgroundId) {
-        case 1: // 藏狐嘤嘤技能背景
-            backgroundPath = ":/backgrounds/2.png";
-            break;
-        default:
-            backgroundPath = ":/backgrounds/0.png";
+    // 只有在游戏进行中时才清理游戏环境
+    if (game_active_) {
+        cleanup_game_environment();
+        game_active_ = false;  // 重置状态
     }
 
-    QPixmap bg(backgroundPath);
-    if (!bg.isNull()) {
-        bg = bg.scaled(GameConstants::SCENE_WIDTH, GameConstants::SCENE_HEIGHT,
-                      Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
-
-        if (background_item_) {
-            game_scene_->removeItem(background_item_);
-            delete background_item_;
-        }
-
-        background_item_ = game_scene_->addPixmap(bg);
-        background_item_->setPos(0, 0);
-        background_item_->setZValue(-1000);
-        background_item_->setData(0, "background");
+    // 安全隐藏UI组件（添加空指针检查）
+    if (health_overlay_ && health_overlay_->isVisible()) {
+        health_overlay_->hide();
     }
-}
-
-void main_window::onRestoreBackground() {
-    onChangeBackground(0);
-}
-
-void main_window::onShowSkillEffect(int playerId, int skillType) {
-    // 这里可以添加技能特效
-    qDebug() << "Player" << playerId << "used skill type:" << skillType;
-}
-
-void main_window::onChangePlatformColor(int playerId, const QColor& color) {
-    // 改变所有悬空平台的颜色
-    for (Platform* platform : floating_platforms_) {
-        if (platform && platform->getType() == Platform::TerrainType::OneWayPlatform) {
-            // 保存原始颜色
-            if (!original_platform_colors_.contains(platform)) {
-                original_platform_colors_[platform] = platform->brush().color();
-            }
-
-            // 设置新颜色，增加一些发光效果
-            QColor glowColor = color.lighter(150);
-            platform->setBrush(QBrush(glowColor));
-        }
+    if (score_board && score_board->isVisible()) {
+        score_board->hide();
     }
-}
-
-void main_window::onRestorePlatformColor() {
-    // 恢复所有悬空平台的原始颜色
-    for (Platform* platform : floating_platforms_) {
-        if (platform && original_platform_colors_.contains(platform)) {
-            QColor originalColor = original_platform_colors_[platform];
-            platform->setBrush(QBrush(originalColor));
-            platform->setPen(QPen(Qt::black));
-        }
+    if (winner_label_ && winner_label_->isVisible()) {
+        winner_label_->hide();
     }
+
+    // 安全检查场景指针
+    if (start_scene_ && graphics_view_) {
+        graphics_view_->setScene(start_scene_);
+        graphics_view_->setTransform(QTransform());
+        graphics_view_->resetTransform();
+
+        // 确保场景被正确设置
+        start_scene_->setFocus();
+    }
+
+    setFocus();
 }
 
-// 游戏循环系统
+void main_window::switch_to_character_select_scene() {
+    stop_game_loop();
+
+    if (health_overlay_) {
+        health_overlay_->hide();
+    }
+
+    // 安全检查
+    if (character_select_scene_ && graphics_view_) {
+        graphics_view_->setScene(character_select_scene_);
+        graphics_view_->setTransform(QTransform());
+        graphics_view_->resetTransform();
+
+        // 确保场景被正确设置
+        character_select_scene_->setFocus();
+    }
+
+    setFocus();
+}
+
+void main_window::switch_to_settings_scene() {
+    stop_game_loop();
+
+    // 添加安全检查 - 只有在组件存在时才隐藏
+    if (health_overlay_ && health_overlay_->isVisible()) {
+        health_overlay_->hide();
+    }
+    if (score_board && score_board->isVisible()) {
+        score_board->hide();
+    }
+
+    // 安全检查场景指针
+    if (settings_scene_ && graphics_view_) {
+        graphics_view_->setScene(settings_scene_);
+        graphics_view_->setTransform(QTransform());
+        graphics_view_->resetTransform();
+
+        // 确保场景被正确设置
+        settings_scene_->setFocus();
+    }
+
+    setFocus();
+}
+
+void main_window::exit_application() {
+    QApplication::quit();
+}
+
+// ==================== 游戏循环系统 ====================
 void main_window::game_loop() {
     if (is_paused_) {
         return;
@@ -649,39 +538,7 @@ void main_window::update_camera() {
     graphics_view_->centerOn(QPointF(center_x, center_y));
 }
 
-// UI 系统
-void main_window::initialize_health_bars() {
-    health_overlay_ = new QWidget(this);
-    health_overlay_->setAttribute(Qt::WA_TransparentForMouseEvents);
-    health_overlay_->setStyleSheet("background: transparent;");
-
-    QHBoxLayout *main_layout = new QHBoxLayout(health_overlay_);
-    main_layout->setContentsMargins(GameConstants::STATUS_WIDGET_HORIZONTAL_MARGIN,
-                                  GameConstants::STATUS_WIDGET_VERTICAL_MARGIN,
-                                  GameConstants::STATUS_WIDGET_HORIZONTAL_MARGIN, 0);
-    main_layout->setSpacing(0);
-
-    // 创建玩家1的复合控件（不反转）
-    health_energy_1_ = new HealthEnergyWidget(false, this);
-
-    // 创建玩家2的复合控件（反转）
-    health_energy_2_ = new HealthEnergyWidget(true, this);
-
-    // 设置初始样式 - 现在考虑反转状态
-    health_energy_1_->updateHealthBarStyle(create_health_bar_style(QColor(0, 200, 80), false, false));
-    health_energy_1_->updateEnergyBarStyle(create_energy_bar_style(false, false));
-
-    health_energy_2_->updateHealthBarStyle(create_health_bar_style(QColor(0, 200, 80), false, true));
-    health_energy_2_->updateEnergyBarStyle(create_energy_bar_style(false, true));
-
-    main_layout->addWidget(health_energy_1_);
-    main_layout->addStretch();
-    main_layout->addWidget(health_energy_2_);
-
-    health_overlay_->setGeometry(0, 0, width(), GameConstants::STATUS_WIDGET_HEIGHT + 30);
-    health_overlay_->hide();
-}
-
+// ==================== UI 系统 ====================
 void main_window::update_health_bars() {
     if (!player_manager_) return;
 
@@ -902,6 +759,86 @@ void main_window::update_board() {
     else if (score2 == GameConstants::WIN) win_scene(2);
 }
 
+// ==================== 游戏场景管理 ====================
+void main_window::create_game_platforms() {
+    using namespace GameConstants;
+
+    // 清空平台列表
+    floating_platforms_.clear();
+    original_platform_colors_.clear();
+
+    Platform *floating_platform1 = new Platform(
+        (SCENE_WIDTH - SCENE_WIDTH * 0.22) / 2.0,
+        GROUND_Y_TOP - 250.0,
+        SCENE_WIDTH * 0.22,
+        10.0,
+        Platform::TerrainType::OneWayPlatform
+    );
+
+    Platform *floating_platform2 = new Platform(
+        0,
+        GROUND_Y_TOP - 400.0,
+        SCENE_WIDTH * 0.15,
+        10.0,
+        Platform::TerrainType::OneWayPlatform
+    );
+
+    Platform *floating_platform3 = new Platform(
+        SCENE_WIDTH * 0.85,
+        GROUND_Y_TOP - 400.0,
+        SCENE_WIDTH * 0.15,
+        10.0,
+        Platform::TerrainType::OneWayPlatform
+    );
+
+    Platform *floating_platform4 = new Platform(
+        SCENE_WIDTH * 0.4,
+        GROUND_Y_TOP - 550.0,
+        SCENE_WIDTH * 0.2,
+        10.0,
+        Platform::TerrainType::OneWayPlatform
+    );
+
+    Platform *floating_platform5 = new Platform(
+        SCENE_WIDTH * 0.18,
+        GROUND_Y_TOP - 180.0,
+        SCENE_WIDTH * 0.15,
+        10.0,
+        Platform::TerrainType::OneWayPlatform
+    );
+
+    Platform *floating_platform6 = new Platform(
+        SCENE_WIDTH * 0.67,
+        GROUND_Y_TOP - 180.0,
+        SCENE_WIDTH * 0.15,
+        10.0,
+        Platform::TerrainType::OneWayPlatform
+    );
+
+    // 保存悬空平台引用
+    floating_platforms_ << floating_platform1 << floating_platform2 << floating_platform3
+                       << floating_platform4 << floating_platform5 << floating_platform6;
+
+    // 保存原始颜色
+    for (Platform* platform : floating_platforms_) {
+        original_platform_colors_[platform] = platform->brush().color();
+    }
+
+    Platform *main_ground = new Platform(0, GROUND_Y_TOP, SCENE_WIDTH, GROUND_HEIGHT, Platform::TerrainType::Ground);
+    Platform *left_wall = new Platform(-WALL_THICKNESS, 0, WALL_THICKNESS, SCENE_HEIGHT, Platform::TerrainType::Wall);
+    Platform *right_wall = new Platform(SCENE_WIDTH, 0, WALL_THICKNESS, SCENE_HEIGHT, Platform::TerrainType::Wall);
+
+    add_platforms_to_scene({main_ground, left_wall, right_wall, floating_platform1, floating_platform2, floating_platform3, floating_platform4, floating_platform5, floating_platform6});
+}
+
+void main_window::add_platforms_to_scene(const QVector<Platform*> &platforms) {
+    for (Platform *platform : platforms) {
+        if (platform && game_scene_) {
+            game_scene_->addItem(platform);
+        }
+    }
+}
+
 void main_window::show_game_scene() {
     graphics_view_->setScene(game_scene_);
 
@@ -910,7 +847,113 @@ void main_window::show_game_scene() {
     }
 }
 
-// 输入处理
+void main_window::win_scene(int winner) {
+    // 播放获胜动画
+    showWinnerOverlay(winner);
+    // 暂停游戏循环
+    stop_game_loop();
+    // 3秒后返回主菜单
+    QTimer::singleShot(3000, this, &main_window::switch_to_start_scene);
+}
+
+void main_window::showWinnerOverlay(int type) {
+    if (!winner_label_) {
+        winner_label_ = new QLabel(this);
+        winner_label_->setAlignment(Qt::AlignCenter);
+        winner_label_->setAttribute(Qt::WA_TransparentForMouseEvents);
+        winner_label_->hide();
+    }
+
+    QString text = (type == 1) ? "玩家一 胜利!" : "玩家二 胜利!";
+
+    winner_label_->setText(text);
+    winner_label_->setFont(QFont("Arial", 48, QFont::Bold));
+    winner_label_->setStyleSheet(
+        "QLabel {"
+        "   color: #FFD700;"
+        "   background-color: rgba(0, 0, 0, 180);"
+        "   border: 4px solid #FFA500;"
+        "   border-radius: 20px;"
+        "   padding: 20px 40px;"
+        "}"
+    );
+
+    // 初始状态
+    int w = 600, h = 120;
+    int x = (width() - w) / 2;
+    int y = (height() - h) / 2 - 50;
+
+    winner_label_->setGeometry(x, y, w, h);
+    winner_label_->setWindowOpacity(0.0); // 完全透明
+    winner_label_->show();
+}
+
+// ==================== 技能系统 ====================
+void main_window::onChangeBackground(int backgroundId) {
+    QString backgroundPath;
+
+    switch(backgroundId) {
+        case 1: // 藏狐嘤嘤技能背景
+            backgroundPath = ":/backgrounds/2.png";
+            break;
+        default:
+            backgroundPath = ":/backgrounds/0.png";
+    }
+
+    QPixmap bg(backgroundPath);
+    if (!bg.isNull()) {
+        bg = bg.scaled(GameConstants::SCENE_WIDTH, GameConstants::SCENE_HEIGHT,
+                      Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+
+        if (background_item_) {
+            game_scene_->removeItem(background_item_);
+            delete background_item_;
+        }
+
+        background_item_ = game_scene_->addPixmap(bg);
+        background_item_->setPos(0, 0);
+        background_item_->setZValue(-1000);
+        background_item_->setData(0, "background");
+    }
+}
+
+void main_window::onRestoreBackground() {
+    onChangeBackground(0);
+}
+
+void main_window::onShowSkillEffect(int playerId, int skillType) {
+    // 这里可以添加技能特效
+    qDebug() << "Player" << playerId << "used skill type:" << skillType;
+}
+
+void main_window::onChangePlatformColor(int playerId, const QColor& color) {
+    // 改变所有悬空平台的颜色
+    for (Platform* platform : floating_platforms_) {
+        if (platform && platform->getType() == Platform::TerrainType::OneWayPlatform) {
+            // 保存原始颜色
+            if (!original_platform_colors_.contains(platform)) {
+                original_platform_colors_[platform] = platform->brush().color();
+            }
+
+            // 设置新颜色，增加一些发光效果
+            QColor glowColor = color.lighter(150);
+            platform->setBrush(QBrush(glowColor));
+        }
+    }
+}
+
+void main_window::onRestorePlatformColor() {
+    // 恢复所有悬空平台的原始颜色
+    for (Platform* platform : floating_platforms_) {
+        if (platform && original_platform_colors_.contains(platform)) {
+            QColor originalColor = original_platform_colors_[platform];
+            platform->setBrush(QBrush(originalColor));
+            platform->setPen(QPen(Qt::black));
+        }
+    }
+}
+
+// ==================== 输入处理 ====================
 void main_window::keyPressEvent(QKeyEvent *event) {
     int key = event->key();
 
@@ -953,7 +996,19 @@ void main_window::keyReleaseEvent(QKeyEvent *event) {
         }
 }
 
-// 窗口事件
+void main_window::toggle_pause() {
+    is_paused_ = !is_paused_;
+
+    if (is_paused_) {
+        show_pause_overlay();
+        stop_game_loop();
+    } else {
+        hide_pause_overlay();
+        start_game_loop();
+    }
+}
+
+// ==================== 窗口事件 ====================
 void main_window::focusInEvent(QFocusEvent *event) {
     QMainWindow::focusInEvent(event);
     setFocus();
@@ -975,7 +1030,7 @@ void main_window::resizeEvent(QResizeEvent *event) {
     }
 }
 
-// 调试系统
+// ==================== 调试系统 ====================
 void main_window::draw_debug_attack_hitboxes() {
     if (!game_scene_) return;
 
@@ -1011,19 +1066,7 @@ void main_window::remove_old_debug_items() {
     }
 }
 
-// 暂停系统
-void main_window::toggle_pause() {
-    is_paused_ = !is_paused_;
-
-    if (is_paused_) {
-        show_pause_overlay();
-        stop_game_loop();
-    } else {
-        hide_pause_overlay();
-        start_game_loop();
-    }
-}
-
+// ==================== 暂停系统 ====================
 void main_window::create_pause_overlay() {
     pause_overlay_ = new QWidget(this);
     pause_overlay_->setStyleSheet("background-color: rgba(0, 0, 0, 150);"); // 半透明黑色背景
@@ -1084,45 +1127,4 @@ void main_window::on_return_to_menu_clicked() {
     hide_pause_overlay();
     stop_game_loop();
     switch_to_start_scene();
-}
-
-void main_window::win_scene(int winner) {
-    // 播放获胜动画
-    showWinnerOverlay(winner);
-    // 暂停游戏循环
-    stop_game_loop();
-    // 3秒后返回主菜单
-    QTimer::singleShot(3000, this, &main_window::switch_to_start_scene);
-}
-
-void main_window::showWinnerOverlay(int type) {
-    if (!winner_label_) {
-        winner_label_ = new QLabel(this);
-        winner_label_->setAlignment(Qt::AlignCenter);
-        winner_label_->setAttribute(Qt::WA_TransparentForMouseEvents);
-        winner_label_->hide();
-    }
-
-    QString text = (type == 1) ? "玩家一 胜利!" : "玩家二 胜利!";
-
-    winner_label_->setText(text);
-    winner_label_->setFont(QFont("Arial", 48, QFont::Bold));
-    winner_label_->setStyleSheet(
-        "QLabel {"
-        "   color: #FFD700;"
-        "   background-color: rgba(0, 0, 0, 180);"
-        "   border: 4px solid #FFA500;"
-        "   border-radius: 20px;"
-        "   padding: 20px 40px;"
-        "}"
-    );
-
-    // 初始状态
-    int w = 600, h = 120;
-    int x = (width() - w) / 2;
-    int y = (height() - h) / 2 - 50;
-
-    winner_label_->setGeometry(x, y, w, h);
-    winner_label_->setWindowOpacity(0.0); // 完全透明
-    winner_label_->show();
 }
