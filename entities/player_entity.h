@@ -160,6 +160,7 @@ public:
     void restore_all_abilities();
     bool is_attack_disabled() const { return is_attack_disabled_; }
     bool is_energy_recovery_disabled() const { return is_energy_recovery_disabled_; }
+    bool is_playing_skill_animation() const { return is_skill_use_anim_playing_; }
 
     // 初始位置设置
     void set_initial_position(qreal x, qreal y) {

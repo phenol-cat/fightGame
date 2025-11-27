@@ -347,6 +347,11 @@ void player_entity::move_down() {
 
 // ==================== 战斗系统 ====================
 void player_entity::attack() {
+    // 技能动画播放检查
+    if (is_skill_use_anim_playing_) {
+        return;
+    }
+
     if (is_dead() || is_dashing_ || is_defending_) return;
     if (is_attack_disabled_) {return;}
 
@@ -358,7 +363,6 @@ void player_entity::attack() {
     }
 
     // 其他情况使用近战攻击
-    // 原有的近战攻击逻辑保持不变
     if (attack_cooldown_timer_ <= 0.0 && !is_attacking_) {
         is_attacking_ = true;
         attack_timer_ = stats.attackDuration;
@@ -419,6 +423,11 @@ void player_entity::attack() {
 }
 
 void player_entity::dash() {
+    // 技能动画播放检查
+    if (is_skill_use_anim_playing_) {
+        return;
+    }
+
     if (is_defending_ || mountain_debuff_no_dash_) {
         return;
     }
@@ -454,7 +463,8 @@ void player_entity::dash() {
 
 void player_entity::use_skill() {
     if (is_dead() || is_dashing() || is_defending() || is_in_hit_stun() ||
-        is_locked() || is_strengthened() || is_attacking()) return;
+        is_locked() || is_strengthened() || is_attacking() || is_skill_use_anim_playing_) return;
+
     Character::Stats stats = character_.getStats();
     if (!has_enough_energy(stats.skillEnergyCost)) {
         return;
@@ -469,18 +479,18 @@ void player_entity::use_skill() {
         // 向日葵女皇：播放技能动画，然后设置强化状态
         if (get_character_id() == 1) {
             start_skill_use_animation();
-            strengthened = true;
-            strengthen_timer_ = stats.skillDuration;
         }
     }
 }
 
 void player_entity::set_defend(bool defending) {
+    // 技能动画播放检查
+    if (is_skill_use_anim_playing_) {
+        return;
+    }
+
     // 检查是否允许防御
-    bool can_defend = (is_on_ground || air_time_ <= GameConstants::SHARED_AIR_ALLOWANCE) &&
-                      !is_dead() &&
-                      !is_dashing_ &&
-                      !is_in_hit_stun();
+    bool can_defend = (is_on_ground || air_time_ <= GameConstants::SHARED_AIR_ALLOWANCE) && !is_dead() && !is_dashing_ && !is_in_hit_stun();
 
     if (!can_defend) {
         // 不允许防御，强制取消防御状态
@@ -608,6 +618,11 @@ void player_entity::handleBulletExpired(BulletEntity* bullet) {
 void player_entity::start_charging() {
     // 检查是否在强制释放冷却期内
     if (force_release_cooldown_) {
+        return;
+    }
+
+    // 技能动画播放检查
+    if (is_skill_use_anim_playing_) {
         return;
     }
 
@@ -1370,6 +1385,12 @@ void player_entity::update_skill_use_animation(qreal delta_time) {
         if (skill_use_anim_index_ >= frames_skill_use_.size()) {
             is_skill_use_anim_playing_ = false;
             skill_use_anim_index_ = 0;
+
+            // 动画播放完毕后才设置强化状态
+            if (get_character_id() == 1 && using_skill) {
+                strengthened = true;
+                strengthen_timer_ = get_stats().skillDuration;
+            }
             return;
         }
 
@@ -1736,6 +1757,11 @@ QPointF player_entity::attack_fx_local_pos() const {
 
 // ==================== 输入处理 ====================
 void player_entity::set_attack_key(bool pressed) {
+    // 技能动画播放检查
+    if (is_skill_use_anim_playing_) {
+        return;
+    }
+
     // 向日葵女皇强化状态下的蓄力逻辑
     if (get_character_id() == 1 && is_strengthened()) {
         if (pressed) {
