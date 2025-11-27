@@ -7,8 +7,8 @@
 #include <QDir>
 #include <QObject>
 
-// 统一的精灵变换函数
-static inline void applySpriteTransform(QGraphicsPixmapItem* item,
+// ==================== 工具函数 ====================
+static void applySpriteTransform(QGraphicsPixmapItem* item,
                                        const QPixmap& px,
                                        bool facing_right,
                                        const QRectF& collision_rect) {
@@ -27,7 +27,7 @@ static inline void applySpriteTransform(QGraphicsPixmapItem* item,
     item->setPos(center);
 }
 
-// 构造函数和初始化
+// ==================== 构造函数和初始化 ====================
 player_entity::player_entity(qreal x, qreal y, int characterId, QGraphicsItem *parent)
     : QGraphicsRectItem(0, 0, get_width(), get_height(), parent), character_(Character::getCharacterById(characterId)){
     setPos(x, y);
@@ -55,7 +55,6 @@ player_entity::player_entity(qreal x, qreal y, int characterId, QGraphicsItem *p
     init_player();
 }
 
-// 初始化玩家外观
 void player_entity::init_player() {
     // 矩形仅用于碰撞，默认不绘制
     setBrush(Qt::NoBrush);
@@ -68,25 +67,212 @@ void player_entity::init_player() {
     }
 }
 
-// 更新防御状态透明度
-void player_entity::update_defend_color() {
-    if (is_defending_ && !color_changed_) {
-        // 进入防御状态，显示防御图片
-        if (sprite_item_ && !frame_defend_.isNull()) {
-            applySpriteTransform(sprite_item_, frame_defend_, facing_right_, collision_rect_);
-        }
-        color_changed_ = true;
-    } else if (!is_defending_ && color_changed_) {
-        // 退出防御状态，恢复正常动画
+void player_entity::respawn() {
+    Character::Stats stats = character_.getStats();
+
+    // 重置强制释放冷却状态
+    force_release_cooldown_ = false;
+    force_release_cooldown_timer_ = 0.0;
+
+    health_ = max_health_;
+    energy_ = max_energy_;
+    setPos(initial_x_, initial_y_);
+
+    // 重置强化状态
+    strengthened = false;
+    strengthen_timer_ = 0.0;
+
+    // 重置精力恢复状态
+    can_recover_energy_ = true;
+    energy_recovery_delay_timer_ = 0.0;
+    energy_accumulator_ = 0.0f; // 重置累积器
+
+    // 重置物理状态
+    velocity_x = 0.0;
+    velocity_y = 0.0;
+    acceleration_x = 0.0;
+    acceleration_y = 0.0;
+    is_on_ground = false;
+    jumps_available = stats.maxJumps;
+
+    // 重置蓄力状态
+    if (is_charging_) {
+        cancel_charging();
+    }
+
+    // 重置攻击状态
+    is_attacking_ = false;
+    attack_timer_ = 0.0;
+    attack_cooldown_timer_ = 0.0;
+    has_dealt_damage_this_attack_ = false;
+
+    // 重置冲刺状态
+    is_dashing_ = false;
+    dash_timer_ = 0.0;
+    dash_cooldown_timer_ = 0.0;
+
+    // 重置技能状态
+    using_skill = false;
+    skill_timer = 0.0;
+    skill_cooldown_timer = 0.0;
+
+    // 重置防御状态和透明度
+    is_defending_ = false;
+    if (color_changed_) {
+        if (sprite_item_) sprite_item_->setOpacity(1.0);
         color_changed_ = false;
-        // 强制更新动画状态，让动画系统重新选择正确的状态
-        last_anim_state_ = AnimState::None;
-        anim_index_ = 0;
-        anim_timer_ = 0.0;
+    }
+
+    // 重置空中时间
+    air_time_ = 0.0;
+
+    // 重置受击硬直
+    hit_stun_timer_ = 0.0;
+
+    // 重置技能使用动画状态
+    is_skill_use_anim_playing_ = false;
+    skill_use_anim_timer_ = 0.0;
+    skill_use_anim_index_ = 0;
+
+    // 重置动画状态
+    anim_index_ = 0;
+    anim_timer_ = 0.0;
+    last_anim_state_ = AnimState::None;
+
+    // 重置独立的攻击动画计时器
+    body_attack_anim_index_ = 0;
+    body_attack_anim_timer_ = 0.0;
+    fx_attack_anim_index_ = 0;
+    fx_attack_anim_timer_ = 0.0;
+    body_attack_duration_ = 0.0;
+    fx_attack_duration_ = 0.0;
+
+    // 重置受击动画状态
+    is_hit_anim_playing_ = false;
+    hit_anim_timer_ = 0.0;
+    hit_anim_index_ = 0;
+
+    // 清理攻击特效 - 修改为从场景中移除
+    if (attack_sprite_item_) {
+        if (attack_sprite_item_->scene()) {
+            attack_sprite_item_->scene()->removeItem(attack_sprite_item_);
+        }
+        delete attack_sprite_item_;
+        attack_sprite_item_ = nullptr;
+    }
+
+    // 重置大山debuff状态
+    mountain_debuff_slow_ = false;
+    mountain_debuff_no_jump_ = false;
+    mountain_debuff_no_dash_ = false;
+    mountain_debuff_timer_ = 0.0;
+    original_max_speed_ = 0.0;
+
+    // 重置透明度状态
+    setOpacity(1.0);
+    fade_state_ = FadeState::None;
+}
+
+// ==================== 生命值系统 ====================
+void player_entity::take_damage(int damage) {
+    if (is_dead()) return;
+
+    Character::Stats stats = character_.getStats();
+    int final_damage = damage;
+    bool should_enter_hit_state = false; // 新增：是否进入受击状态
+
+    // 防御状态下伤害减免和精力消耗
+    if (is_defending_) {
+        final_damage = static_cast<int>(damage * stats.defendDamageReduction);
+
+        // 防御状态下消耗精力（基于受到的伤害）
+        int energy_cost = static_cast<int>(damage * stats.defendEnergyCostFactor);
+        if (energy_cost > 0) {
+            consume_energy(energy_cost);
+        }
+
+        // 如果精力不足，取消防御状态
+        if (energy_ <= 0.0f) {
+            is_defending_ = false;
+            update_defend_color();
+        }
+
+        health_ -= final_damage;
+        if (health_ < 0) health_ = 0;
+        return;
+    }
+
+    health_ -= final_damage;
+    if (health_ < 0) health_ = 0;
+
+    // 只有单次伤害超过5才进入受击状态
+    if (final_damage > 5) {
+        should_enter_hit_state = true;
+    }
+
+    // 钢铁之躯在技能期间不会有受击硬直
+    if (!is_dead() && !is_defending_ && should_enter_hit_state &&
+        !(get_character_id() == 4 && using_skill)) {
+        velocity_x = facing_right_ ? -100.0 : 100.0;
+        velocity_y = -50.0;
+        hit_stun_timer_ = stats.hitStunDuration;
+
+        // 播放受击动画
+        start_hit_animation();
+        }
+}
+
+// ==================== 精力值系统 ====================
+void player_entity::consume_energy(int amount) {
+    if (amount <= 0) return;
+
+    energy_ -= static_cast<float>(amount);
+    if (energy_ <= 0.0f) {
+        energy_ = 0.0f;
+        // 精力耗尽，启动恢复延迟
+        can_recover_energy_ = false;
+        Character::Stats stats = character_.getStats();
+        energy_recovery_delay_timer_ = stats.energyRecoveryDelay;
     }
 }
 
-// 移动控制系统
+void player_entity::update_energy(qreal delta_time) {
+    // 精力恢复禁用状态
+    if (is_energy_recovery_disabled_) {return;}
+    // 防御状态下不能恢复精力
+    if (is_defending_) {return;}
+
+    // 检查恢复延迟
+    if (!can_recover_energy_) {
+        energy_recovery_delay_timer_ -= delta_time;
+        if (energy_recovery_delay_timer_ <= 0.0) {
+            can_recover_energy_ = true;
+            energy_recovery_delay_timer_ = 0.0;
+        } else {
+            return; // 还在延迟期内，不恢复精力
+        }
+    }
+
+    // 正常恢复精力
+    if (energy_ < max_energy_) {
+        energy_accumulator_ += energy_recovery_rate_ * delta_time;
+
+        // 当累积器达到1时，增加1点精力
+        if (energy_accumulator_ >= 1.0f) {
+            int increment = static_cast<int>(energy_accumulator_);
+            energy_ += static_cast<float>(increment);
+            energy_accumulator_ -= static_cast<float>(increment);
+
+            if (energy_ > max_energy_) {
+                energy_ = max_energy_;
+            }
+        }
+    } else {
+        energy_accumulator_ = 0.0f; // 精力已满时重置累积器
+    }
+}
+
+// ==================== 移动控制系统 ====================
 void player_entity::accelerate_x(qreal acc) {
     acceleration_x += acc;
 }
@@ -103,11 +289,9 @@ void player_entity::set_v_y(qreal v_y) {
     velocity_y = v_y;
 }
 
-
 void player_entity::set_acc_x(qreal acc_x) {
     acceleration_x = acc_x;
 }
-
 
 void player_entity::move_left() {
     if (is_dashing_) {
@@ -160,209 +344,7 @@ void player_entity::move_down() {
     }
 }
 
-// 开始蓄力
-void player_entity::start_charging() {
-    // 检查是否在强制释放冷却期内
-    if (force_release_cooldown_) {
-        return;
-    }
-
-    if (is_charging_ || !has_enough_energy(1)) return;
-
-    is_charging_ = true;
-    charge_timer_ = 0.0;
-
-    // 使用修正后的位置计算
-    QPointF local_offset = calculate_charging_bullet_position();
-    QPointF startPos = pos() + local_offset;
-    QPointF direction = facing_right_ ? QPointF(1, 0) : QPointF(-1, 0);
-
-    charging_bullet_ = new BulletEntity(this, startPos, direction);
-    charging_bullet_->setBulletSize(min_bullet_size_);
-    charging_bullet_->setDamage(min_charge_damage_);
-
-    // 设置子弹为蓄力状态（不发射）
-    charging_bullet_->setChargingState(true);
-
-    // 添加到场景但不发射
-    if (scene()) {
-        scene()->addItem(charging_bullet_);
-    }
-
-    qDebug() << "开始蓄力攻击";
-}
-
-// 更新蓄力状态
-void player_entity::update_charging(qreal delta_time) {
-    if (!is_charging_ || !charging_bullet_) return;
-
-    // 先检查强化状态是否即将结束
-    if (is_strengthened() && strengthen_timer_ < 0.2) {
-        qDebug() << "强化状态即将结束，强制释放蓄力攻击";
-        release_charged_attack(true);
-        return;
-    }
-
-    // 然后检查精力
-    float energy_cost = charge_energy_cost_rate_ * delta_time;
-    if (!has_enough_energy(static_cast<int>(energy_cost))) {
-        release_charged_attack(false);
-        return;
-    }
-
-    consume_energy(static_cast<int>(energy_cost));
-
-    // 检查其他结束条件
-    if (!is_strengthened()) {
-        release_charged_attack(false);
-        return;
-    }
-
-    // 更新蓄力时间
-    charge_timer_ += delta_time;
-    if (charge_timer_ > max_charge_time_) {
-        charge_timer_ = max_charge_time_;
-    }
-
-    // 计算蓄力比例
-    float charge_ratio = charge_timer_ / max_charge_time_;
-
-    // 更新子弹大小
-    QSize new_size;
-    new_size.setWidth(min_bullet_size_.width() +
-                     (max_bullet_size_.width() - min_bullet_size_.width()) * charge_ratio);
-    new_size.setHeight(min_bullet_size_.height() +
-                      (max_bullet_size_.height() - min_bullet_size_.height()) * charge_ratio);
-    charging_bullet_->setBulletSize(new_size);
-
-    // 更新子弹伤害
-    int new_damage = min_charge_damage_ +
-                    (max_charge_damage_ - min_charge_damage_) * charge_ratio;
-    charging_bullet_->setDamage(new_damage);
-
-    // 更新子弹位置
-    QPointF local_offset = calculate_charging_bullet_position();
-    QPointF new_pos = pos() + local_offset;
-    charging_bullet_->setPos(new_pos);
-
-    // 按时间循环播放动画
-    if (!frames_attack_fx_.isEmpty()) {
-        // 定义动画播放速度（秒/帧）
-        static constexpr qreal ANIMATION_FRAME_RATE = 0.1;
-
-        // 更新动画计时器
-        static qreal animation_timer = 0.0;
-        animation_timer += delta_time;
-
-        // 计算当前帧索引
-        int frame_index = static_cast<int>(animation_timer / ANIMATION_FRAME_RATE) % frames_attack_fx_.size();
-
-        // 缩放特效帧到当前子弹尺寸
-        QPixmap frame = frames_attack_fx_.at(frame_index);
-        frame = frame.scaled(new_size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
-        charging_bullet_->setPixmap(frame);
-        charging_bullet_->updateTransformOrigin();
-    }
-}
-
-// 计算蓄力子弹位置
-QPointF player_entity::calculate_charging_bullet_position() {
-    // 获取碰撞框
-    QRectF collision_rect = get_collision_rect();
-
-    // 获取子弹当前尺寸
-    QSize bullet_size;
-    if (charging_bullet_) {
-        bullet_size = charging_bullet_->getBulletSize();
-    } else {
-        bullet_size = min_bullet_size_;
-    }
-
-    qreal offset_x;
-    if (facing_right_) {
-        // 面向右时：子弹左上角在碰撞框右侧边界
-        offset_x = collision_rect.width();
-    } else {
-        // 面向左时：子弹左上角在碰撞框左侧边界外一个子弹宽度的距离
-        offset_x = -bullet_size.width();
-    }
-
-    // 垂直方向：居中于碰撞框（与近战特效相同的计算方式）
-    qreal offset_y = collision_rect.y() +
-                    (collision_rect.height() - bullet_size.height()) / 2.0;
-
-    // 返回相对于玩家位置的局部坐标
-    return QPointF(offset_x, offset_y);
-}
-
-// 释放蓄力攻击
-void player_entity::release_charged_attack(bool is_force_release) {
-    if (!is_charging_ || !charging_bullet_) return;
-
-    // 如果是强制释放，设置冷却时间
-    if (is_force_release) {
-        force_release_cooldown_ = true;
-        force_release_cooldown_timer_ = FORCE_RELEASE_COOLDOWN;
-        qDebug() << "强制释放蓄力攻击，进入冷却期";
-    }
-
-    // 设置子弹为发射状态
-    charging_bullet_->setChargingState(false);
-    charging_bullet_->setDamageInterval(1.0);
-
-    // 确保子弹有正确的贴图
-    if (charging_bullet_->pixmap().isNull() && !frames_attack_fx_.isEmpty()) {
-        QPixmap default_frame = frames_attack_fx_.first();
-        QSize bullet_size = charging_bullet_->getBulletSize();
-        default_frame = default_frame.scaled(bullet_size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
-        charging_bullet_->setPixmap(default_frame);
-        charging_bullet_->updateTransformOrigin();
-    }
-
-    // 发射子弹
-    QPointF direction = facing_right_ ? QPointF(1, 0) : QPointF(-1, 0);
-    charging_bullet_->setDirection(direction);
-    charging_bullet_->launch();
-
-    // 添加到活动子弹列表
-    active_bullets_.append(charging_bullet_);
-
-    // 连接信号
-    connect(charging_bullet_, &BulletEntity::bulletHit, this, &player_entity::handleBulletHit);
-    connect(charging_bullet_, &BulletEntity::bulletExpired, this, &player_entity::handleBulletExpired);
-
-    qDebug() << "释放蓄力攻击，伤害:" << charging_bullet_->getDamage()
-             << (is_force_release ? " (强制释放)" : "");
-
-    // 重置状态
-    is_charging_ = false;
-    charge_timer_ = 0.0;
-    charging_bullet_ = nullptr;
-}
-
-void player_entity::release_charged_attack() {
-    release_charged_attack(false);
-}
-
-// 强制取消蓄力
-void player_entity::cancel_charging() {
-    if (!is_charging_ || !charging_bullet_) return;
-
-    // 移除子弹
-    if (charging_bullet_->scene()) {
-        charging_bullet_->scene()->removeItem(charging_bullet_);
-    }
-    delete charging_bullet_;
-
-    // 重置状态
-    is_charging_ = false;
-    charge_timer_ = 0.0;
-    charging_bullet_ = nullptr;
-
-    qDebug() << "取消蓄力攻击";
-}
-
-// 战斗系统
+// ==================== 战斗系统 ====================
 void player_entity::attack() {
     if (is_dead() || is_dashing_ || is_defending_) return;
     if (is_attack_disabled_) {return;}
@@ -535,75 +517,24 @@ void player_entity::strengthen() {
     strengthened = true;
 }
 
-
-void player_entity::take_damage(int damage) {
-    if (is_dead()) return;
-
-    Character::Stats stats = character_.getStats();
-    int final_damage = damage;
-    bool should_enter_hit_state = false; // 新增：是否进入受击状态
-
-    // 防御状态下伤害减免和精力消耗
-    if (is_defending_) {
-        final_damage = static_cast<int>(damage * stats.defendDamageReduction);
-
-        // 防御状态下消耗精力（基于受到的伤害）
-        int energy_cost = static_cast<int>(damage * stats.defendEnergyCostFactor);
-        if (energy_cost > 0) {
-            consume_energy(energy_cost);
-        }
-
-        // 如果精力不足，取消防御状态
-        if (energy_ <= 0.0f) {
-            is_defending_ = false;
-            update_defend_color();
-        }
-
-        health_ -= final_damage;
-        if (health_ < 0) health_ = 0;
-        return;
-    }
-
-    health_ -= final_damage;
-    if (health_ < 0) health_ = 0;
-
-    // 只有单次伤害超过5才进入受击状态
-    if (final_damage > 5) {
-        should_enter_hit_state = true;
-    }
-
-    // 钢铁之躯在技能期间不会有受击硬直
-    if (!is_dead() && !is_defending_ && should_enter_hit_state &&
-        !(get_character_id() == 4 && using_skill)) {
-        velocity_x = facing_right_ ? -100.0 : 100.0;
-        velocity_y = -50.0;
-        hit_stun_timer_ = stats.hitStunDuration;
-
-        // 播放受击动画
-        start_hit_animation();
-        }
-}
-
-// 获取是否可以在本次攻击中造成伤害
+// ==================== 攻击伤害判定 ====================
 bool player_entity::can_deal_damage_this_attack() const {
     return is_attacking_ && !has_dealt_damage_this_attack_;
 }
 
-// 标记本次攻击已造成伤害
 void player_entity::mark_damage_dealt_this_attack() {
     has_dealt_damage_this_attack_ = true;
 }
 
-// 获取是否可以在本次技能中造成伤害
 bool player_entity::can_deal_damage_this_skill() const {
     return using_skill && !has_dealt_damage_this_skill_;
 }
 
-//标记本次技能已经造成伤害
 void player_entity::mark_damage_dealt_this_skill() {
     has_dealt_damage_this_skill_ = true;
 }
 
+// ==================== 子弹系统 ====================
 void player_entity::shootBullet() {
     Character::Stats stats = character_.getStats();
 
@@ -651,21 +582,18 @@ void player_entity::shootBullet() {
         // 使用槽函数代替信号连接
         connect(bullet, &BulletEntity::bulletHit, this, &player_entity::handleBulletHit);
         connect(bullet, &BulletEntity::bulletExpired, this, &player_entity::handleBulletExpired);
-        connect(bullet, &BulletEntity::bulletExploded, this, &player_entity::handleBulletExploded);
 
         active_bullets_.append(bullet);
         bullet->launch();
     }
 }
 
-// 处理子弹命中
 void player_entity::handleBulletHit(player_entity* target, int damage) {
     if (target && !target->is_dead()) {
         target->take_damage(damage);
     }
 }
 
-// 处理子弹过期
 void player_entity::handleBulletExpired(BulletEntity* bullet) {
     if (bullet) {
         active_bullets_.removeAll(bullet);
@@ -675,226 +603,196 @@ void player_entity::handleBulletExpired(BulletEntity* bullet) {
     }
 }
 
-// 处理子弹爆炸
-void player_entity::handleBulletExploded(const QPointF& position) {
-    // 在这里处理子弹爆炸效果
-    // 例如：播放爆炸动画、音效等
-    qDebug() << "Bullet exploded at position:" << position;
-}
+// ==================== 蓄力系统 ====================
+void player_entity::start_charging() {
+    // 检查是否在强制释放冷却期内
+    if (force_release_cooldown_) {
+        return;
+    }
 
-void player_entity::set_mountain_effect(bool effected) {
-    mountain_effected_ = effected;
+    if (is_charging_ || !has_enough_energy(1)) return;
 
-    if (effected) {
-        // 被大山压制时的效果
-        // 这里可以添加视觉反馈，比如颜色变化等
-        qDebug() << "玩家" << get_character_id() << "被大山压制";
-    } else {
-        // 恢复效果
-        qDebug() << "玩家" << get_character_id() << "大山压制效果解除";
+    is_charging_ = true;
+    charge_timer_ = 0.0;
+
+    // 使用修正后的位置计算
+    QPointF local_offset = calculate_charging_bullet_position();
+    QPointF startPos = pos() + local_offset;
+    QPointF direction = facing_right_ ? QPointF(1, 0) : QPointF(-1, 0);
+
+    charging_bullet_ = new BulletEntity(this, startPos, direction);
+    charging_bullet_->setBulletSize(min_bullet_size_);
+    charging_bullet_->setDamage(min_charge_damage_);
+
+    // 设置子弹为蓄力状态（不发射）
+    charging_bullet_->setChargingState(true);
+
+    // 添加到场景但不发射
+    if (scene()) {
+        scene()->addItem(charging_bullet_);
     }
 }
 
-// 大山debuff相关方法
-void player_entity::set_mountain_debuff(bool slow, bool no_jump, bool no_dash, qreal duration) {
-    mountain_debuff_slow_ = slow;
-    mountain_debuff_no_jump_ = no_jump;
-    mountain_debuff_no_dash_ = no_dash;
-    mountain_debuff_timer_ = duration;
+void player_entity::update_charging(qreal delta_time) {
+    if (!is_charging_ || !charging_bullet_) return;
 
-    // 保存原始速度（只在第一次应用debuff时保存）
-    if (slow && original_max_speed_ == 0.0) {
-        original_max_speed_ = character_.getStats().maxSpeed;
+    // 先检查强化状态是否即将结束
+    if (is_strengthened() && strengthen_timer_ < 0.2) {
+        release_charged_attack(true);
+        return;
     }
 
-    qDebug() << "玩家" << get_character_id() << "受到大山debuff: 减速=" << slow
-             << ", 禁止跳跃=" << no_jump << ", 禁止冲刺=" << no_dash
-             << ", 持续时间=" << duration;
-}
-
-void player_entity::update_mountain_debuff(qreal delta_time) {
-    if (has_mountain_debuff()) {
-        mountain_debuff_timer_ -= delta_time;
-
-        if (mountain_debuff_timer_ <= 0.0) {
-            // debuff时间结束，恢复状态
-            mountain_debuff_slow_ = false;
-            mountain_debuff_no_jump_ = false;
-            mountain_debuff_no_dash_ = false;
-            mountain_debuff_timer_ = 0.0;
-
-            qDebug() << "玩家" << get_character_id() << "大山debuff结束";
-        }
-    }
-}
-
-// 精力系统
-void player_entity::consume_energy(int amount) {
-    if (amount <= 0) return;
-
-    energy_ -= static_cast<float>(amount);
-    if (energy_ <= 0.0f) {
-        energy_ = 0.0f;
-        // 精力耗尽，启动恢复延迟
-        can_recover_energy_ = false;
-        Character::Stats stats = character_.getStats();
-        energy_recovery_delay_timer_ = stats.energyRecoveryDelay;
-    }
-}
-
-void player_entity::update_energy(qreal delta_time) {
-    // 精力恢复禁用状态
-    if (is_energy_recovery_disabled_) {return;}
-    // 防御状态下不能恢复精力
-    if (is_defending_) {return;}
-
-    // 检查恢复延迟
-    if (!can_recover_energy_) {
-        energy_recovery_delay_timer_ -= delta_time;
-        if (energy_recovery_delay_timer_ <= 0.0) {
-            can_recover_energy_ = true;
-            energy_recovery_delay_timer_ = 0.0;
-        } else {
-            return; // 还在延迟期内，不恢复精力
-        }
+    // 然后检查精力
+    float energy_cost = charge_energy_cost_rate_ * delta_time;
+    if (!has_enough_energy(static_cast<int>(energy_cost))) {
+        release_charged_attack(false);
+        return;
     }
 
-    // 正常恢复精力
-    if (energy_ < max_energy_) {
-        energy_accumulator_ += energy_recovery_rate_ * delta_time;
+    consume_energy(static_cast<int>(energy_cost));
 
-        // 当累积器达到1时，增加1点精力
-        if (energy_accumulator_ >= 1.0f) {
-            int increment = static_cast<int>(energy_accumulator_);
-            energy_ += static_cast<float>(increment);
-            energy_accumulator_ -= static_cast<float>(increment);
+    // 检查其他结束条件
+    if (!is_strengthened()) {
+        release_charged_attack(false);
+        return;
+    }
 
-            if (energy_ > max_energy_) {
-                energy_ = max_energy_;
-            }
-        }
-    } else {
-        energy_accumulator_ = 0.0f; // 精力已满时重置累积器
+    // 更新蓄力时间
+    charge_timer_ += delta_time;
+    if (charge_timer_ > max_charge_time_) {
+        charge_timer_ = max_charge_time_;
+    }
+
+    // 计算蓄力比例
+    float charge_ratio = charge_timer_ / max_charge_time_;
+
+    // 更新子弹大小
+    QSize new_size;
+    new_size.setWidth(min_bullet_size_.width() +
+                     (max_bullet_size_.width() - min_bullet_size_.width()) * charge_ratio);
+    new_size.setHeight(min_bullet_size_.height() +
+                      (max_bullet_size_.height() - min_bullet_size_.height()) * charge_ratio);
+    charging_bullet_->setBulletSize(new_size);
+
+    // 更新子弹伤害
+    int new_damage = min_charge_damage_ +
+                    (max_charge_damage_ - min_charge_damage_) * charge_ratio;
+    charging_bullet_->setDamage(new_damage);
+
+    // 更新子弹位置
+    QPointF local_offset = calculate_charging_bullet_position();
+    QPointF new_pos = pos() + local_offset;
+    charging_bullet_->setPos(new_pos);
+
+    // 按时间循环播放动画
+    if (!frames_attack_fx_.isEmpty()) {
+        // 定义动画播放速度（秒/帧）
+        static constexpr qreal ANIMATION_FRAME_RATE = 0.1;
+
+        // 更新动画计时器
+        static qreal animation_timer = 0.0;
+        animation_timer += delta_time;
+
+        // 计算当前帧索引
+        int frame_index = static_cast<int>(animation_timer / ANIMATION_FRAME_RATE) % frames_attack_fx_.size();
+
+        // 缩放特效帧到当前子弹尺寸
+        QPixmap frame = frames_attack_fx_.at(frame_index);
+        frame = frame.scaled(new_size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+        charging_bullet_->setPixmap(frame);
+        charging_bullet_->updateTransformOrigin();
     }
 }
 
-// 碰撞系统
-void player_entity::set_collision_rect(const QRectF& rect) {
-    collision_rect_ = rect;
-}
-
-QRectF player_entity::get_collision_rect() const {
-    return collision_rect_;
-}
-
-QRectF player_entity::get_next_entity_rect(qreal new_x, qreal new_y) const {
-    QRectF collision_rect = get_collision_rect();
-    return QRectF(new_x + collision_rect.x(), new_y + collision_rect.y(),
-                  collision_rect.width(), collision_rect.height());
-}
-
-bool player_entity::check_vertical_collision(qreal new_y, qreal& corrected_y) const {
-    if (!scene()) return false;
-
-    QRectF vertical_test_rect = get_next_entity_rect(x(), new_y);
-    QList<QGraphicsItem *> items_at_new_y = scene()->items(vertical_test_rect);
-
+QPointF player_entity::calculate_charging_bullet_position() {
+    // 获取碰撞框
     QRectF collision_rect = get_collision_rect();
 
-    for (QGraphicsItem *item: items_at_new_y) {
-        Platform *platform = dynamic_cast<Platform *>(item);
-        if (!platform) continue;
-
-        // 碰撞检测
-        QRectF platform_rect = platform->mapToScene(platform->boundingRect()).boundingRect();
-
-        if (velocity_y > 0) { // 下落状态
-            if (platform->getType() == Platform::TerrainType::Ground ||
-                platform->getType() == Platform::TerrainType::OneWayPlatform) {
-
-                // 忽略单向平台的碰撞以实现下落
-                if (platform->getType() == Platform::TerrainType::OneWayPlatform && trigger_drop_) {
-                    continue;
-                }
-
-                // 检查玩家底部是否接触到平台顶部
-                qreal player_bottom = new_y + collision_rect.y() + collision_rect.height();
-                qreal platform_top = platform_rect.y();
-
-                // 对于单向平台，只有当玩家从上方落下时才碰撞
-                if (platform->getType() == Platform::TerrainType::OneWayPlatform) {
-                    qreal previous_player_bottom = y() + collision_rect.y() + collision_rect.height();  // 玩家之前的底部位置
-
-                    // 只有当玩家从上方穿过平台时才站在平台上
-                    if (player_bottom >= platform_top && previous_player_bottom <= platform_top) {
-                        corrected_y = platform_top - (collision_rect.y() + collision_rect.height()) + collision_rect.y();
-                        return true;
-                    }
-                }
-                // 对于地面平台，始终检测碰撞
-                else if (platform->getType() == Platform::TerrainType::Ground) {
-                    if (player_bottom >= platform_top && y() + collision_rect.y() + collision_rect.height() <= platform_top) {
-                        corrected_y = platform_top - (collision_rect.y() + collision_rect.height()) + collision_rect.y();
-                        return true;
-                    }
-                }
-            }
-        }
-        // 向上跳跃时碰到平台底部y
-        else if (velocity_y < 0) {
-            // 只检测地面平台，忽略单向平台
-            if (platform->getType() == Platform::TerrainType::Ground) {
-
-                qreal player_top = new_y + collision_rect.y();
-                qreal platform_bottom = platform_rect.y() + platform_rect.height();
-
-                if (player_top <= platform_bottom && y() + collision_rect.y() >= platform_bottom) {
-                    corrected_y = platform_bottom - collision_rect.y();
-                    return true;
-                }
-            }
-        }
+    // 获取子弹当前尺寸
+    QSize bullet_size;
+    if (charging_bullet_) {
+        bullet_size = charging_bullet_->getBulletSize();
+    } else {
+        bullet_size = min_bullet_size_;
     }
-    return false;
-}
 
-bool player_entity::check_horizontal_collision(qreal new_x, qreal& corrected_x) const {
-    // 空指针检查
-    if (!scene()) return false;
-
-    QRectF horizontal_test_rect = get_next_entity_rect(new_x, y());
-    QList<QGraphicsItem *> items_at_new_x = scene()->items(horizontal_test_rect);
-
-    for (QGraphicsItem *item: items_at_new_x) {
-        Platform *platform = dynamic_cast<Platform *>(item);
-        if (!platform) continue;
-
-        if (platform->getType() == Platform::TerrainType::Wall) {
-            corrected_x = x();
-            return true;
-        }
+    qreal offset_x;
+    if (facing_right_) {
+        // 面向右时：子弹左上角在碰撞框右侧边界
+        offset_x = collision_rect.width();
+    } else {
+        // 面向左时：子弹左上角在碰撞框左侧边界外一个子弹宽度的距离
+        offset_x = -bullet_size.width();
     }
-    return false;
+
+    // 垂直方向：居中于碰撞框（与近战特效相同的计算方式）
+    qreal offset_y = collision_rect.y() +
+                    (collision_rect.height() - bullet_size.height()) / 2.0;
+
+    // 返回相对于玩家位置的局部坐标
+    return QPointF(offset_x, offset_y);
 }
 
-void player_entity::disable_attack(qreal duration) {
-    is_attack_disabled_ = true;
-    attack_disable_timer_ = duration;
+void player_entity::release_charged_attack(bool is_force_release) {
+    if (!is_charging_ || !charging_bullet_) return;
+
+    // 如果是强制释放，设置冷却时间
+    if (is_force_release) {
+        force_release_cooldown_ = true;
+        force_release_cooldown_timer_ = FORCE_RELEASE_COOLDOWN;
+    }
+
+    // 设置子弹为发射状态
+    charging_bullet_->setChargingState(false);
+    charging_bullet_->setDamageInterval(1.0);
+
+    // 确保子弹有正确的贴图
+    if (charging_bullet_->pixmap().isNull() && !frames_attack_fx_.isEmpty()) {
+        QPixmap default_frame = frames_attack_fx_.first();
+        QSize bullet_size = charging_bullet_->getBulletSize();
+        default_frame = default_frame.scaled(bullet_size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+        charging_bullet_->setPixmap(default_frame);
+        charging_bullet_->updateTransformOrigin();
+    }
+
+    // 发射子弹
+    QPointF direction = facing_right_ ? QPointF(1, 0) : QPointF(-1, 0);
+    charging_bullet_->setDirection(direction);
+    charging_bullet_->launch();
+
+    // 添加到活动子弹列表
+    active_bullets_.append(charging_bullet_);
+
+    // 连接信号
+    connect(charging_bullet_, &BulletEntity::bulletHit, this, &player_entity::handleBulletHit);
+    connect(charging_bullet_, &BulletEntity::bulletExpired, this, &player_entity::handleBulletExpired);
+
+    // 重置状态
+    is_charging_ = false;
+    charge_timer_ = 0.0;
+    charging_bullet_ = nullptr;
 }
 
-void player_entity::disable_energy_recovery(qreal duration) {
-    is_energy_recovery_disabled_ = true;
-    energy_recovery_disable_timer_ = duration;
+void player_entity::release_charged_attack() {
+    release_charged_attack(false);
 }
 
-void player_entity::restore_all_abilities() {
-    is_attack_disabled_ = false;
-    is_energy_recovery_disabled_ = false;
-    attack_disable_timer_ = 0.0;
-    energy_recovery_disable_timer_ = 0.0;
+void player_entity::cancel_charging() {
+    if (!is_charging_ || !charging_bullet_) return;
+
+    // 移除子弹
+    if (charging_bullet_->scene()) {
+        charging_bullet_->scene()->removeItem(charging_bullet_);
+    }
+    delete charging_bullet_;
+
+    // 重置状态
+    is_charging_ = false;
+    charge_timer_ = 0.0;
+    charging_bullet_ = nullptr;
 }
 
-// 物理更新
+// ==================== 物理和状态更新 ====================
 void player_entity::update_physics(qreal delta_time) {
 
     // 更新强制释放冷却计时器
@@ -903,7 +801,6 @@ void player_entity::update_physics(qreal delta_time) {
         if (force_release_cooldown_timer_ <= 0.0) {
             force_release_cooldown_ = false;
             force_release_cooldown_timer_ = 0.0;
-            qDebug() << "强制释放冷却结束";
         }
     }
 
@@ -1234,7 +1131,106 @@ void player_entity::update_skill(qreal delta_time) {
     }
 }
 
-// 动画系统
+// ==================== 碰撞系统 ====================
+void player_entity::set_collision_rect(const QRectF& rect) {
+    collision_rect_ = rect;
+}
+
+QRectF player_entity::get_collision_rect() const {
+    return collision_rect_;
+}
+
+QRectF player_entity::get_next_entity_rect(qreal new_x, qreal new_y) const {
+    QRectF collision_rect = get_collision_rect();
+    return QRectF(new_x + collision_rect.x(), new_y + collision_rect.y(),
+                  collision_rect.width(), collision_rect.height());
+}
+
+bool player_entity::check_vertical_collision(qreal new_y, qreal& corrected_y) const {
+    if (!scene()) return false;
+
+    QRectF vertical_test_rect = get_next_entity_rect(x(), new_y);
+    QList<QGraphicsItem *> items_at_new_y = scene()->items(vertical_test_rect);
+
+    QRectF collision_rect = get_collision_rect();
+
+    for (QGraphicsItem *item: items_at_new_y) {
+        Platform *platform = dynamic_cast<Platform *>(item);
+        if (!platform) continue;
+
+        // 碰撞检测
+        QRectF platform_rect = platform->mapToScene(platform->boundingRect()).boundingRect();
+
+        if (velocity_y > 0) { // 下落状态
+            if (platform->getType() == Platform::TerrainType::Ground ||
+                platform->getType() == Platform::TerrainType::OneWayPlatform) {
+
+                // 忽略单向平台的碰撞以实现下落
+                if (platform->getType() == Platform::TerrainType::OneWayPlatform && trigger_drop_) {
+                    continue;
+                }
+
+                // 检查玩家底部是否接触到平台顶部
+                qreal player_bottom = new_y + collision_rect.y() + collision_rect.height();
+                qreal platform_top = platform_rect.y();
+
+                // 对于单向平台，只有当玩家从上方落下时才碰撞
+                if (platform->getType() == Platform::TerrainType::OneWayPlatform) {
+                    qreal previous_player_bottom = y() + collision_rect.y() + collision_rect.height();  // 玩家之前的底部位置
+
+                    // 只有当玩家从上方穿过平台时才站在平台上
+                    if (player_bottom >= platform_top && previous_player_bottom <= platform_top) {
+                        corrected_y = platform_top - (collision_rect.y() + collision_rect.height()) + collision_rect.y();
+                        return true;
+                    }
+                }
+                // 对于地面平台，始终检测碰撞
+                else if (platform->getType() == Platform::TerrainType::Ground) {
+                    if (player_bottom >= platform_top && y() + collision_rect.y() + collision_rect.height() <= platform_top) {
+                        corrected_y = platform_top - (collision_rect.y() + collision_rect.height()) + collision_rect.y();
+                        return true;
+                    }
+                }
+            }
+        }
+        // 向上跳跃时碰到平台底部y
+        else if (velocity_y < 0) {
+            // 只检测地面平台，忽略单向平台
+            if (platform->getType() == Platform::TerrainType::Ground) {
+
+                qreal player_top = new_y + collision_rect.y();
+                qreal platform_bottom = platform_rect.y() + platform_rect.height();
+
+                if (player_top <= platform_bottom && y() + collision_rect.y() >= platform_bottom) {
+                    corrected_y = platform_bottom - collision_rect.y();
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+bool player_entity::check_horizontal_collision(qreal new_x, qreal& corrected_x) const {
+    // 空指针检查
+    if (!scene()) return false;
+
+    QRectF horizontal_test_rect = get_next_entity_rect(new_x, y());
+    QList<QGraphicsItem *> items_at_new_x = scene()->items(horizontal_test_rect);
+
+    for (QGraphicsItem *item: items_at_new_x) {
+        Platform *platform = dynamic_cast<Platform *>(item);
+        if (!platform) continue;
+
+        if (platform->getType() == Platform::TerrainType::Wall) {
+            corrected_x = x();
+            return true;
+        }
+    }
+    return false;
+}
+
+// ==================== 动画系统 ====================
 void player_entity::load_sprite_sequence(const QStringList &idle, const QStringList &run, const QStringList &attack) {
     frames_idle_.clear();
     frames_run_.clear();
@@ -1323,7 +1319,6 @@ void player_entity::load_air_frames(const QString& air1Dir, const QString& air2D
     frame_air5_ = pickScaled(air5Dir);
 }
 
-// 技能使用动画序列
 void player_entity::load_skill_use_frames(const QStringList &skillFrames) {
     frames_skill_use_.clear();
 
@@ -1341,7 +1336,6 @@ void player_entity::load_skill_use_frames(const QStringList &skillFrames) {
     }
 }
 
-// 开始播放技能使用动画
 void player_entity::start_skill_use_animation() {
     if (frames_skill_use_.isEmpty()) return;
 
@@ -1353,7 +1347,6 @@ void player_entity::start_skill_use_animation() {
     last_anim_state_ = AnimState::None;
 }
 
-// 更新技能使用动画
 void player_entity::update_skill_use_animation(qreal delta_time) {
     if (!is_skill_use_anim_playing_) return;
 
@@ -1400,7 +1393,6 @@ void player_entity::load_skill_animations(const QStringList &skillIdle, const QS
     loadFrames(skillAttack, frames_skill_attack_);
 }
 
-
 void player_entity::load_skill_air_frames(const QString &skillAir1Dir, const QString &skillAir2Dir, const QString &skillAir3Dir, const QString &skillAir4Dir, const QString &skillAir5Dir) {
     auto pickScaled = [&](const QString& dirPath) -> QPixmap {
         QDir d(dirPath);
@@ -1427,7 +1419,6 @@ void player_entity::load_skill_defend_frame(const QString& skillDefendFramePath)
     }
 }
 
-// 受击动画加载函数
 void player_entity::load_hit_frames(const QStringList &hitFrames) {
     frames_hit_.clear();
 
@@ -1458,7 +1449,6 @@ void player_entity::load_skill_hit_frames(const QStringList &skillHitFrames) {
     }
 }
 
-// 开始播放受击动画
 void player_entity::start_hit_animation() {
     if (frames_hit_.isEmpty() && frames_skill_hit_.isEmpty()) return;
 
@@ -1470,7 +1460,6 @@ void player_entity::start_hit_animation() {
     last_anim_state_ = AnimState::None;
 }
 
-// 更新受击动画
 void player_entity::update_hit_animation(qreal delta_time) {
     if (!is_hit_anim_playing_) return;
 
@@ -1736,7 +1725,7 @@ QPointF player_entity::attack_fx_local_pos() const {
     return QPointF(attack_x_local, attack_y_local);
 }
 
-// 输入处理
+// ==================== 输入处理 ====================
 void player_entity::set_attack_key(bool pressed) {
     // 向日葵女皇强化状态下的蓄力逻辑
     if (get_character_id() == 1 && is_strengthened()) {
@@ -1748,7 +1737,6 @@ void player_entity::set_attack_key(bool pressed) {
         } else {
             // 松开攻击键释放蓄力攻击
             if (is_charging_) {
-                qDebug() << "向日葵女皇松开攻击键，释放蓄力攻击";
                 release_charged_attack();
             }
         }
@@ -1772,110 +1760,78 @@ void player_entity::set_skill_key(bool pressed) {
     }
 }
 
+// ==================== 状态管理 ====================
+void player_entity::set_mountain_effect(bool effected) {
+    mountain_effected_ = effected;
 
-// 状态重置
-void player_entity::respawn() {
-    Character::Stats stats = character_.getStats();
-
-    // 重置强制释放冷却状态
-    force_release_cooldown_ = false;
-    force_release_cooldown_timer_ = 0.0;
-
-    health_ = max_health_;
-    energy_ = max_energy_;
-    setPos(initial_x_, initial_y_);
-
-    // 重置强化状态
-    strengthened = false;
-    strengthen_timer_ = 0.0;
-
-    // 重置精力恢复状态
-    can_recover_energy_ = true;
-    energy_recovery_delay_timer_ = 0.0;
-    energy_accumulator_ = 0.0f; // 重置累积器
-
-    // 重置物理状态
-    velocity_x = 0.0;
-    velocity_y = 0.0;
-    acceleration_x = 0.0;
-    acceleration_y = 0.0;
-    is_on_ground = false;
-    jumps_available = stats.maxJumps;
-
-    // 重置蓄力状态
-    if (is_charging_) {
-        cancel_charging();
+    if (effected) {
+        // 被大山压制时的效果
+    } else {
+        // 恢复效果
     }
+}
 
-    // 重置攻击状态
-    is_attacking_ = false;
-    attack_timer_ = 0.0;
-    attack_cooldown_timer_ = 0.0;
-    has_dealt_damage_this_attack_ = false;
+void player_entity::set_mountain_debuff(bool slow, bool no_jump, bool no_dash, qreal duration) {
+    mountain_debuff_slow_ = slow;
+    mountain_debuff_no_jump_ = no_jump;
+    mountain_debuff_no_dash_ = no_dash;
+    mountain_debuff_timer_ = duration;
 
-    // 重置冲刺状态
-    is_dashing_ = false;
-    dash_timer_ = 0.0;
-    dash_cooldown_timer_ = 0.0;
-
-    // 重置技能状态
-    using_skill = false;
-    skill_timer = 0.0;
-    skill_cooldown_timer = 0.0;
-
-    // 重置防御状态和透明度
-    is_defending_ = false;
-    if (color_changed_) {
-        if (sprite_item_) sprite_item_->setOpacity(1.0);
-        color_changed_ = false;
+    // 保存原始速度（只在第一次应用debuff时保存）
+    if (slow && original_max_speed_ == 0.0) {
+        original_max_speed_ = character_.getStats().maxSpeed;
     }
+}
 
-    // 重置空中时间
-    air_time_ = 0.0;
+void player_entity::update_mountain_debuff(qreal delta_time) {
+    if (has_mountain_debuff()) {
+        mountain_debuff_timer_ -= delta_time;
 
-    // 重置受击硬直
-    hit_stun_timer_ = 0.0;
-
-    // 重置技能使用动画状态
-    is_skill_use_anim_playing_ = false;
-    skill_use_anim_timer_ = 0.0;
-    skill_use_anim_index_ = 0;
-
-    // 重置动画状态
-    anim_index_ = 0;
-    anim_timer_ = 0.0;
-    last_anim_state_ = AnimState::None;
-
-    // 重置独立的攻击动画计时器
-    body_attack_anim_index_ = 0;
-    body_attack_anim_timer_ = 0.0;
-    fx_attack_anim_index_ = 0;
-    fx_attack_anim_timer_ = 0.0;
-    body_attack_duration_ = 0.0;
-    fx_attack_duration_ = 0.0;
-
-    // 重置受击动画状态
-    is_hit_anim_playing_ = false;
-    hit_anim_timer_ = 0.0;
-    hit_anim_index_ = 0;
-
-    // 清理攻击特效 - 修改为从场景中移除
-    if (attack_sprite_item_) {
-        if (attack_sprite_item_->scene()) {
-            attack_sprite_item_->scene()->removeItem(attack_sprite_item_);
+        if (mountain_debuff_timer_ <= 0.0) {
+            // debuff时间结束，恢复状态
+            mountain_debuff_slow_ = false;
+            mountain_debuff_no_jump_ = false;
+            mountain_debuff_no_dash_ = false;
+            mountain_debuff_timer_ = 0.0;
         }
-        delete attack_sprite_item_;
-        attack_sprite_item_ = nullptr;
     }
+}
 
-    // 重置大山debuff状态
-    mountain_debuff_slow_ = false;
-    mountain_debuff_no_jump_ = false;
-    mountain_debuff_no_dash_ = false;
-    mountain_debuff_timer_ = 0.0;
-    original_max_speed_ = 0.0;
+void player_entity::disable_attack(qreal duration) {
+    is_attack_disabled_ = true;
+    attack_disable_timer_ = duration;
+}
 
-    // 重置透明度状态
-    setOpacity(1.0);
-    fade_state_ = FadeState::None;
+void player_entity::disable_energy_recovery(qreal duration) {
+    is_energy_recovery_disabled_ = true;
+    energy_recovery_disable_timer_ = duration;
+}
+
+void player_entity::restore_all_abilities() {
+    is_attack_disabled_ = false;
+    is_energy_recovery_disabled_ = false;
+    attack_disable_timer_ = 0.0;
+    energy_recovery_disable_timer_ = 0.0;
+}
+
+// ==================== 私有辅助函数 ====================
+void player_entity::update_defend_color() {
+    if (is_defending_ && !color_changed_) {
+        // 进入防御状态，显示防御图片
+        if (sprite_item_ && !frame_defend_.isNull()) {
+            applySpriteTransform(sprite_item_, frame_defend_, facing_right_, collision_rect_);
+        }
+        color_changed_ = true;
+    } else if (!is_defending_ && color_changed_) {
+        // 退出防御状态，恢复正常动画
+        color_changed_ = false;
+        // 强制更新动画状态，让动画系统重新选择正确的状态
+        last_anim_state_ = AnimState::None;
+        anim_index_ = 0;
+        anim_timer_ = 0.0;
+    }
+}
+
+void player_entity::cleanupBullets() {
+    // 子弹清理逻辑
 }

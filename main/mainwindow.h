@@ -56,7 +56,6 @@ private slots:
     // 技能系统
     void onChangeBackground(int backgroundId);
     void onRestoreBackground();
-    void onShowSkillEffect(int playerId, int skillType);
     void onChangePlatformColor(int playerId, const QColor& color);
     void onRestorePlatformColor();
 
@@ -145,7 +144,7 @@ private:
     QMap<Platform*, QColor> original_platform_colors_;
 
     // 背景管理
-    int default_background_id_ = 1;  // 默认背景ID (与菜单保持一致)
+    int default_background_id_ = 1;
 
     // 追踪技能状态（用于检测技能结束）
     bool p1_was_using_skill_ = false;

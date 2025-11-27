@@ -55,7 +55,6 @@ main_window::main_window(QWidget *parent)
 
     connect(skill_manager_, &SkillManager::changeBackground, this, &main_window::onChangeBackground);
     connect(skill_manager_, &SkillManager::restoreBackground, this, &main_window::onRestoreBackground);
-    connect(skill_manager_, &SkillManager::showSkillEffect, this, &main_window::onShowSkillEffect);
 
     connect(start_scene_, &main_menu::start_game, this, &main_window::switch_to_character_select_scene);
     connect(start_scene_, &main_menu::exit_game, this, &main_window::exit_application);
@@ -919,11 +918,6 @@ void main_window::onChangeBackground(int backgroundId) {
 
 void main_window::onRestoreBackground() {
     onChangeBackground(0);
-}
-
-void main_window::onShowSkillEffect(int playerId, int skillType) {
-    // 这里可以添加技能特效
-    qDebug() << "Player" << playerId << "used skill type:" << skillType;
 }
 
 void main_window::onChangePlatformColor(int playerId, const QColor& color) {
