@@ -592,6 +592,51 @@ void SkillManager::restoreSteelBodyState() {
     }
 }
 
+void SkillManager::clearAllSkills() {
+    // 停止所有定时器
+    clearAllTimers();
+
+    // 清理所有大山
+    auto mountainUsers = mountains_.keys();
+    for (player_entity* user : mountainUsers) {
+        removeMountain(user);
+    }
+    mountains_.clear();
+
+    // 清理所有分身
+    clearAllShadowClones();
+
+    // 清理所有状态
+    steel_body_charge_states_.clear();
+    fox_shadow_dash_states_.clear();
+    control_inversion_states_.clear();
+    skill_effect_applied_.clear();
+
+    // 重置背景和平台颜色
+    emit restoreBackground();
+    emit restorePlatformColor();
+
+    // 重置对手状态
+    if (disabled_opponent_) {
+        disabled_opponent_->restore_all_abilities();
+        disabled_opponent_ = nullptr;
+    }
+}
+
+void SkillManager::clearAllTimers() {
+    // 停止所有恢复定时器
+    for (QTimer* timer : restore_timers_) {
+        if (timer && timer->isActive()) {
+            timer->stop();
+        }
+    }
+
+    // 如果有其他定时器也要停止
+    if (restore_timer_ && restore_timer_->isActive()) {
+        restore_timer_->stop();
+    }
+}
+
 // ==================== 控制倒置功能 ====================
 
 void SkillManager::applyControlInversion(player_entity* target) {

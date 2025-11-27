@@ -163,6 +163,10 @@ public:
     // 瞬移功能
     void triggerFoxShadowDash(player_entity* user);
 
+    // 清理函数
+    void clearAllSkills();
+    void clearAllTimers();
+
 signals:
     void changeBackground(int backgroundId);
     void restoreBackground();

@@ -205,10 +205,14 @@ void PlayerManager::initializePlayers(QGraphicsScene *scene) {
 }
 
 void PlayerManager::clearPlayers(QGraphicsScene *scene) {
-    if (!scene) return;  // 添加空指针检查
+    if (!scene) return;
 
     // 只有在玩家对象存在时才进行清理
     if (player_1_) {
+        // 重置玩家的大山相关状态
+        player_1_->set_mountain_effect(false);
+        player_1_->set_mountain_debuff(false, false, false, 0.0);
+
         // 确保玩家对象在场景中
         if (player_1_->scene() == scene) {
             scene->removeItem(player_1_);
@@ -218,6 +222,10 @@ void PlayerManager::clearPlayers(QGraphicsScene *scene) {
     }
 
     if (player_2_) {
+        // 重置玩家的大山相关状态
+        player_2_->set_mountain_effect(false);
+        player_2_->set_mountain_debuff(false, false, false, 0.0);
+
         if (player_2_->scene() == scene) {
             scene->removeItem(player_2_);
         }

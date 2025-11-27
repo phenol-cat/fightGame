@@ -161,7 +161,8 @@ void player_entity::respawn() {
         attack_sprite_item_ = nullptr;
     }
 
-    // 重置大山debuff状态
+    // 重置大山debuff状态 - 修复：添加 mountain_effected_ 重置
+    mountain_effected_ = false;
     mountain_debuff_slow_ = false;
     mountain_debuff_no_jump_ = false;
     mountain_debuff_no_dash_ = false;

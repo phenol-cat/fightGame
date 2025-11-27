@@ -85,6 +85,7 @@ main_window::~main_window() {
     // 断开所有信号槽连接
     if (skill_manager_) {
         disconnect(skill_manager_, nullptr, this, nullptr);
+        skill_manager_->clearAllSkills(); // 添加这行
     }
     if (game_timer_) {
         disconnect(game_timer_, nullptr, this, nullptr);
@@ -155,6 +156,11 @@ void main_window::initialize_game_environment() {
 void main_window::cleanup_game_environment() {
     // 停止游戏循环
     stop_game_loop();
+
+    // 先清理所有技能效果
+    if (skill_manager_) {
+        skill_manager_->clearAllSkills();
+    }
 
     // 清空平台列表
     floating_platforms_.clear();
