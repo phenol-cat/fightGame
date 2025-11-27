@@ -170,7 +170,7 @@ Character Character::getCharacterById(int id) {
                 250.0,   // 冲刺距离
 
                 // 择玉鹿的技能属性
-                10,      // 技能持续时间
+                10,       // 技能持续时间
                 30,      // 技能冷却时间
 
                 // 择玉鹿的精力属性

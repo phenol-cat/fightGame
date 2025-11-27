@@ -282,10 +282,20 @@ void ShadowClone::updateAttackFxPosition() {
 
 // SkillManager 实现
 SkillManager::SkillManager(QObject *parent): QObject(parent) {
-    // 初始化恢复计时器
-    restore_timer_ = new QTimer(this);
-    restore_timer_->setSingleShot(true);
-    connect(restore_timer_, &QTimer::timeout, this, &SkillManager::restoreOpponentState);
+    // 初始化各角色的恢复计时器
+    for (int i = 0; i < 5; ++i) {
+        QTimer* timer = new QTimer(this);
+        timer->setSingleShot(true);
+        restore_timers_[i] = timer;
+    }
+
+    // 连接各角色的计时器到对应的清理函数
+    connect(restore_timers_[0], &QTimer::timeout, this, &SkillManager::restoreFoxState);
+    connect(restore_timers_[1], &QTimer::timeout, this, &SkillManager::restoreSunflowerState);
+    connect(restore_timers_[2], &QTimer::timeout, this, &SkillManager::restoreElegantState);
+    connect(restore_timers_[3], &QTimer::timeout, this, &SkillManager::restoreDeerState);
+    connect(restore_timers_[4], &QTimer::timeout, this, &SkillManager::restoreSteelBodyState);
+
     // 初始化状态映射
     steel_body_charge_states_.clear();
 }
@@ -558,11 +568,13 @@ void SkillManager::skillEffect(player_entity *User, player_entity *target) {
                 // 发射技能特效信号
                 emit showSkillEffect(User->get_character_id(), 0);
 
-                // 启动恢复计时器
-                if (restore_timer_->isActive()) {
-                    restore_timer_->stop();
+                // 启动藏狐专属恢复计时器
+                if (restore_timers_.contains(id) && restore_timers_[id]) {
+                    if (restore_timers_[id]->isActive()) {
+                        restore_timers_[id]->stop();
+                    }
+                    restore_timers_[id]->start(skill_duration * 1000);
                 }
-                restore_timer_->start(skill_duration * 1000);
 
                 // 保存被禁用的对手
                 disabled_opponent_ = target;
@@ -571,13 +583,22 @@ void SkillManager::skillEffect(player_entity *User, player_entity *target) {
             qDebug() << "藏狐技能激活，瞬移状态设置，持续时间:" << skill_duration;
             break;
         }
-        case 1: {
-            // 向日葵女皇 - 女皇加冕
+        case 1: { // 向日葵女皇 - 女皇加冕
             // 发射技能特效信号
             emit showSkillEffect(User->get_character_id(), 1);
 
             // 向日葵女皇的技能逻辑在 player_entity 的 use_skill 中处理
             // 这里主要是视觉效果
+
+            // 启动向日葵女皇专属恢复计时器
+            if (restore_timers_.contains(id) && restore_timers_[id]) {
+                if (restore_timers_[id]->isActive()) {
+                    restore_timers_[id]->stop();
+                }
+                restore_timers_[id]->start(stats.skillDuration * 1000);
+            }
+
+            qDebug() << "向日葵女皇技能激活，持续时间:" << stats.skillDuration;
             break;
         }
         case 2: { // 高雅人士 - 影流之主
@@ -596,7 +617,17 @@ void SkillManager::skillEffect(player_entity *User, player_entity *target) {
 
                 // 发射技能特效信号
                 emit showSkillEffect(User->get_character_id(), 2);
+
+                // 启动高雅人士专属恢复计时器
+                if (restore_timers_.contains(id) && restore_timers_[id]) {
+                    if (restore_timers_[id]->isActive()) {
+                        restore_timers_[id]->stop();
+                    }
+                    restore_timers_[id]->start(shadow_clone_duration_ * 1000);
+                }
             }
+
+            qDebug() << "高雅人士技能激活，分身持续时间:" << shadow_clone_duration_;
             break;
         }
         case 3: { // 择玉鹿 - 自然之灵
@@ -607,6 +638,16 @@ void SkillManager::skillEffect(player_entity *User, player_entity *target) {
 
             // 发射技能特效信号
             emit showSkillEffect(User->get_character_id(), 3);
+
+            // 启动择玉鹿专属恢复计时器
+            if (restore_timers_.contains(id) && restore_timers_[id]) {
+                if (restore_timers_[id]->isActive()) {
+                    restore_timers_[id]->stop();
+                }
+                restore_timers_[id]->start(Mountain::DURATION * 1000);
+            }
+
+            qDebug() << "择玉鹿技能激活，大山持续时间:" << Mountain::DURATION;
             break;
         }
         case 4: { // 钢铁之躯 - 铁蹄奔袭
@@ -624,7 +665,15 @@ void SkillManager::skillEffect(player_entity *User, player_entity *target) {
             charge_state.damage_timer = 0.0;
             charge_state.has_speed_boost = false;
 
-            qDebug() << "钢铁之躯冲撞技能激活，开始持续伤害检测";
+            // 启动钢铁之躯专属恢复计时器
+            if (restore_timers_.contains(id) && restore_timers_[id]) {
+                if (restore_timers_[id]->isActive()) {
+                    restore_timers_[id]->stop();
+                }
+                restore_timers_[id]->start(stats.skillDuration * 1000);
+            }
+
+            qDebug() << "钢铁之躯冲撞技能激活，开始持续伤害检测，持续时间:" << stats.skillDuration;
             break;
         }
         default:
@@ -694,29 +743,38 @@ void SkillManager::checkSkill(player_entity *User, player_entity *target) {
 }
 
 void SkillManager::resetSkillEffect(player_entity *User) {
-    if (User) {
-        skill_effect_applied_.remove(User);
-        // 清理钢铁之躯的冲撞状态
-        steel_body_charge_states_.remove(User);
-        // 清理藏狐瞬移状态
-        if (fox_shadow_dash_states_.contains(User)) {
-            FoxShadowDashState& state = fox_shadow_dash_states_[User];
-            state.can_shadow_dash = false;
-            state.is_fading = false;
-            state.fade_timer = 0.0;
-            // 重置玩家透明度状态
-            User->setFadeState(player_entity::FadeState::None);
-            User->setOpacity(1.0);
-        }
-        fox_shadow_dash_states_.remove(User);
-        // 清理绿色大山
-        if (mountains_.contains(User)) {
-            removeMountain(User);
-        }
+    if (!User) return;
+
+    int characterId = User->get_character_id();
+
+    // 根据角色ID调用对应的恢复函数
+    switch (characterId) {
+        case 0:
+            restoreFoxState();
+            break;
+        case 1:
+            restoreSunflowerState();
+            break;
+        case 2:
+            restoreElegantState();
+            break;
+        case 3:
+            restoreDeerState();
+            break;
+        case 4:
+            restoreSteelBodyState();
+            break;
+        default:
+            break;
+    }
+
+    // 停止对应角色的计时器
+    if (restore_timers_.contains(characterId) && restore_timers_[characterId]) {
+        restore_timers_[characterId]->stop();
     }
 }
 
-void SkillManager::restoreOpponentState() {
+void SkillManager::restoreFoxState() {
     // 恢复背景图片
     emit restoreBackground();
 
@@ -729,13 +787,7 @@ void SkillManager::restoreOpponentState() {
         disabled_opponent_ = nullptr;
     }
 
-    // 清理所有分身
-    clearAllShadowClones();
-
-    // 清理所有控制倒置状态
-    control_inversion_states_.clear();
-
-    // === 新增：强制清理所有藏狐的瞬移状态 ===
+    // 只清理藏狐的瞬移状态（藏狐技能专属）
     for (auto it = fox_shadow_dash_states_.begin(); it != fox_shadow_dash_states_.end();) {
         player_entity* user = it.key();
         FoxShadowDashState& state = it.value();
@@ -744,16 +796,123 @@ void SkillManager::restoreOpponentState() {
         state.can_shadow_dash = false;
         state.shadow_dash_timer = 0.0;
 
-        qDebug() << "强制清理藏狐瞬移状态，玩家:" << (user ? user->get_character_id() : -1);
+        qDebug() << "清理藏狐瞬移状态，玩家:" << (user ? user->get_character_id() : -1);
         it = fox_shadow_dash_states_.erase(it);
     }
-    fox_shadow_dash_states_.clear();
 
-    // 清理所有大山
-    for (auto it = mountains_.begin(); it != mountains_.end();) {
-        removeMountain(it.key());
-        it = mountains_.erase(it);
+    // 清理技能效果应用标记（只移除藏狐相关的）
+    QSet<player_entity*> toRemove;
+    for (player_entity* user : skill_effect_applied_) {
+        if (user && user->get_character_id() == 0) { // 只清理藏狐
+            toRemove.insert(user);
+        }
     }
+    for (player_entity* user : toRemove) {
+        skill_effect_applied_.remove(user);
+    }
+
+    qDebug() << "藏狐技能状态已恢复";
+}
+
+// 新增：向日葵女皇状态恢复
+void SkillManager::restoreSunflowerState() {
+    // 向日葵女皇的技能状态清理
+    // 目前向日葵女皇没有需要特殊清理的持续状态
+    // 如果有，在这里添加
+
+    // 清理技能效果应用标记（只移除向日葵女皇相关的）
+    QSet<player_entity*> toRemove;
+    for (player_entity* user : skill_effect_applied_) {
+        if (user && user->get_character_id() == 1) { // 只清理向日葵女皇
+            toRemove.insert(user);
+        }
+    }
+    for (player_entity* user : toRemove) {
+        skill_effect_applied_.remove(user);
+    }
+
+    qDebug() << "向日葵女皇技能状态已恢复";
+}
+
+// 新增：高雅人士状态恢复
+void SkillManager::restoreElegantState() {
+    // 高雅人士的技能状态清理 - 主要清理分身
+    clearAllShadowClones();
+
+    // 清理控制倒置效果
+    for (auto it = control_inversion_states_.begin(); it != control_inversion_states_.end();) {
+        ControlInversionState& state = it.value();
+        if (state.target) {
+            state.active = false;
+            state.timer = 0.0;
+        }
+        it = control_inversion_states_.erase(it);
+    }
+
+    // 清理技能效果应用标记（只移除高雅人士相关的）
+    QSet<player_entity*> toRemove;
+    for (player_entity* user : skill_effect_applied_) {
+        if (user && user->get_character_id() == 2) { // 只清理高雅人士
+            toRemove.insert(user);
+        }
+    }
+    for (player_entity* user : toRemove) {
+        skill_effect_applied_.remove(user);
+    }
+
+    qDebug() << "高雅人士技能状态已恢复";
+}
+
+// 新增：择玉鹿状态恢复
+void SkillManager::restoreDeerState() {
+    // 择玉鹿的技能状态清理 - 主要清理大山
+    auto mountainUsers = mountains_.keys();
+    for (player_entity* user : mountainUsers) {
+        if (mountains_.contains(user)) {
+            removeMountain(user);
+        }
+    }
+
+    // 清理技能效果应用标记（只移除择玉鹿相关的）
+    QSet<player_entity*> toRemove;
+    for (player_entity* user : skill_effect_applied_) {
+        if (user && user->get_character_id() == 3) { // 只清理择玉鹿
+            toRemove.insert(user);
+        }
+    }
+    for (player_entity* user : toRemove) {
+        skill_effect_applied_.remove(user);
+    }
+
+    qDebug() << "择玉鹿技能状态已恢复";
+}
+
+// 新增：钢铁之躯状态恢复
+void SkillManager::restoreSteelBodyState() {
+    // 钢铁之躯的技能状态清理
+    for (auto it = steel_body_charge_states_.begin(); it != steel_body_charge_states_.end();) {
+        player_entity* user = it.key();
+        SteelBodyChargeState& state = it.value();
+
+        state.active = false;
+        state.damage_timer = 0.0;
+        state.has_speed_boost = false;
+
+        it = steel_body_charge_states_.erase(it);
+    }
+
+    // 清理技能效果应用标记（只移除钢铁之躯相关的）
+    QSet<player_entity*> toRemove;
+    for (player_entity* user : skill_effect_applied_) {
+        if (user && user->get_character_id() == 4) { // 只清理钢铁之躯
+            toRemove.insert(user);
+        }
+    }
+    for (player_entity* user : toRemove) {
+        skill_effect_applied_.remove(user);
+    }
+
+    qDebug() << "钢铁之躯技能状态已恢复";
 }
 
 // 控制倒置相关函数实现
@@ -885,11 +1044,13 @@ void SkillManager::updateContinuousEffects(qreal delta_time) {
         ++it;
     }
 
-    // 更新绿色大山
-    for (auto it = mountains_.begin(); it != mountains_.end();) {
-        player_entity* user = it.key();
-        updateMountain(user, delta_time);
-        ++it;
+    // === 修复：安全更新绿色大山 ===
+    // 先复制keys，避免在循环过程中修改映射
+    auto mountainUsers = mountains_.keys();
+    for (player_entity* user : mountainUsers) {
+        if (mountains_.contains(user)) { // 检查用户是否仍然存在
+            updateMountain(user, delta_time);
+        }
     }
 
     // 更新控制倒置状态
@@ -1118,26 +1279,15 @@ void SkillManager::clearShadowClones(player_entity* user) {
 }
 
 void SkillManager::clearAllShadowClones() {
-    // 清理所有控制倒置状态
-    for (auto it = control_inversion_states_.begin(); it != control_inversion_states_.end();) {
-        ControlInversionState& state = it.value();
-        if (state.active && state.target) {state.active = false;}
-        it = control_inversion_states_.erase(it);
-    }
+    // 只清理分身相关状态
 
-    // 清理所有钢铁之躯冲撞状态
-    steel_body_charge_states_.clear();
-
-    // 清理所有大山
-    for (auto it = mountains_.begin(); it != mountains_.end();) {
-        removeMountain(it.key());
-        it = mountains_.erase(it);
-    }
-
+    // 清理所有分身
     for (auto it = player_skill_states_.begin(); it != player_skill_states_.end(); ++it) {
         clearShadowClones(it.key());
     }
     player_skill_states_.clear();
+
+    qDebug() << "所有分身已清理";
 }
 
 // 大山管理函数实现
@@ -1190,7 +1340,8 @@ void SkillManager::createMountain(player_entity* user, player_entity* target) {
 }
 
 void SkillManager::updateMountain(player_entity* user, qreal delta_time) {
-    if (!mountains_.contains(user)) return;
+    // 安全检查
+    if (!mountains_.contains(user)) {return;}
 
     Mountain& mountain = mountains_[user];
     if (!mountain.is_active || !mountain.pixmap_item || !mountain.target) {
@@ -1409,7 +1560,10 @@ bool SkillManager::checkTargetOnGroundDetailed(player_entity* target, qreal prop
 }
 
 void SkillManager::removeMountain(player_entity* user) {
-    if (!mountains_.contains(user)) return;
+    if (!mountains_.contains(user)) {
+        qDebug() << "Warning: Trying to remove non-existent mountain for user";
+        return;
+    }
 
     Mountain& mountain = mountains_[user];
 
@@ -1422,16 +1576,18 @@ void SkillManager::removeMountain(player_entity* user) {
     }
 
     // 移除图形（图片项）
-    if (mountain.pixmap_item) {  // 修改这里
-        if (mountain.pixmap_item->scene()) {  // 修改这里
-            mountain.pixmap_item->scene()->removeItem(mountain.pixmap_item);  // 修改这里
+    if (mountain.pixmap_item) {
+        if (mountain.pixmap_item->scene()) {
+            mountain.pixmap_item->scene()->removeItem(mountain.pixmap_item);
         }
-        delete mountain.pixmap_item;  // 修改这里
-        mountain.pixmap_item = nullptr;  // 修改这里
+        delete mountain.pixmap_item;
+        mountain.pixmap_item = nullptr;
     }
 
+    // === 修复：在函数末尾从映射中移除 ===
     mountains_.remove(user);
-    qDebug() << "图片大山消失，debuff已清理";
+
+    qDebug() << "图片大山消失，debuff已清理，玩家:" << (user ? user->get_character_id() : -1);
 }
 
 void SkillManager::applyMountainEffect(player_entity* target) {

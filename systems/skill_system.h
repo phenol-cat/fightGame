@@ -139,8 +139,12 @@ signals:
     void restorePlatformColor();
 
 private slots:
-    // 恢复对手状态的槽函数
-    void restoreOpponentState();
+    // 清理各角色技能状态的函数
+    void restoreFoxState();          // 藏狐嘤嘤
+    void restoreSunflowerState();    // 向日葵女皇
+    void restoreElegantState();      // 高雅人士
+    void restoreDeerState();         // 择玉鹿
+    void restoreSteelBodyState();    // 钢铁之躯
 
 private:
     // 玩家技能状态结构
@@ -150,6 +154,9 @@ private:
         bool shadow_clones_active = false;
         bool last_attack_state = false; // 新增：记录上一次攻击状态
     };
+
+    // 新增：恢复计时器映射，按角色管理
+    QMap<int, QTimer*> restore_timers_;
 
     // 控制倒置状态
     struct ControlInversionState {
