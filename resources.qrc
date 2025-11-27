@@ -268,4 +268,8 @@
 
         <file alias="4/dash/0.png">assets/characters/4/dash/0.png</file>
     </qresource>
+
+    <qresource prefix="/key_help">
+        <file alias="0.png">assets/key_help/0.png</file>
+    </qresource>
 </RCC>

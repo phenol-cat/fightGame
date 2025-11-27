@@ -30,6 +30,8 @@ add_executable(fight_game WIN32 main/main.cpp
         scenes/main_menu.h
         scenes/settings.cpp
         scenes/settings.h
+        scenes/key_help_scene.cpp
+        scenes/key_help_scene.h
         scenes/character_selection.cpp
         scenes/character_selection.h
         systems/player_system.cpp

@@ -20,6 +20,7 @@
 #include "../scenes/settings.h"
 #include "../scenes/character_selection.h"
 #include "../systems/player_system.h"
+#include "../scenes/key_help_scene.h"
 #include "../common/game_config.h"
 #include "../systems/combat_system.h"
 #include "../widgets/player_status_widget.h"
@@ -47,6 +48,7 @@ private slots:
     void switch_to_start_scene();
     void switch_to_settings_scene();
     void switch_to_character_select_scene();
+    void switch_to_key_help_scene();
     void exit_application();
 
     // 游戏循环
@@ -119,6 +121,7 @@ private:
     main_menu *start_scene_ = nullptr;
     settings *settings_scene_ = nullptr;
     character_selection *character_select_scene_ = nullptr;
+    key_help_scene *key_help_scene_ = nullptr;
 
     // UI 组件
     QWidget *health_overlay_ = nullptr;

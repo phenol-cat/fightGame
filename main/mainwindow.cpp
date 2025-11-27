@@ -38,6 +38,7 @@ main_window::main_window(QWidget *parent)
     start_scene_ = new main_menu(this);
     settings_scene_ = new settings(this);
     character_select_scene_ = new character_selection(this);
+    key_help_scene_ = new key_help_scene(this);
 
     // 先创建 player_manager_ 和 attack_manager_
     player_manager_ = new PlayerManager(this);
@@ -59,6 +60,10 @@ main_window::main_window(QWidget *parent)
     connect(start_scene_, &main_menu::start_game, this, &main_window::switch_to_character_select_scene);
     connect(start_scene_, &main_menu::exit_game, this, &main_window::exit_application);
     connect(start_scene_, &main_menu::settings_game, this, &main_window::switch_to_settings_scene);
+
+    connect(settings_scene_, &settings::back_to_menu, this, &main_window::switch_to_start_scene);
+    connect(settings_scene_, &settings::show_key_help, this, &main_window::switch_to_key_help_scene);
+    connect(key_help_scene_, &key_help_scene::back_to_settings, this, &main_window::switch_to_settings_scene);
 
     connect(character_select_scene_, &character_selection::start_game, this, &main_window::switch_to_game_scene);
     connect(character_select_scene_, &character_selection::back_to_menu, this, &main_window::switch_to_start_scene);
@@ -345,6 +350,22 @@ void main_window::switch_to_settings_scene() {
 
         // 确保场景被正确设置
         settings_scene_->setFocus();
+    }
+
+    setFocus();
+}
+
+void main_window::switch_to_key_help_scene() {
+    stop_game_loop();
+
+    // 安全检查场景指针
+    if (key_help_scene_ && graphics_view_) {
+        graphics_view_->setScene(key_help_scene_);
+        graphics_view_->setTransform(QTransform());
+        graphics_view_->resetTransform();
+
+        // 确保场景被正确设置
+        key_help_scene_->setFocus();
     }
 
     setFocus();

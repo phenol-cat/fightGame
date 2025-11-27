@@ -17,6 +17,7 @@ public:
 
     signals:
         void back_to_menu();
+    void show_key_help();  // 新增信号：显示按键介绍
 
 protected:
     void keyPressEvent(QKeyEvent *event) override;
@@ -35,6 +36,8 @@ private:
     QGraphicsTextItem *title_text_ = nullptr;
     QGraphicsRectItem *back_button_ = nullptr;
     QGraphicsTextItem *back_text_ = nullptr;
+    QGraphicsRectItem *key_help_button_ = nullptr;  // 新增：按键介绍按钮
+    QGraphicsTextItem *key_help_text_ = nullptr;
 
     // 常量
     static constexpr qreal BUTTON_WIDTH = GameConstants::UI_BUTTON_WIDTH;
