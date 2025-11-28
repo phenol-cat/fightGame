@@ -58,7 +58,7 @@ target_include_directories(fight_game PRIVATE
         ${CMAKE_SOURCE_DIR}/platform
         ${CMAKE_SOURCE_DIR}/player
         ${CMAKE_SOURCE_DIR}/scene_and_view
-        ${CMAKE_SOURCE_DIR}  # 用于 game_config.h
+        ${CMAKE_SOURCE_DIR}
 )
 
 
@@ -85,8 +85,7 @@ if (WIN32 AND NOT DEFINED CMAKE_TOOLCHAIN_FILE)
                 "${QT_INSTALL_PATH}/plugins/platforms/qwindows${DEBUG_SUFFIX}.dll"
                 "$<TARGET_FILE_DIR:${PROJECT_NAME}>/plugins/platforms/")
     endif ()
-    
-    # Copy Qt libraries if they exist
+
     foreach (QT_LIB Core Gui Widgets)
         if (EXISTS "${QT_INSTALL_PATH}/bin/Qt6${QT_LIB}${DEBUG_SUFFIX}.dll")
             add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
